@@ -1,0 +1,201 @@
+# Phase 4 — Loki Log Analysis for Ticket 98495
+# Date: 2026-03-30
+# Datasource: sootballs-prod-logs-loki (uid: yodxs7y4k)
+
+investigation_window:
+  start_utc: "2026-03-30T04:24:00Z"
+  end_utc: "2026-03-30T04:44:00Z"
+  extended_end_utc: "2026-03-30T06:34:00Z"  # for fleet-wide scan
+
+# ── Query 1: AMR05 AMCL Delocalization ──
+queries:
+  - id: Q1
+    description: "AMR05 AMCL delocalization-related logs"
+    logql: '{site="alcbrk001", deployment_name="amr05"} |~ "(?i)delocali|amcl|max.?jump|localization.?lost|particle|ndt_score|relocali"'
+    window: "04:24-04:44 UTC"
+    result_count: 30+
+    key_events:
+      - time: "04:33:13+"
+        level: WARN
+        message: "Initial pose not set yet (repeating)"
+        tag: "pre-existing delocalization"
+      - time: "04:33:51.443"
+        level: INFO
+        message: "Applied intial pose: 3.70384 11.4715 -1.61162"
+        tag: "first AR marker re-localization attempt"
+      - time: "04:33:51.444"
+        level: WARN
+        message: "No sensor update"
+        tag: "lidar returned total_weight == 0"
+      - time: "04:33:51.444"
+        level: WARN
+        message: "Updating only odom"
+        tag: "AMCL odom-only fallback"
+      - time: "04:33:51.445"
+        level: ERROR
+        message: "Odometry jumped 3.3825 (m)"
+        tag: "DELOCALIZATION TRIGGER — exceeded thresh_localization_max_jump (1.0m)"
+      - time: "04:34:07.795"
+        level: INFO
+        message: "Applied intial pose: 3.82011 11.4993 -2.02658"
+        tag: "second AR marker re-localization — SUCCEEDED"
+
+  - id: Q2
+    description: "AMR05 error/warning logs post-recovery"
+    logql: '{site="alcbrk001", deployment_name="amr05"} |~ "(?i)error|warn|fail"'
+    window: "04:40-04:44 UTC"
+    key_events:
+      - time: "04:42:43-56"
+        level: WARN
+        message: "mbf_abstract_nav calculation timeout (multiple)"
+        tag: "post-recovery navigation issue"
+      - time: "04:42:48"
+        level: ERROR
+        message: 'DWA planner: "No valid command"'
+        tag: "planner failure"
+      - time: "04:42:48"
+        level: WARN
+        message: "PTLHandler invalid context"
+        tag: "task context issue"
+
+  - id: Q3
+    description: "GBC logs for Agent 5"
+    logql: '{site="alcbrk001", deployment_name="gbc"} |~ "(?i)amr05|agent.?5|robot.?5|delocali|lost.?locali"'
+    window: "04:24-04:44 UTC"
+    key_events:
+      - time: "04:42:37-47"
+        level: INFO
+        message: "Route SUCCESS with decreasing points (18→17→11→5)"
+        tag: "post-recovery navigation"
+      - time: "04:42:54"
+        level: INFO
+        message: "Route cancelled for agent 5"
+        tag: "navigation cancelled"
+      - time: "04:42:54-04:43:20"
+        level: WARN
+        message: "Agent 5 Immobile ×4"
+        tag: "robot stuck"
+      - time: "04:43:20+"
+        level: INFO
+        message: "New pick/drop goal accepted, PGS ARRIVED_AT_GOAL, USER_ID_VERIFY"
+        tag: "normal ops resumed"
+
+  - id: Q4
+    description: "AMR05 pre-incident logs"
+    logql: '{site="alcbrk001", deployment_name="amr05"} |~ "(?i)amcl|odom|sensor|lidar|scan|laser|map_to_odom"'
+    window: "04:33:00-04:34:10 UTC"
+    key_events:
+      - time: "04:33:18"
+        level: INFO
+        message: "MOTOR_RELEASE_TOGGLE"
+        tag: "operator physically moving robot"
+      - time: "04:33:40"
+        level: INFO
+        message: "MOTOR_RELEASE_TOGGLE"
+        tag: "second manual move attempt"
+      - time: "04:33:55"
+        level: INFO
+        message: "ManualLocalization mode entered"
+        tag: "manual localization triggered"
+      - time: "04:33:56-59"
+        level: ERROR
+        message: "Costmap2DROS transform timeout ×10"
+        tag: "global_pose frozen at 04:33:55.542"
+      - time: "04:33:55"
+        level: WARN
+        message: "RotationRecovery terminated, costmap layers reverted"
+        tag: "recovery behavior failure"
+      - time: "~04:33:51"
+        level: WARN
+        message: "SpinTurn collision at coordinates (3.4875, 10.6625)"
+        tag: "collision in loading area"
+
+  - id: Q5
+    description: "Fleet-wide delocalization scan"
+    logql: '{site="alcbrk001", deployment_name=~"amr.*"} |~ "(?i)Odometry jumped|Max jump detection"'
+    window: "02:34-06:34 UTC (extended)"
+    key_events:
+      - time: "04:32:14-15"
+        robot: AMR04
+        message: "Max jump detection reached ×2"
+        tag: "fleet-wide delocalization"
+      - time: "04:42:32-39"
+        robot: AMR04
+        message: "Max jump detection reached ×7"
+        tag: "fleet-wide delocalization"
+      - time: "05:59:36-39"
+        robot: AMR09
+        message: "Max jump detection reached ×10+"
+        tag: "fleet-wide delocalization"
+    fleet_summary: |
+      THREE different robots delocalized at alcbrk001 on 2026-03-30:
+      AMR04 (04:32, 04:42), AMR05 (04:33), AMR09 (05:59).
+      This confirms a SITE-SPECIFIC environmental cause, not robot-specific hardware.
+
+# ── FINDINGS ──
+findings:
+  - id: LF-001
+    severity: critical
+    title: "AMR05 delocalized via odom jump 3.3825m at 04:33:51 UTC"
+    detail: |
+      Exact delocalization sequence: No sensor update → Updating only odom →
+      Odometry jumped 3.3825m. The 3.38m jump is 3.4× the
+      thresh_localization_max_jump threshold (1.0m).
+    evidence: "Q1: Loki logs at 04:33:51.444-445"
+    confidence: high
+
+  - id: LF-002
+    severity: high
+    title: "First AR marker re-localization failed — invalidated within 2ms by odom jump"
+    detail: |
+      Applied initial pose at 04:33:51.443, but odom jump error fired at
+      04:33:51.445 (2ms later), immediately invalidating the re-localization.
+      Second attempt at 04:34:07.795 succeeded.
+    evidence: "Q1: Loki timestamp sequence"
+    confidence: high
+
+  - id: LF-003
+    severity: high
+    title: "Fleet-wide: AMR04 and AMR09 also delocalized at alcbrk001 same day"
+    detail: |
+      AMR04: Max jump detection ×2 at 04:32, ×7 at 04:42.
+      AMR09: Max jump detection ×10+ at 05:59.
+      Three robots affected = site-environmental issue.
+    evidence: "Q5: Fleet-wide Loki scan"
+    confidence: high
+
+  - id: LF-004
+    severity: medium
+    title: "Location: loading/unloading area at coordinates ~3.5, 10.7"
+    detail: |
+      SpinTurn collision coordinates (3.4875, 10.6625) and applied pose
+      coordinates (3.70, 11.47 and 3.82, 11.50) all cluster in the
+      loading/unloading area.
+    evidence: "Q1, Q4: coordinate data"
+    confidence: high
+
+  - id: LF-005
+    severity: medium
+    title: "Post-recovery navigation issues — DWA planner failures, Agent 5 immobile"
+    detail: |
+      After re-localization, AMR05 had DWA planner failures ("No valid command"),
+      mbf calculation timeouts, and was marked Immobile ×4 by GBC.
+      Route was cancelled before new goal succeeded.
+    evidence: "Q2, Q3: Loki logs 04:42-04:43"
+    confidence: high
+
+  - id: LF-006
+    severity: low
+    title: "Operator manual intervention pre-incident — MOTOR_RELEASE_TOGGLE"
+    detail: |
+      MOTOR_RELEASE_TOGGLE at 04:33:18 and 04:33:40 indicates operator
+      was physically handling the robot before the delocalization event.
+      This is a response to the already-delocalized state, not a cause.
+    evidence: "Q4: Loki logs"
+    confidence: high
+
+# ── TOOL PERFORMANCE ──
+tool_performance:
+  mcp_grafana_query_loki_logs: "Working — time range parameters honored for alcbrk001"
+  mcp_grafana_query_loki_stats: "Working — used for data inventory"
+  note: "Unlike ticket 96902, raw log lines were successfully retrieved for this ticket"

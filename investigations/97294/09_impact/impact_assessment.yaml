@@ -1,0 +1,31 @@
+domain: robot
+assessor: pm-robot
+
+severity: HIGH  # Robot completely inoperable
+reach: LOW  # Single robot (AMR01) at single site (stlnwt001)
+frequency: RECURRING  # 7 similar tickets across fleet (BARCODE_TOPIC_CRITICAL pattern)
+
+scoring:
+  severity_score: 4  # Full robot outage, no automated recovery
+  reach_score: 1  # 1 robot / 1 site
+  frequency_score: 3  # Recurring pattern across fleet
+  composite: 12  # 4 × 1 × 3
+
+priority: P3
+sla: "3 business days"
+justification: >
+  Single-robot hardware issue with known recovery (revert USB-HUB).
+  Not fleet-wide. However, the recurring pattern across 7+ tickets
+  and lack of preventive guidance warrants P3 for a process fix.
+
+customer_impact:
+  operational: "1 AMR out of service at stlnwt001 until hardware intervention"
+  duration: "~6 hours (incident to recovery based on ADO timestamps)"
+  workaround: "Revert to direct scanner cable connection"
+  permanent_fix: "Use compatible USB-HUB or set USB autosuspend=-1 configuration"
+
+recommended_squad: "Hardware / Onsite Support"
+recommended_actions:
+  - "Create USB-HUB compatibility matrix for Gen3 v3 robots"
+  - "Document autosuspend=-1 as mandatory config when using USB hubs"
+  - "Add scanner connectivity pre-check to USB-HUB replacement procedure"

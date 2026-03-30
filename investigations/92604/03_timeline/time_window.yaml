@@ -1,0 +1,27 @@
+# Timeline for #92604
+
+incident_time_jst: "2026-01-30 08:12"
+incident_time_utc: "2026-01-29T23:12:00Z"
+incident_epoch_ms: 1769729520000
+
+# Investigation window: ±10 min
+window_start_utc: "2026-01-29T23:02:00Z"
+window_end_utc: "2026-01-29T23:22:00Z"
+window_start_rfc3339: "2026-01-29T23:02:00Z"
+window_end_rfc3339: "2026-01-29T23:22:00Z"
+window_start_ms: 1769728920000
+window_end_ms: 1769730120000
+
+# Wide window (±30 min for slow-propagation)
+wide_start_utc: "2026-01-29T22:42:00Z"
+wide_end_utc: "2026-01-29T23:42:00Z"
+
+# Grafana params
+site: htskob001
+hostname: amr07
+deployment_name: gbc
+environment: sootballs-prod-logs-loki
+
+# Slack URL
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1769729639972069"
+# Slack timestamp decode: p1769729639972069 → 1769729639.972069 → 2026-01-29T23:13:59Z UTC

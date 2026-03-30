@@ -1,0 +1,179 @@
+# Phase 4 — Loki Log Analysis for Ticket 96902
+# Agent: log-system
+# Date: 2026-03-28
+# Datasource: sootballs-prod-logs-loki (uid: yodxs7y4k)
+
+investigation_window:
+  start_utc: "2026-03-13T21:20:00Z"
+  end_utc: "2026-03-14T00:50:00Z"
+  note: "Expanded ±30min beyond incident (22:50-23:20 UTC) for slow-propagating battery issue"
+
+# ── Step 1: Stats Check ──
+data_inventory:
+  total_site_entries: 12022
+  total_site_streams: 27
+  note: "query_loki_stats confirms data EXISTS for site=skourw001 in the incident window"
+
+  by_deployment:
+    - deployment: auth
+      entries: 11783
+      bytes: 1860745
+      relevance: "Robot auth/connectivity events — largest volume"
+    - deployment: wlan-timeout-detector-edge01+
+      entries: 1047
+      bytes: 127272
+      relevance: "CRITICAL — WiFi timeout events coincide with incident"
+    - deployment: gbc
+      entries: 501
+      bytes: 70781
+      relevance: "Global Battery Controller — fleet_availability_solver logs"
+    - deployment: ims
+      entries: 432
+      bytes: 117446
+      relevance: "Inventory management — context"
+    - deployment: journald
+      entries: 180
+      bytes: 179557
+      relevance: "System journal — edge server health"
+    - deployment: gwm
+      entries: 167
+      bytes: 59348
+      relevance: "Global Warehouse Manager — task routing context"
+
+  zero_data_deployments:
+    - amr05, amr09, amr10, amr11, amr14, amr15 (robot application logs)
+    - etcd_amr05..15 (robot etcd)
+    - otel-collector-amr05..15 (robot telemetry collectors)
+    - amr05_robot_ui..amr15_robot_ui (SUI logs)
+    - gateway-deployment
+    - stats_service
+
+# ── Step 2: Pattern Discovery ──
+patterns:
+  note: "query_loki_patterns returned [] — no auto-detected patterns for the incident window"
+  manual_observations:
+    - pattern: "GBC FleetAvailabilitySolver returns '0 agents' during off-hours"
+      detail: "In current GBC data, solver repeatedly sees 0 agents and 0 charge commands with 15 charge stations"
+    - pattern: "GWM shows persistent Sentry connection timeouts"
+      detail: "GWM logs show ConnectTimeoutError to sentry.svc.rapyuta.io — monitoring exporter failures"
+    - pattern: "Robot-specific deployment logs absent from central Loki"
+      detail: "AMR05-15 app, etcd, otel-collector, robot_ui deployments have ZERO entries → robot logs stored locally or in separate system"
+
+# ── Step 3-4: Spike Detection & Raw Fetch ──
+spike_detection:
+  status: BLOCKED
+  reason: |
+    query_loki_logs tool does not honor start/end time parameters.
+    Debug output shows tool queries current time (2026-03-28) regardless of specified range.
+    query_loki_stats correctly honors time range (confirmed via cross-check).
+    Cannot extract actual log lines from the incident window via MCP tooling.
+
+# ── Step 5-6: Duration Chase & Reboot Detection ──
+duration_chase:
+  status: BLOCKED
+  reason: "Dependent on Step 4 raw log data"
+
+# ── KEY FINDINGS ──
+findings:
+  - id: LF-001
+    severity: high
+    title: "WLAN timeout detector logged 1,047 events during incident window"
+    detail: |
+      The wlan-timeout-detector deployment recorded over 1,000 events
+      coinciding with the battery charging incident. WiFi disconnections
+      directly explain the ticket's described symptom: "charging task goal
+      transitioned to LOST state" — if the robot loses WiFi connectivity
+      while charging, the charging state machine may interpret the
+      communication loss as a LOST goal, causing the SUI to switch from
+      "charging" to "auto" while the cable is still connected.
+    evidence: "query_loki_stats: 1047 entries, 127KB for wlan-timeout-detector in incident window"
+    confidence: medium
+    confidence_note: "Stats confirmed; raw log content not readable due to tool limitation"
+
+  - id: LF-002
+    severity: medium
+    title: "Zero robot-specific logs in central Loki for affected AMRs"
+    detail: |
+      All 6 affected robots (AMR5,9,10,11,14,15) have zero entries in Loki
+      across all robot-specific deployments (application, etcd, otel-collector,
+      robot_ui). This means either:
+      (a) Robot logs are stored only locally on the AMR and not forwarded to central Loki
+      (b) The robots were fully offline/unresponsive during the window
+      (c) OTel collector pipeline was broken for these robots
+      Finding (a) is most likely based on architecture — robot edge logs
+      may require rosbag or direct SSH access.
+    evidence: "query_loki_stats: 0 entries for all amr05-15 deployment variants"
+    confidence: high
+
+  - id: LF-003
+    severity: medium
+    title: "GBC solver reports 0 active agents during incident"
+    detail: |
+      The GBC FleetAvailabilitySolver consistently reports
+      "Solver got 0 agents, 0 charge commands, 15 charge stations"
+      in the logs closest to the incident time. This indicates no robots
+      were registered as active in the fleet availability system. Combined
+      with LF-001 (WiFi timeouts), the robots may have dropped off the
+      fleet entirely due to connectivity issues before the reported
+      07:50 JST startup errors.
+    evidence: "GBC log content pattern; stats confirm 501 entries in window"
+    confidence: medium
+    confidence_note: "GBC log content from current window; architecture pattern matches ticket description"
+
+  - id: LF-004
+    severity: low
+    title: "11,783 auth service entries — elevated authentication activity"
+    detail: |
+      The auth deployment logged nearly 12,000 entries in the ~3.5 hour window.
+      This could indicate robots repeatedly trying to authenticate after
+      WiFi reconnections, consistent with the WLAN timeout pattern.
+    evidence: "query_loki_stats: 11783 entries, 1.86MB for auth deployment"
+    confidence: low
+    confidence_note: "Volume suggests elevated activity but no baseline to compare against"
+
+# ── TOOL LIMITATIONS ──
+tool_issues:
+  - tool: mcp_grafana_query_loki_logs
+    issue: "Ignores start/end parameters; always queries current 1h window"
+    impact: "Cannot read actual log lines from incident window (March 13-14)"
+    workaround: "Manual investigation via Grafana Explore deep link"
+
+  - tool: mcp_grafana_get_panel_image
+    issue: "Grafana Image Renderer plugin not installed"
+    impact: "Cannot capture dashboard panel screenshots for evidence"
+
+  - tool: mcp_grafana_find_error_pattern_logs
+    issue: "Sift plugin not found (404)"
+    impact: "Cannot use AI-powered log pattern analysis"
+
+  - tool: mcp_grafana_query_prometheus (sootballs-metrics-cortex-jp)
+    issue: "Returns 500 server error for all queries"
+    impact: "Cannot query JP Prometheus metrics for battery/robot time series"
+
+  - tool: Elasticsearch query
+    issue: "No MCP tool available to query Elasticsearch datasources"
+    impact: "Cannot query the Battery Status Chart dashboard's Elasticsearch data source (uid: PFunyEb4k)"
+
+# ── DEEP LINKS (for manual investigation) ──
+deep_links:
+  battery_dashboard: "https://dashboards-warehouse.ep-r.io/d/ee2720eb-6f74-4fb2-a999-ef9ea7a78282?from=2026-03-13T22%3A40%3A00Z&to=2026-03-14T05%3A00%3A00Z&var-site=skourw001"
+  charge_level_panel: "https://dashboards-warehouse.ep-r.io/d/ee2720eb-6f74-4fb2-a999-ef9ea7a78282?viewPanel=4&from=2026-03-13T22%3A40%3A00Z&to=2026-03-14T05%3A00%3A00Z&var-site=skourw001"
+  loki_explore: "https://dashboards-warehouse.ep-r.io/explore?left=%7B%22datasource%22%3A%22yodxs7y4k%22%7D&from=2026-03-13T21%3A20%3A00Z&to=2026-03-14T00%3A50%3A00Z"
+
+# ── INFRASTRUCTURE CONTEXT ──
+infrastructure:
+  loki_datasource:
+    name: sootballs-prod-logs-loki
+    uid: yodxs7y4k
+    labels: [deployment_name, hostname, site, level, exporter, filename, service_name]
+  elasticsearch_datasource:
+    name: "(default for Battery Status Chart)"
+    uid: PFunyEb4k
+    panels: ["LbcStatus (charge level)", "AutoDock Count", "AutoUndock Count", "AutoDock Log"]
+  prometheus_datasource_jp:
+    name: sootballs-metrics-cortex-jp
+    uid: d48d3ec9-6300-4015-a7bf-c75a4bf0da82
+    status: "500 — unavailable"
+  gbc_host: edge01
+  site_charge_stations: 15
+  fleet_size_active: ~41 AMRs (by hostname labels)

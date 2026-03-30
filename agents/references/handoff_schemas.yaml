@@ -1,0 +1,258 @@
+# ═══════════════════════════════════════════════════════════════
+# Handoff Artifact Schemas — Sootballs RCA Pipeline v0.2.0
+# Defines the YAML structure passed between phases
+# ═══════════════════════════════════════════════════════════════
+
+# Phase 1 → Phase 2, 3, 4, 5, 6, 7, 8, 9, 10
+ticket_packet:
+  description: "Structured intake output — available to all downstream phases"
+  produced_by: senior-support-lead
+  produced_in: phase_1_intake
+  schema:
+    title: string                      # ADO ticket title
+    ticket_id: integer                 # ADO work item ID
+    description: string                # Full ticket description
+    timeline_utc: string               # ISO 8601 — Custom.TimeofOccurrence
+    robot_number: string               # "amr{N}" or null
+    site_name: string                  # Human-readable site name
+    site_code: string                  # e.g., hlcksg001
+    domain_classification: string      # robot | backend | fleet | frontend | mixed
+    area_path: string                  # System.AreaPath
+    grafana_params:
+      hostname: string                 # e.g., edge01
+      deployment_name: string          # e.g., amr15, gwm
+      site: string                     # site code for Loki filter
+      from: integer                    # epoch ms — from links.txt
+      to: integer                      # epoch ms — from links.txt
+    sw_versions:                       # from versions.txt
+      _type: map
+      _key: string                     # component name
+      _value: string                   # version/tag
+    devices:
+      - string                         # "amr15", "station-A", etc.
+    slack_thread_urls:
+      - string                         # URLs from ADO comments
+    pr_references:
+      - repo: string
+        pr_number: integer
+    artifact_inventory:
+      rosbags:
+        - string                       # paths to .bag files
+      db_dumps:
+        - string                       # paths to .sql/.dump files
+      csvs:
+        - string
+      logs:
+        - string
+
+# Phase 2 → Phase 8 (QUARANTINED until Phase 8)
+similar_tickets:
+  description: "Matching ADO tickets — quarantined from Phases 4-7"
+  produced_by: senior-support-lead
+  produced_in: phase_2_similarity_search
+  quarantine_until: phase_8_hypothesis
+  schema:
+    matches_count: integer
+    tickets:
+      - id: integer
+        title: string
+        state: string                  # New, Active, Resolved, Closed
+        resolution: string             # Resolution notes if resolved
+        fix_pr:
+          repo: string
+          pr_number: integer
+        slack_urls:
+          - string
+        confidence: string             # HIGH | MEDIUM | LOW match
+
+# Phase 3 → Phase 4, 5
+time_window:
+  description: "Investigation time window for all Grafana queries"
+  produced_by: senior-support-lead
+  produced_in: phase_3_timeline_extraction
+  schema:
+    incident_time_utc: string          # ISO 8601
+    window_start: string               # incident_time - 10min (or 30min)
+    window_end: string                 # incident_time + 10min (or 30min)
+    expansion_applied: boolean         # true if ±30min used
+    expansion_reason: string           # "fleet issue" or null
+    loki_params:
+      from_epoch_ms: integer
+      to_epoch_ms: integer
+      hostname: string
+      deployment_name: string
+      site: string
+
+# Phase 4 → Phase 5 (per log agent)
+log_system_findings:
+  description: "Grafana Loki/Tempo analysis results"
+  produced_by: log-system
+  produced_in: phase_4_log_investigation
+  schema:
+    loki_timeline:
+      - time: string                   # UTC timestamp
+        deployment: string
+        level: string                  # ERROR, WARN, FATAL
+        message: string                # Exact log message
+        step: string                   # Which Loki step found this
+    tempo_state:
+      traces_found: integer
+      error_spans: integer
+      slow_spans:
+        - trace_id: string
+          service: string
+          duration_ms: number
+      span_aggregation:
+        - service: string
+          operation: string
+          count: integer
+          errors: integer
+    error_volume:
+      - deployment: string
+        baseline_24h: number           # errors/hour in prior 24h
+        incident_window: number        # errors in ±10min window
+        ratio: number                  # incident / baseline
+    spike_timestamps:
+      - string                         # UTC timestamps of spikes
+    reboot_events:
+      - deployment: string
+        gap_start: string
+        gap_end: string
+        gap_minutes: number
+    telemetry_gaps:
+      - deployment: string
+        gap_type: string               # no_data | sparse
+        workaround: string
+    recovery_cycles:
+      - start: string
+        end: string
+        trigger: string
+    fleet_comparison:
+      affected: string                 # single_amr | N_amrs | fleet_wide
+      healthy_contrast: string
+    queries_used:
+      - step: string
+        query: string                  # Exact LogQL/TraceQL
+        result_count: integer
+
+# Phase 5 → Phase 6, 7, 8, 10 (LOCKED — immutable after creation)
+locked_log_findings:
+  description: "Merged and locked log findings — CANNOT be modified by later phases"
+  produced_by: senior-support-lead
+  produced_in: phase_5_log_finalization
+  locked: true
+  schema:
+    unified_timeline:
+      - time_utc: string
+        event: string
+        source: string                 # loki | tempo | rosbag | db
+    error_volume:
+      - metric: string
+        baseline: number
+        incident: number
+        ratio: number
+    preliminary_findings:
+      - finding: string
+        evidence_source: string        # "Loki: deployment X at timestamp Y"
+        confidence: string             # HIGH | MEDIUM | LOW
+    telemetry_gaps:
+      - deployment: string
+        gap_type: string
+        workaround: string
+    open_questions:
+      - string
+
+# Phase 6 → Phase 8 (per Slack agent)
+structured_slack_summary:
+  description: "Slack thread analysis with convergence check"
+  produced_by: "slack-robot | slack-backend | slack-ops"
+  produced_in: phase_6_slack_analysis
+  schema:
+    threads_analyzed: integer
+    structured_summary:
+      issue: string
+      issue_cause: string
+      issue_recovery: string
+      action_taken: string
+      temporary_solution: string
+      permanent_solution: string
+    convergence_with_logs:
+      aligns:
+        - string                       # Finding that matches locked logs
+      contradicts:
+        - string                       # Finding that conflicts — LOGS WIN
+      new_info:
+        - string                       # Info not in logs — labeled unverified
+
+# Phase 7 → Phase 8 (per GitHub agent)
+code_findings:
+  description: "Source code trace with fix PR status"
+  produced_by: "github-robot | github-backend | github-frontend"
+  produced_in: phase_7_code_trace
+  schema:
+    repository: string
+    tag: string                        # Deployed version tag
+    trace_chain:
+      - step: integer
+        description: string
+        file: string
+        line: integer
+        function: string
+        code_snippet: string
+    root_cause_file_line: string       # "file.cpp:42"
+    root_cause_explanation: string
+    fix_pr_status:
+      fix_exists: boolean
+      pr_number: integer
+      pr_url: string
+      fix_merged: boolean
+      fix_in_deployed_version: boolean
+      upgrade_needed: boolean
+      target_version: string
+    regression_check: string
+
+# Phase 8 → Phase 9, 10
+hypothesis:
+  description: "Synthesized hypothesis after adversarial review"
+  produced_by: senior-support-lead
+  reviewed_by: senior-support-review
+  produced_in: phase_8_hypothesis
+  schema:
+    root_cause: string
+    contributing_factors:
+      - string
+    confidence_level: string           # HIGH | MEDIUM | LOW
+    convergence_score: string          # "4/6 sources agree"
+    convergence_checklist:
+      - source: string                 # Loki, Tempo, Rosbag, Code, Slack, Similar
+        finding: string
+        converges: string              # ✓ | ✗ | N/A
+    causal_chain:
+      - step: integer
+        what: string
+        evidence_source: string
+    evidence_citations:
+      - claim: string
+        source: string
+        reference: string              # Exact log line, file:line, etc.
+    reviewer_objections_addressed:
+      - objection: string
+        response: string
+
+# Phase 9 → Phase 10 (per PM agent)
+impact_assessment:
+  description: "Customer impact scoring and squad recommendation"
+  produced_by: "pm-robot | pm-wms | pm-fleet"
+  produced_in: phase_9_impact
+  schema:
+    severity: integer                  # 1-3
+    reach: integer                     # 1-3
+    frequency: integer                 # 1-3
+    priority: string                   # P1 | P2 | P3 | P4
+    sla_deadline: string               # "4 hours", "1 business day", etc.
+    customer_impact_summary: string
+    squad_recommendation:
+      primary: string                  # Developer | ROPS | Support | QA
+      secondary: string
+      justification: string
+    recurrence_risk: string            # HIGH | MEDIUM | LOW

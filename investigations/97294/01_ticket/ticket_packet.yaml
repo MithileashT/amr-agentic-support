@@ -1,0 +1,52 @@
+ticket_id: 97294
+title: "BARCODE_TOPIC_CRITICAL on AMR01 at SBS Toshiba Logistics Niwatoko"
+state: Recovered
+priority: High (P2)
+sla: "B (Performance Down)"
+type: "Incident Ticket (after hypercare)"
+created: "2026-03-18T02:04:06Z"
+assigned_to: "Takahiro Harumoto"
+created_by: "Vaseekaran SL"
+l1_pic: "Keiko Aoyama"
+
+site:
+  name: "SBS Toshiba Logistics Niwatoko"
+  code: stlnwt001
+  customer: "SBS東芝ﾛｼﾞｽﾃｨｸｽ株式会社"
+
+robot:
+  name: AMR01
+  number: 1
+  hw_version: "Gen3 v3"
+  sw_version: "3.1.6"
+  product_type: "Gen3 v3"
+
+incident:
+  date_jst: "2026-03-18 10:46"
+  date_utc: "2026-03-18T01:46:00Z"
+  error: BARCODE_TOPIC_CRITICAL
+  description: "BARCODE_TOPIC_CRITICAL error showing on AMR01. Does not clear after power cycle."
+  background: "Replaced USB-HUB with industrial USB-HUB"
+  recovery: "Reverted routing from industrial USB-HUB to direct scanner connection"
+  cause_recorded: "autosuspend-1 / voltage supply issue?"
+
+classification:
+  domain: robot
+  primary_item: Hardware
+  secondary_item: Hardware_Scanner
+
+context_sources:
+  slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1773830684379279"
+  slack_channel: C015TQYHUAX
+  slack_ts: "1773830684.379279"
+  grafana_link: null
+  bug_report: null
+
+tags:
+  - engineering_support
+  - glory_incidents
+  - primary_support
+
+area_path: "sootballs-rops\\3rd Party - Glory\\①GLORY Incident インシデント"
+escalation: true
+mode: deep  # --full flag

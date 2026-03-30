@@ -1,0 +1,91 @@
+ticket_id: 97251
+phase: 7
+agent: code-trace
+
+code_trace:
+  primary_file:
+    repo: rapyuta-robotics/smac_planner
+    path: src/smac_planner_hybrid.cpp
+    branch: noetic
+
+  error_code_origin:
+    error: "BLOCKED_GOAL (mbf_msgs::GetPathResult::BLOCKED_GOAL = Error 55)"
+    function: "SmacPlannerHybrid::getPath()"
+    trigger: |
+      Goal pose collision check BEFORE A* search begins:
+      ```
+      if (_collision_checker->inCollision(mx, my, orientation_bin_id, _config.allow_unknown)) {
+          plan_result.message = "Goal pose is blocked";
+          plan_result.result_code = mbf_msgs::GetPathResult::BLOCKED_GOAL;
+          return;
+      }
+      ```
+    key_insight: |
+      BLOCKED_GOAL means the robot footprint at the GOAL POSITION is in collision
+      with the costmap. The A* path search never runs. This is a pre-planning check.
+      The collision checker evaluates the robot footprint at the goal cell against
+      LETHAL_OBSTACLE or NO_INFORMATION (if allow_unknown=false) in the costmap.
+
+  recovery_behavior_flow:
+    sequence:
+      - "1. MBF navigation action sends goal to smac_planner"
+      - "2. smac_planner checks goal cell → BLOCKED_GOAL (Error 55)"
+      - "3. MBF triggers recovery behaviors in order:"
+      - "   a. conservative_reset: clears costmap layers at small radius"
+      - "   b. aggressive_reset: clears larger costmap area"
+      - "   c. report_obstacle_recovery: checks path between robot and goal"
+      - "4. report_obstacle_recovery finds 'no obstacles' between robot and goal"
+      - "   (because obstacle is AT the goal, not between robot and goal)"
+      - "5. After clearing, brief success possible ('path planning was successful')"
+      - "6. Sensor data (realsense) immediately repopulates costmap → fail again"
+
+  explains_log_contradiction:
+    finding: "LF4 - global path succeeds but local execution fails"
+    explanation: |
+      After recovery behaviors clear the costmap, the goal cell is temporarily
+      free of obstacles. The planner can find a path (hence 'path planning was
+      successful'). But the realsense depth camera continuously publishes
+      obstacle data, and the costmap re-populates the goal cell with
+      LETHAL_OBSTACLE before navigation completes. Next planning attempt
+      hits BLOCKED_GOAL again.
+
+  explains_no_obstacle_paradox:
+    finding: "LF3 - no obstacles between robot and goal"
+    explanation: |
+      report_obstacle_recovery looks for obstacles BETWEEN the robot and
+      the goal along the path. The problem is that the obstacle is AT the
+      goal cell itself (the charging dock geometry as seen by realsense),
+      not between the robot and the goal. Hence 'no obstacles found' is
+      technically correct but misleading.
+
+  root_cause_candidates:
+    primary:
+      name: "Costmap inflation at charging dock"
+      explanation: |
+        The realsense depth camera sees the charging dock structure
+        (physical infrastructure near spot_51) as an obstacle. The
+        costmap marks the goal cell as LETHAL. The charging spot
+        coordinates may be too close to the dock structure, causing
+        the robot footprint collision check to fail.
+      code_evidence: "_collision_checker->inCollision(mx, my, orientation_bin_id)"
+      log_evidence: "LF1, LF2, LF3, LF4"
+      ticket_corroboration: "Cause field says 'top realsense角度？' (top realsense angle?)"
+
+    secondary:
+      name: "Localization drift"
+      explanation: |
+        If AMCL localization has ~0.5m drift, the goal cell projects to
+        a different costmap cell than intended. The wrong cell may overlap
+        with real or inflated obstacles near the dock. Re-localization
+        shifts the projection back to the correct (clear) cell.
+      code_evidence: "costmap->worldToMapContinuous() uses robot's tf frame"
+      log_evidence: "LF2 (robot 0.515m from goal), recovery via re-localization"
+      ticket_corroboration: "Recovery was 're-localized and recovered'"
+
+  similar_ticket_correlation:
+    - ticket: 78269
+      cause: "narrow charging area layout (Map/Fuzzy_Area)"
+      relevance: "HIGH - same BLOCKED_GOAL at charging spot, layout-related"
+    - ticket: 85412
+      cause: "picker blocking path (Human Error)"
+      relevance: "LOW - different root cause mechanism"

@@ -1,0 +1,182 @@
+ticket_id: 97251
+phase: 8
+agent: hypothesis + adversarial-review
+
+# ═══════════════════════════════════════════════════
+# HYPOTHESIS FORMULATION (Convergence-Based)
+# ═══════════════════════════════════════════════════
+
+fault_tree:
+  top_event: "PLANNER_BLOCKED_GOAL (Error 55) at charging spot_51"
+  decomposition:
+    - gate: OR
+      children:
+        - "H1: Realsense depth camera marking charging dock as obstacle in costmap"
+        - "H2: Localization drift shifting goal projection onto occupied costmap cell"
+        - "H3: Map/inflation configuration making goal cell unreachable by footprint"
+
+hypotheses:
+  - id: H1
+    name: "Realsense phantom obstacle at charging dock"
+    mechanism: |
+      The top realsense depth camera sees the physical charging dock structure
+      as an obstacle. The obstacle layer in the costmap marks the goal cell
+      (spot_51 at 38.137, 19.36) as LETHAL_OBSTACLE. The smac_planner's
+      pre-planning collision check at getPath() returns BLOCKED_GOAL before
+      A* even runs. After recovery (costmap clear), sensor data immediately
+      repopulates the same obstacle.
+    ice_score:
+      impact: 3  # site-level charging disruption
+      confidence: 2  # corroborated by ticket cause field but no direct sensor data
+      ease: 1  # cannot confirm without rosbag pointcloud data
+      total: 6
+    evidence_for:
+      - "Ticket cause field: 'top realsense角度？' (realsense angle?)"
+      - "LF3: Recovery finds 'no obstacles' between robot and goal (obstacle is AT goal, not between)"
+      - "LF4: Path planning succeeds after costmap clear, then fails again (sensor repopulates)"
+      - "LF5: Continuous retry loop — consistent with persistent sensor-driven obstacle"
+    evidence_against:
+      - "No direct realsense pointcloud/depth data available (rosbag not downloaded)"
+      - "Recovery behaviors clear costmap but we cannot verify whether realsense data returns"
+    status: PLAUSIBLE
+
+  - id: H2
+    name: "Localization drift"
+    mechanism: |
+      AMCL localization drifted ~0.2-0.5m, causing the world-to-costmap
+      projection of spot_51 to land on a cell that IS legitimately occupied
+      (e.g., wall/dock/static obstacle) rather than the intended clear cell.
+      Re-localization corrected the transform, shifting the goal projection
+      back to the correct (clear) cell.
+    ice_score:
+      impact: 2  # single robot, recoverable
+      confidence: 3  # strong: re-localization was the actual recovery
+      ease: 1  # cannot verify without AMCL pose data from rosbag
+      total: 6
+    evidence_for:
+      - "Recovery method: 're-localized and recovered' (directly addresses localization)"
+      - "LF2: Robot 0.515m from goal — close enough that small drift changes costmap cell"
+      - "Code: costmap->worldToMapContinuous() uses robot's tf frame — drift shifts projection"
+      - "78269 similar ticket: narrow charging area → small positioning errors matter more"
+    evidence_against:
+      - "No AMCL covariance or pose data to confirm drift magnitude"
+      - "Loki logs don't show explicit localization warnings"
+    status: MOST_LIKELY
+
+  - id: H3
+    name: "Map/inflation radius too large for charging spot geometry"
+    mechanism: |
+      The static map or inflation layer has parameters that make the
+      charging dock area too tightly constrained. The robot footprint
+      at the goal orientation overlaps with inflated cost layers.
+    ice_score:
+      impact: 3  # would affect all AMRs at this site
+      confidence: 1  # only one AMR affected, would expect fleet-wide if true
+      ease: 1  # need map configuration data
+      total: 3
+    evidence_for:
+      - "78269: Similar charging spot layout issue at different site"
+      - "Pattern: BLOCKED_GOAL at charging spots is recurring across sites"
+    evidence_against:
+      - "Only amr21 affected — if map config, all AMRs navigating to spot_51 would fail"
+      - "amr21 is described as 'spare' — may not normally navigate to this spot"
+      - "Recovery via re-localization wouldn't fix a static map issue"
+    status: UNLIKELY
+
+# ═══════════════════════════════════════════════════
+# CONVERGENCE CHECKLIST
+# ═══════════════════════════════════════════════════
+
+convergence:
+  primary_hypothesis: H2
+  contributing_factor: H1
+
+  log_evidence_aligns: true
+  code_evidence_aligns: true
+  similar_tickets_align: true
+  recovery_method_consistent: true  # re-localization → localization was the issue
+  ticket_cause_field_consistent: PARTIAL  # ticket says realsense, but re-localization fixed it → compound cause
+
+  explanation: |
+    H2 (localization drift) is the PRIMARY root cause because re-localization
+    was the recovery that actually fixed the issue. If H1 (realsense obstacle)
+    were correct, re-localization would not have helped.
+
+    HOWEVER, H1 is a plausible CONTRIBUTING FACTOR: with localization drift,
+    the misaligned costmap makes the realsense-observed dock structure overlap
+    with the goal cell. In a well-localized state, there is enough clearance.
+    The two hypotheses are not mutually exclusive — they compound.
+
+    The code trace confirms: smac_planner checks goal cell collision using
+    the robot's tf frame → localization drift shifts which costmap cell the
+    goal projects onto → if the shifted cell overlaps with the dock structure
+    (visible to realsense), BLOCKED_GOAL fires.
+
+# ═══════════════════════════════════════════════════
+# ADVERSARIAL REVIEW
+# ═══════════════════════════════════════════════════
+
+adversarial_review:
+  challenge_1:
+    question: "If localization drift was the cause, why didn't the robot show localization errors in Loki?"
+    response: |
+      AMCL localization drift of 0.2-0.5m is BELOW typical alarm thresholds.
+      The estimated pose uncertainty published by AMCL may not cross the
+      warning level. This is a known characteristic — small drifts are
+      operational but can cause BLOCKED_GOAL at tight charging spots.
+      The fact that re-localization fixed it confirms the drift was present
+      but below detection thresholds.
+
+  challenge_2:
+    question: "Why only amr21 and not other AMRs at this 41-AMR site?"
+    response: |
+      amr21 is described as a 'spare' robot. It may have been recently
+      activated or moved, potentially with a stale localization particle set.
+      Spare robots that haven't run continuous localization updates are more
+      susceptible to drift. Also, spot_51 may be in a geometry-sensitive area
+      where small drift matters more than at other spots.
+
+  challenge_3:
+    question: "Could this be purely a software bug rather than environmental/localization?"
+    response: |
+      Unlikely. The smac_planner code is deterministic for given costmap data.
+      BLOCKED_GOAL fires only when the collision checker finds the goal cell
+      occupied. This is data-dependent (costmap state), not a planner bug.
+      The same code works at 40+ other AMRs at this site.
+
+  challenge_4:
+    question: "Without rosbag data, how confident can we be?"
+    response: |
+      MEDIUM confidence. Loki logs + code trace + recovery method convergence
+      gives a strong circumstantial case. Rosbag would elevate to HIGH by
+      providing AMCL pose data (confirming drift) and realsense pointcloud
+      (confirming or ruling out phantom obstacles). But rosbag is not
+      available for download via current tooling.
+
+  overall_confidence: MEDIUM
+  confidence_rationale: |
+    Strong evidence chain: logs show BLOCKED_GOAL at specific coordinates,
+    code shows this means goal cell in collision, recovery via re-localization
+    confirms localization was the issue. Missing: direct AMCL pose data and
+    realsense pointcloud from rosbag. Two independent evidence streams
+    (logs + code) point to the same conclusion.
+
+# ═══════════════════════════════════════════════════
+# FIVE WHYS
+# ═══════════════════════════════════════════════════
+
+five_whys:
+  - why: "Why did amr21 report PLANNER_BLOCKED_GOAL?"
+    answer: "The smac_planner's collision check found the goal cell (spot_51) occupied in the costmap"
+
+  - why: "Why was the goal cell occupied in the costmap?"
+    answer: "Localization drift (~0.2-0.5m) shifted the goal's costmap projection onto a cell overlapping the charging dock structure"
+
+  - why: "Why did localization drift occur?"
+    answer: "amr21 is a spare robot — likely had stale AMCL particle set or insufficient recent scan-matching updates"
+
+  - why: "Why didn't the robot self-correct the drift?"
+    answer: "The drift was below alarm thresholds and the recovery behaviors (costmap clearing) address symptoms not the root cause"
+
+  - why: "Why is there insufficient margin for localization drift at this charging spot?"
+    answer: "Charging spots require precise docking — the robot footprint at the goal pose has minimal clearance from the dock structure, making any drift problematic"

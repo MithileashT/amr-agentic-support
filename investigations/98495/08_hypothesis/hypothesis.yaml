@@ -1,0 +1,206 @@
+# Phase 8 — Hypothesis Formulation for Ticket 98495
+# Date: 2026-03-30
+
+ticket_id: 98495
+unquarantine_phase2: true
+similar_tickets_result: "26 matches — key: 95699, 97299, 83269"
+
+# ── HYPOTHESES ──
+hypotheses:
+  - id: H1
+    title: "Lidar sensor dropout in grey zone → odom-only → odom jump → delocalization"
+    description: |
+      Loading/unloading area at alcbrk001 has poor lidar features (grey/fuzzy zones,
+      dynamic obstacles, open spaces). The Hokuyo lidar scan returns data that
+      produces total_weight == 0 in the AMCL likelihood field model — no particles
+      receive significant weight from scan matching.
+
+      With delocalize_on_no_sensor_update = false, AMCL falls back to odom-only
+      tracking. The default resample params (position: 0.21, angular: 0.16) allow
+      particles to drift too much without lidar correction. Accumulated odom error
+      reaches 3.3825m, exceeding thresh_localization_max_jump (1.0m) by 3.4×.
+
+    causal_chain:
+      - step: 1
+        what: "AMR05 enters loading/unloading area (~3.5, 10.7)"
+        evidence: "LF-005: coordinate clustering in loading area [H1]"
+      - step: 2
+        what: "Lidar scan returns no valid data — total_weight == 0"
+        evidence: "LF-001: 'No sensor update' at 04:33:51.444 [H1]"
+      - step: 3
+        what: "AMCL falls back to odom-only (delocalize_on_no_sensor_update=false)"
+        evidence: "LF-001: 'Updating only odom' at 04:33:51.444 [H1]; Code: loop() total_weight==0 path"
+      - step: 4
+        what: "Particles drift with default resample params (0.21, 0.16)"
+        evidence: "Code: default.yaml resample_position_std_dev=0.21 [H1]"
+      - step: 5
+        what: "Accumulated odom error reaches 3.3825m"
+        evidence: "LF-001: 'Odometry jumped 3.3825 (m)' at 04:33:51.445 [H1]"
+      - step: 6
+        what: "Odom jump exceeds thresh_localization_max_jump (1.0m) → QUALITY_INVALID"
+        evidence: "Code: publish() odom_diff check → QUALITY_INVALID [H1]; Config: threshold=1.0"
+      - step: 7
+        what: "Robot delocalized — enters ManualLocalization mode"
+        evidence: "LF-001: ManualLocalization at 04:33:55 [H1]"
+      - step: 8
+        what: "First AR marker re-localization at 04:33:51.443 → FAILED (odom jump 2ms later)"
+        evidence: "LF-002: timestamp race condition [H1][H2]"
+      - step: 9
+        what: "Second AR marker re-localization at 04:34:07.795 → SUCCEEDED"
+        evidence: "LF-003: 'Applied intial pose' succeeded [H1]"
+    confidence: HIGH
+    confidence_reason: |
+      5 converging evidence sources:
+      1. Loki raw logs — exact millisecond event chain
+      2. Source code — complete code path trace through publish() and loop()
+      3. Config — default.yaml shows thresholds match observed behavior
+      4. Slack — Aniket Pokale confirms identical pattern at Macnica/Kao/Komatsu
+      5. Fleet-wide — AMR04 + AMR09 delocalized same day = site-environmental
+      Zero contradicting evidence.
+
+  - id: H2
+    title: "First AR re-localization race condition — odom jump check invalidates applied pose within 2ms"
+    description: |
+      When an AR marker is scanned, applyInitialPose() sets the new pose.
+      However, the publish() function's odom jump check runs within 2ms,
+      comparing the newly applied pose against the stale odom-tracked position.
+      The 3.38m difference exceeds the threshold, immediately invalidating
+      the re-localization that just succeeded.
+    evidence_for:
+      - "LF-002: 2ms between 'Applied intial pose' (.443) and 'Odometry jumped' (.445) [H2]"
+      - "Code: publish() runs odom_diff check on every cycle [H2]"
+    evidence_against: []
+    confidence: HIGH
+    verdict: ACCEPTED (secondary)
+    verdict_reason: |
+      Timing evidence is unambiguous — 2ms gap is clearly a race in the
+      publish loop. This is a secondary finding (explains first re-localization
+      failure, not the root delocalization).
+
+  - id: H3
+    title: "Hardware lidar failure specific to AMR05"
+    description: |
+      A hardware malfunction in AMR05's Hokuyo lidar caused intermittent
+      scan data loss, leading to the no-sensor-update condition.
+    evidence_for:
+      - "LF-001: 'No sensor update' could indicate hardware failure [H3]"
+    evidence_against:
+      - "LF-004: AMR04 and AMR09 ALSO delocalized at same site same day — 3 robots makes hardware failure extremely unlikely [!H3]"
+      - "Slack: Aniket confirms pattern at Macnica/Kao/Komatsu — environmental, not hardware [!H3]"
+      - "Slack: QA reproduced issue by placing obstacles in fuzzy region — environmental trigger confirmed [!H3]"
+    confidence: LOW
+    verdict: ELIMINATED
+    verdict_reason: |
+      Fleet-wide delocalization pattern (3 robots) conclusively eliminates
+      robot-specific hardware failure. Cross-site pattern (4+ sites) confirms
+      environmental cause.
+
+# ── CONVERGENCE CHECKLIST ──
+convergence:
+  - source: "Loki raw logs (AMR05 AMCL)"
+    finding: "No sensor update → Updating only odom → Odometry jumped 3.3825m"
+    converges_with_H1: true
+    converges_with_H2: true
+    converges_with_H3: partial  # could be hardware, but...
+
+  - source: "Loki raw logs (AMR04, AMR09)"
+    finding: "Max jump detection reached — fleet-wide delocalization"
+    converges_with_H1: true
+    converges_with_H2: neutral
+    converges_with_H3: false  # eliminates hardware hypothesis
+
+  - source: "Source code (amcl_ros_interface.cpp)"
+    finding: "Complete code path: total_weight==0 → odom fallback → jump check → INVALID"
+    converges_with_H1: true
+    converges_with_H2: true
+    converges_with_H3: neutral
+
+  - source: "Config (default.yaml)"
+    finding: "resample_position_std_dev=0.21, thresh_localization_max_jump=1.0"
+    converges_with_H1: true
+    converges_with_H2: neutral
+    converges_with_H3: neutral
+
+  - source: "Slack (Aniket Pokale / engineering threads)"
+    finding: "Known pattern, fix validated, NOT applied to alcbrk001"
+    converges_with_H1: true
+    converges_with_H2: neutral
+    converges_with_H3: false
+
+  - source: "ADO similar tickets"
+    finding: "95699, 97299 — Macnica same AMCL delocalization"
+    converges_with_H1: true
+    converges_with_H2: neutral
+    converges_with_H3: false
+
+  - source: "Rosbag / Robot device logs"
+    finding: "N/A — not available"
+    note: "Would provide definitive lidar scan content at delocalization moment"
+
+# ── CONVERGENCE SUMMARY ──
+convergence_summary:
+  sources_converging_on_H1: 6
+  sources_neutral: 0
+  sources_unavailable: 1  # rosbag
+  sources_contradicting_H1: 0
+  overall_confidence: HIGH
+  note: |
+    6 out of 6 available sources converge on H1. Zero contradictions.
+    Fleet-wide corroboration (3 robots) and cross-site pattern (4+ sites)
+    provide exceptionally strong environmental causation signal.
+
+# ── ADVERSARIAL REVIEW ──
+adversarial_review:
+  round: 1
+
+  confirmation_bias_check:
+    verdict: PASS
+    note: |
+      Multiple independent evidence sources (Loki, Code, Slack, ADO) all
+      point to the same mechanism. The fleet-wide signal is objective and
+      cannot be biased. The code path trace provides deterministic proof
+      of the mechanism.
+
+  hallucination_check:
+    verdict: PASS
+    note: |
+      All claims cite specific Loki timestamps, code functions, config values,
+      and Slack messages. No fabricated data. All log lines are direct quotes.
+
+  alternative_causes_check:
+    alternatives:
+      - "Map quality issue at alcbrk001 (bad map in loading area)"
+      - "Odom calibration drift on Gen3.1 hardware"
+      - "AR marker placement issue at loading area"
+    verdict: NOTED
+    note: |
+      Map quality is plausible but the fix (resample params) works without
+      map changes — suggesting the issue is algorithmic, not map data.
+      Odom calibration is contradicted by Aniket's statement that Gen3
+      odom is "very good". AR marker placement doesn't explain the
+      lidar dropout (markers are for recovery, not prevention).
+
+  causal_direction_check:
+    verdict: PASS
+    note: |
+      Clear A→B causation: No sensor update → odom-only → odom jump →
+      INVALID. This is a deterministic code path, not just correlation.
+      The millisecond timestamps prove the sequence.
+
+  overall_verdict: ACCEPT
+  caveats:
+    - "No rosbag data to verify exact lidar scan content at delocalization moment"
+    - "Cannot verify current param state of alcbrk001 via config API"
+
+# ── 5 WHYS ──
+five_whys:
+  - why: "Why did AMR05 delocalize?"
+    answer: "Odometry jumped 3.3825m, exceeding the 1.0m delocalization threshold"
+  - why: "Why did odometry accumulate a 3.38m error?"
+    answer: "AMCL was tracking odom-only because lidar provided no valid scan data (total_weight==0)"
+  - why: "Why did lidar provide no valid data?"
+    answer: "Loading/unloading area has poor lidar features — grey/fuzzy zones, dynamic obstacles, open spaces"
+  - why: "Why couldn't AMCL tolerate the poor-feature area?"
+    answer: "Default resample params (0.21, 0.16) give too little odom confidence, allowing particle drift"
+  - why: "Why weren't the tuned parameters applied?"
+    answer: "Known param fix (0.1, 0.05) validated at Macnica/Komatsu had NOT received customer approval for alcbrk001"

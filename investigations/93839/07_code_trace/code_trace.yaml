@@ -1,0 +1,199 @@
+# Phase 7: Code Trace — Ticket 93839
+
+## Source Repository
+repo: ~/dev/oks_ref/rr_sootballs (branch: devel)
+site_config: ~/dev/oks_ref/sootballs_sites/sites/htskob001/
+
+## Code Architecture
+PGS runs inside GBC (sootballs_pgs package):
+- `pgs_node.cpp` (282 lines) — ROS node, handles agent status + sync checks
+- `pgs.cpp` (619 lines) — Core solver (Hungarian algorithm via OR-Tools)
+- `pgs_robot.cpp` (563 lines) — Robot state machine, reservation lifecycle
+- `converter_utils.cpp` — `isSynced()` check, data conversion
+
+## ═══════════════════════════════════════════════════
+## KEY FINDING 1: PGS Solver Cost Function (pgs.cpp:76-94)
+## ═══════════════════════════════════════════════════
+
+```cpp
+float getCost(working_robot, guiding_robot) {
+    picker_walking_distance = getPickerWalkingDistance(guiding_robot, working_robot);
+    picker_arrival_time = getPickerArrivalTime(config, picker_walking_distance);
+    picker_wait_time = getRobotTimeToArrive(working_robot) - picker_arrival_time;
+    //  > 0 → picker arrives first, WAITS for robot ← THIS IS 93839's SCENARIO
+    //  < 0 → robot arrives first, waits for picker
+    waiting_cost_factor = picker_wait_time > 0
+        ? config.picker_waiting_cost_factor   // 0.999
+        : config.robot_waiting_cost_factor;   // 0.0
+    return picker_arrival_time + waiting_cost_factor * abs(picker_wait_time);
+}
+```
+
+### Analysis:
+- The cost function DOES properly model picker vs robot arrival timing
+- `picker_waiting_cost_factor: 0.999` penalizes picker wait time at ~1:1 ratio
+- `robot_waiting_cost_factor: 0.0` means zero penalty for robot idling
+- **BUT no hard cutoff** — any picker wait time is acceptable if the alternative is worse
+- With 41+ robots, in congested moments ALL robots may be traveling → solver MUST pick one
+
+## ═══════════════════════════════════════════════════
+## KEY FINDING 2: Robot Arrival Time Estimation (pgs.cpp:40-44)
+## ═══════════════════════════════════════════════════
+
+```cpp
+float getRobotTimeToArrive(map_helper, config, reserved_robot) {
+    graph_distance = getRobotGraphDistance(map_helper, reserved_robot);
+    return config.robot_arrival_params.getCorrectedEstimate(graph_distance);
+    // T* = f0 if T == 0, else T* = a0 + a1 * T
+}
+```
+
+### htskob001 Robot Arrival Params:
+```yaml
+robot:
+  f0: 2.83279290412   # Time when at pick spot
+  a0: 7.3869169912    # Base overhead
+  a1: 1.5158640267    # Effective ~0.66 m/s robot speed
+```
+
+### Issue: Estimation may be OPTIMISTIC
+- 0.66 m/s assumes unimpeded travel
+- In 41-robot warehouse: traffic, obstacle avoidance, re-routing add delay
+- If actual speed is 0.5 m/s, a 20m trip estimates 37.7s but takes 47s
+- This ~10s underestimate reduces the picker_wait_time penalty
+- Solver chooses slightly-traveling robots more often than it should
+
+## ═══════════════════════════════════════════════════
+## KEY FINDING 3: "Messages Not Synced" Guard (pgs_node.cpp:178-190)
+## ═══════════════════════════════════════════════════
+
+```cpp
+void forwardRequestIfSynced(AgentId agent_id) {
+    const auto& [is_synced, failure_remarks] = isSynced(request, agent_status_msg, position_tolerance);
+    if (!is_synced) {
+        ROS_WARN_STREAM_THROTTLE_NAMED(10, ..., "Messages not synced: " << failure_remarks);
+        return;  // BLOCKS update → solver NOT triggered for this agent
+    }
+    // Only if synced: update position/destination, run solver
+    onAgentUpdate(agent_status_msg, request, info);
+    run(ros::Time::now());
+}
+```
+
+### `isSynced()` Check (converter_utils.cpp:179-230):
+- Compares NavStatus.OverallDestination vs PGS Request destination
+- If too far apart → NOT synced → update blocked
+- For STATUS_SERVICING/ARRIVED_AT_GOAL → always synced (bypass)
+- **This PREVENTS the solver from using stale data in most cases**
+- BUT: position_tolerance is 0.7m — tight enough for most scenarios
+
+## ═══════════════════════════════════════════════════
+## KEY FINDING 4: Cost Modifiers (pgs.cpp:224-262)
+## ═══════════════════════════════════════════════════
+
+```cpp
+// starved_robot_cost: robot waiting 5+ min at pick spot → -2×max_cost bonus
+if (starved_robot_timeout > Duration(0) && robot.getActualArrivedTime() > Time(0) &&
+    now >= robot.getActualArrivedTime() + starved_robot_timeout) {
+    starved_robot_cost = -(max_cost * 2);  // HUGE priority bonus
+}
+
+// top_priority_cost: DISABLED at htskob001 (false)
+if (prioritize_top_priority && ...) {
+    top_priority_cost = -(max_cost * 3);  // Even larger
+}
+
+// Final: cost + min(trailing, unloading, starved, top_priority)
+```
+
+### htskob001 Config:
+```yaml
+starved_robot_timeout: 300      # 5 minutes (site override)
+prioritize_top_priority: false  # Disabled (site override)
+```
+
+- `starved_robot_timeout: 300` only applies to ARRIVED robots → doesn't cause premature assignment
+- `prioritize_top_priority: false` → top-priority bonus disabled ✓
+
+## ═══════════════════════════════════════════════════
+## KEY FINDING 5: Bug 94072 — Double Guide Display (PR #5705)
+## ═══════════════════════════════════════════════════
+
+### File: sootballs_alica_base/src/servicing_tracker.cpp
+### Fix: Added `_is_navigating = true` in `markGuideReceived()`
+
+```cpp
+void ServicingTracker::markGuideReceived() {
+    _human_expected_nearby = false;
+    _is_navigating = true;  // ← PR #5705 FIX (Oct 9, 2025)
+    abortGuideTimer(lock);
+}
+```
+
+### Impact:
+- Without fix: after guide received, `_is_navigating` stays false
+- On next navigation (passive path), system re-displays guide → DUPLICATE "Proceed"
+- Picker sees two consecutive guides to potentially DIFFERENT locations
+- Picker follows second guide → arrives at pick spot of AMR still traveling
+- **This was on the SAME DAY as 93839 (Feb 13) in Bug 94072 (AMR08, AMR09)**
+- PR #5705 merged to devel Oct 9, 2025 → in 3.6.0 but NOT in 3.5.2-rc2
+
+## ═══════════════════════════════════════════════════
+## KEY FINDING 6: "Serviced Without Reservation" Detection (pgs.cpp:333-491)
+## ═══════════════════════════════════════════════════
+
+### `checkReservationSwapByArea()` — after-the-fact mis-assignment detection:
+1. Picker interacts with robot that has NO reservation (wrong AMR)
+2. System searches for nearby reserved robots within 10m
+3. Checks if picker could have physically walked from original position
+4. If single candidate: attributes and re-opens reservation
+5. If ambiguous: logs "ambiguity" and makes no swap
+
+### Evidence from Loki (current, 2026-03-29/30):
+- "PgsRobot 1 serviced without reservation → attributed to picker from robot13"
+- "PgsRobot 4 → ambiguity"
+- "PgsRobot 11 → ambiguity"
+- 4 events in 34 hours — ONGOING on 3.5.2-rc2
+
+## ═══════════════════════════════════════════════════
+## SW UPDATE CONTEXT (Ticket 97433)
+## ═══════════════════════════════════════════════════
+
+Planned update: htskob001 3.5.2-rc2 → 3.6.0 (scheduled 2026-04-07 to 2026-04-10)
+Changes include:
+- PGS bug fix from Bug 92759 (null pointer trace linking)
+- PR #5705 (double guide display fix) — ADDRESSES 93839
+- Config: starved_robot_timeout: 0 (DISABLE starved robot priority)
+- Config: prioritize_top_priority: false (already set, no change)
+
+## ═══════════════════════════════════════════════════
+## CODE TRACE SUMMARY
+## ═══════════════════════════════════════════════════
+
+primary_cause: >
+  Bug 94072 (PR #5705): `_is_navigating` flag not set in `markGuideReceived()`
+  caused duplicate "Proceed" guide displays. Pickers following the second 
+  (erroneous) guide were directed to pick spots where the assigned AMR had
+  not yet arrived. This bug is in 3.5.2-rc2, fixed in 3.6.0.
+
+contributing_factors:
+  - Robot arrival time estimation optimistic in congested warehouse (~0.66 m/s
+    assumed, actual may be lower due to 41-robot traffic)
+  - Cost function has no hard cutoff for maximum acceptable picker wait time
+  - "Messages not synced" transient windows create brief data staleness
+  - High robot density (41 AMRs) increases probability of solver choosing
+    still-traveling robots when no better alternative exists
+
+code_paths_traced:
+  - pgs.cpp:getCost() (lines 76-94) — solver cost function
+  - pgs.cpp:run() (lines 103-292) — main solver loop
+  - pgs.cpp:checkReservationSwapByArea() (lines 366-491) — mis-assignment detection
+  - pgs_node.cpp:forwardRequestIfSynced() (lines 163-234) — sync guard
+  - converter_utils.cpp:isSynced() (lines 179-230) — sync validation
+  - pgs_robot.cpp:setWorkingReservationNeeded() (lines 139-147) — destination update
+  - servicing_tracker.cpp:markGuideReceived() — PR #5705 fix site
+
+fix_status:
+  pr_5705: "In 3.6.0, NOT in 3.5.2-rc2. Fix for duplicate guide display."
+  pr_5817: "In 3.6.0-rc16, NOT in 3.5.2-rc2. Fix for null pointer (different bug)."
+  config_update: "Planned April 7-10: starved_robot_timeout → 0"

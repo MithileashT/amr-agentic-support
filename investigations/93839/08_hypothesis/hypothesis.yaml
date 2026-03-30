@@ -1,0 +1,142 @@
+# Phase 8: Hypothesis & Resolution — Ticket 93839
+
+## UNQUARANTINE: Phase 2 results are now treated as hypotheses to test
+## against Phase 3-7 independent evidence.
+
+## ═══════════════════════════════════════════════════
+## HYPOTHESIS EVALUATION
+## ═══════════════════════════════════════════════════
+
+### H1: PGS solver assigns pickers to traveling AMRs due to missing distance check
+status: PARTIALLY CONFIRMED
+evidence_for:
+  - Cost function has NO hard cutoff for maximum picker wait time (code trace)
+  - "serviced without reservation" events occur 4x per 34h on current production
+  - "Messages not synced" warnings show AMRs on different routes than PGS expects
+evidence_against:
+  - `picker_waiting_cost_factor: 0.999` DOES properly penalize picker waiting
+  - The solver generally avoids traveling-robot assignments due to high cost
+  - "not synced" guard blocks stale data from reaching the solver in most cases
+verdict: >
+  The cost function works correctly but has no absolute threshold.
+  In a 41-robot warehouse, there are moments when ALL robots are traveling and the
+  solver MUST pick one. This is a design limitation, not a bug per se.
+  Contributes to intermittent premature assignments but is NOT the primary cause.
+
+### H2: Bug 94072 (Double guide display, PR #5705) causes pickers to follow wrong guide
+status: CONFIRMED — PRIMARY CAUSE
+evidence_for:
+  - Bug 94072 recorded SAME DAY as 93839 (Feb 13, 2026) at same site
+  - Sequential ticket IDs (93837, 93838, 93839 + 94072) → filed as same cluster
+  - Code trace confirms `_is_navigating` flag bug in `markGuideReceived()`
+  - Bug causes duplicate "Proceed" screen → picker follows second (incorrect) guide
+  - Second guide may point to robot still navigating → picker arrives first
+  - Fix (PR #5705) in 3.6.0 but NOT in 3.5.2-rc2 (htskob001's current version)
+  - Issue stopped happening by 2/24 (likely intermittent, dependent on task flow patterns)
+evidence_against:
+  - No direct log proof from 2/13 (Loki data expired)
+  - PR #5705 fix is in `servicing_tracker.cpp` (ALICA), not `pgs.cpp` (solver)
+verdict: >
+  CONFIRMED as primary cause. The double guide display bug directly causes
+  pickers to be misdirected. The ALICA behavior engine re-displays PGS guidance
+  on subsequent navigation when `_is_navigating` is incorrectly false, pointing
+  the picker to a robot that was assigned in a previous solver run but may now
+  be traveling to a different location.
+
+### H3: `prioritize_top_priority` config biases solver toward specific AMRs
+status: RULED OUT
+evidence:
+  - htskob001 has `prioritize_top_priority: false` (disabled in site override)
+  - Code confirms check at pgs.cpp:242-248 won't activate with false
+verdict: "Not a factor at htskob001. (Was a factor in 92604 where it was true.)"
+
+### H4: `starved_robot_timeout` creates priority bias toward arriving robots
+status: PARTIALLY RELEVANT
+evidence:
+  - htskob001 has `starved_robot_timeout: 300` (5 minute threshold)
+  - This only applies to robots that `hasArrived()` → NOT premature assignment
+  - BUT: when starved robots get -2×max_cost bonus, they consume picker allocation
+  - Other robots (still traveling) become backup candidates → more likely to be assigned
+  - 97433 plans to set this to 0 (disable)
+verdict: >
+  Indirect contributing factor. Starved robot priority can distort the global
+  assignment, making traveling robots more likely to be assigned as backup.
+  Not the primary cause.
+
+### H5: Robot arrival time estimation is optimistic
+status: LIKELY CONTRIBUTING
+evidence:
+  - Robot arrival params: a1=1.516 → effective speed ~0.66 m/s
+  - 41-robot warehouse with congestion → actual speed likely lower
+  - No evidence of calibration for htskob001 specifically
+  - If actual speed is 0.5 m/s, estimated 37.7s arrival could take 47s
+  - 10s underestimate reduces picker_wait_time penalty → suboptimal assignments
+verdict: >
+  Contributing factor. Optimistic arrival estimates make traveling-robot
+  assignments look cheaper than they actually are.
+
+## ═══════════════════════════════════════════════════
+## REGISTRY CROSS-CHECK (per Hard Rule #9)
+## ═══════════════════════════════════════════════════
+
+registry_match: "92604 — htskob001, PGS Null Pointer"
+independent_verification: >
+  92604's root cause (null pointer in trace linking at pgs_robot.cpp:170) is
+  DIFFERENT from 93839's root cause (double guide display at servicing_tracker.cpp).
+  The two share the same site and component (PGS) but are distinct code paths:
+    92604: Cancel handler → _robot_trace.reset() → null deref → empty PGS response
+    93839: markGuideReceived() → _is_navigating stays false → duplicate guide → premature assignment
+  The SW versions also differ (3.6.0-rc15 vs 3.5.2-rc2).
+  Registry was reference only — this conclusion is from independent code trace.
+
+## ═══════════════════════════════════════════════════
+## ROOT CAUSE DETERMINATION
+## ═══════════════════════════════════════════════════
+
+root_cause:
+  primary: >
+    Duplicate PGS guide display bug (Bug 94072, PR #5705).
+    In `servicing_tracker.cpp`, `markGuideReceived()` does not set
+    `_is_navigating = true`. After a picker acknowledges a PGS guide and
+    the robot transitions to navigation, the system incorrectly re-displays
+    the guide on subsequent navigation events (passive path). This duplicate
+    "Proceed" screen can point to a different robot that is still traveling
+    to its pick spot, causing the picker to arrive before the AMR.
+
+  contributing:
+    - "Robot arrival time estimates are optimistic for congested 41-robot warehouse
+       (effective speed 0.66 m/s parameterized, actual likely lower)"
+    - "PGS solver has no hard cutoff for maximum acceptable picker wait time —
+       in high-demand moments, any available robot is assigned regardless of distance"
+    - "Transient 'Messages not synced' windows during route transitions create
+       brief data staleness for solver cost calculations"
+
+  fix_code: "PR #5705 (Oct 9, 2025) — servicing_tracker.cpp:markGuideReceived()"
+  fix_version: "3.6.0"
+  current_version: "3.5.2-rc2 (htskob001)"
+  planned_update: "3.6.0 (no rc), April 7-10, 2026 (ticket 97433)"
+
+confidence: HIGH (0.85)
+
+## ═══════════════════════════════════════════════════
+## RESOLUTION
+## ═══════════════════════════════════════════════════
+
+resolution:
+  immediate: >
+    No immediate action required. Ticket 93839 is CLOSED (customer says stopped
+    happening as of 2/24). The issue is intermittent and dependent on task flow.
+
+  long_term: >
+    SW Update to 3.6.0 (scheduled April 7-10, ticket 97433) will deploy:
+    1. PR #5705 fix (duplicate guide display) — PRIMARY fix
+    2. PR #5817 (null pointer trace linking) — fixes 92604 class bugs
+    3. Config: starved_robot_timeout: 0 — removes priority bias
+    4. Config: prioritize_top_priority: false — already set, no change
+
+  additional_recommendations:
+    - Consider adding a hard cutoff for maximum picker_wait_time in getCost()
+      (e.g., reject assignments where robot is > 60s from arrival)
+    - Calibrate robot arrival time params (a0, a1) for htskob001 specifically,
+      accounting for 41-robot congestion
+    - Monitor "serviced without reservation" rate after 3.6.0 update

@@ -1,0 +1,32 @@
+# Time Window for Ticket 98495
+
+# From ticket description
+incident_time_local: "2026-03-30 13:34 JST (UTC+9)"
+incident_time_utc: "2026-03-30T04:34:00Z"
+
+# Investigation window: incident ± 10 min
+investigation_start_utc: "2026-03-30T04:24:00Z"
+investigation_end_utc: "2026-03-30T04:44:00Z"
+
+# Extended window (fleet-wide check ± 2h)
+extended_start_utc: "2026-03-30T02:34:00Z"
+extended_end_utc: "2026-03-30T06:34:00Z"
+
+# Target deployments
+site: alcbrk001
+robots: ["amr05"]
+fleet_robots_checked: ["amr01-amr41"]  # 41 AMRs at site
+sw_version: "3.5.1"
+
+# Loki query strategy
+loki_filters:
+  - 'site="alcbrk001", deployment_name="amr05"'
+  - focus on AMCL, delocalization, odom jump, sensor update, AR marker
+  - fleet-wide scan for "Odometry jumped|Max jump detection" across all AMRs
+  - GBC logs for Agent 5 status
+
+# Key deployment names discovered
+deployments:
+  per_robot: "amr01 through amr41"
+  infrastructure: ["gbc", "gwm", "ims", "auth"]
+  note: "Robot-specific logs ARE available in central Loki for alcbrk001 (unlike some older sites)"

@@ -1,0 +1,68 @@
+search_queries:
+  - "delocalized AMR"
+  - "delocalized loading unloading"
+  - "AMCL max jump"
+  - "localization lost AMR5"
+
+total_matches: 26
+
+matches:
+  - ticket: 97299
+    site: mncyok001
+    title: "Macnica - delocalization at loading/unloading area"
+    similarity: HIGH
+    quarantined: true
+
+  - ticket: 95746
+    site: mncyok001
+    robot: AMR03
+    title: "Macnica - AMR03 delocalization during operation"
+    similarity: HIGH
+    quarantined: true
+
+  - ticket: 95699
+    site: mncyok001
+    title: "Macnica - AMCL max jump detection (param fix origin)"
+    similarity: HIGH
+    quarantined: true
+    note: "This ticket is the origin of the resample param override fix"
+
+  - ticket: 96935
+    site: hlcksg001
+    title: "Delocalization pattern at site"
+    similarity: MEDIUM
+    quarantined: true
+
+  - ticket: 93506
+    site: ashkki
+    title: "Delocalization issue"
+    similarity: MEDIUM
+    quarantined: true
+
+  - ticket: 89371
+    site: ltmysm001
+    title: "Delocalization issue"
+    similarity: MEDIUM
+    quarantined: true
+
+  - ticket: 83269
+    site: alcbrk001
+    robot: AMR5
+    title: "AMR5 at wrong position for G5-51 pick"
+    similarity: MEDIUM
+    quarantined: true
+    note: "Same site + same robot — localization-adjacent issue"
+
+ticket_relations: []  # No Duplicate/Related links on ticket 98495
+
+quarantine_note: |
+  All 26 matches quarantined per pipeline rules.
+  Phase 8 will unquarantine for convergence check.
+  Key tickets: 95699 (param fix origin at Macnica), 97299 (same
+  loading/unloading pattern), 83269 (same site+robot history).
+
+registry_match:
+  ticket: 95699
+  site: mncyok001
+  classification: "AMCL max jump at Macnica"
+  relevance: "Directly relevant — same AMCL delocalization root cause"

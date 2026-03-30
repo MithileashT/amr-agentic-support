@@ -1,0 +1,33 @@
+incident_time:
+  jst: "2026-03-18T10:46:00+09:00"
+  utc: "2026-03-18T01:46:00Z"
+  epoch_ms: 1742262360000
+
+investigation_window:
+  start_utc: "2026-03-18T01:36:00Z"
+  end_utc: "2026-03-18T01:56:00Z"
+  start_rfc3339: "2026-03-18T01:36:00Z"
+  end_rfc3339: "2026-03-18T01:56:00Z"
+  duration_min: 20
+
+extended_window:
+  reason: "hardware issue — may have slow propagation"
+  start_utc: "2026-03-18T01:16:00Z"
+  end_utc: "2026-03-18T02:16:00Z"
+  start_rfc3339: "2026-03-18T01:16:00Z"
+  end_rfc3339: "2026-03-18T02:16:00Z"
+  duration_min: 60
+
+grafana_params:
+  datasource: jp  # yodxs7y4k
+  deployment_name: stlnwt001
+  hostname: amr01
+  site_filter: null  # not edge device, direct AMR query
+
+context_sources:
+  slack_channel: C015TQYHUAX
+  slack_ts: "1773830684.379279"
+  grafana_link: null
+
+ticket_created_utc: "2026-03-18T02:04:06Z"
+state_change_utc: "2026-03-24T05:15:40Z"  # moved to Recovered

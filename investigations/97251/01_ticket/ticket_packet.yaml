@@ -1,0 +1,82 @@
+ticket_id: 97251
+state: Closed
+type: Predicted Maintenance
+title: "amr21/PLANNER_BLOCKED_GOAL error happened while back to charge spot"
+priority: Medium (P2)
+sla: "B (Performance Down)"
+product: Gen3 v3
+sw_version: "3.6.0"
+
+site:
+  name: "Ishida Shiga"
+  code: isdsig001
+  contact: "Ishida Shiga isdsig001"
+
+robot:
+  amr_no: 21
+  name: amr21
+  note: "spare robot (予備機)"
+
+people:
+  created_by: "Vaseekaran SL"
+  assigned_to: "Takahiro Harumoto"
+  l1_pic: "Kyo Ryu"
+  l2_pic: "Mithileash Thiyagarajan"
+  author: "Kyo Ryu"
+  closed_by: "Kyo Ryu"
+
+dates:
+  incident_time_local: "2026-03-17T17:16:00+09:00"
+  incident_time_utc: "2026-03-17T08:16:00Z"
+  created: "2026-03-17T11:01:36Z"
+  activated: "2026-03-17T11:03:51Z"
+  closed: "2026-03-25T23:33:10Z"
+
+description:
+  expected_behavior: "amr21/PLANNER_BLOCKED_GOAL error won't happen while back to charge spot"
+  current_behavior: "amr21/PLANNER_BLOCKED_GOAL error happened while back to charge spot"
+  background: "ryu is doing sw update test onsite"
+
+resolution:
+  issue_cause: "top realsense角度？ (top realsense angle?)"
+  recovery_way: "Re-localized and recovered / amr21 is spare, no recurrence, closed after consulting CS"
+  secondary_item: "Indeterminate/No_reproduce"
+
+domain: robot
+domain_rationale: "PLANNER_BLOCKED_GOAL is a navigation/planning error on robot side"
+
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1773745442282239"
+slack_channel: C015TQYHUAX
+slack_thread_ts: "1773745442.282239"
+
+grafana_url: null
+
+artifacts:
+  rapyuta_device_uploads:
+    - name: "amr21-isd-sig-001-2026_03_17_16_53_03-2026_03_17_17_34_11.tar.xz"
+      device_id: "a1f751d4-f075-4437-a354-1be84075423b"
+      log_id: "fileupload-d6sh4db32upc73d4hnj0"
+      console_url: "https://console.rapyuta.io/devices/a1f751d4-f075-4437-a354-1be84075423b/manage?org=org-gphdqpaoluvkxqehdnzrhjpb&p=project-cvuso56cf0cs73f1tq30&logId=fileupload-d6sh4db32upc73d4hnj0"
+      covers_utc: ["2026-03-17T07:53:03Z", "2026-03-17T08:34:11Z"]
+      type: robot_logs  # may contain rosbags
+    - name: "edge01-isd-sig-001-2026_03_17_16_49_09-2026_03_17_17_35_13.tar.xz"
+      device_id: "b939507c-195a-4880-88bf-14b8a3eba2cd"
+      log_id: "fileupload-d6sh4i332upc73d4hnjg"
+      console_url: "https://console.rapyuta.io/devices/b939507c-195a-4880-88bf-14b8a3eba2cd/manage?org=org-gphdqpaoluvkxqehdnzrhjpb&p=project-cvuso56cf0cs73f1tq30&logId=fileupload-d6sh4i332upc73d4hnjg"
+      covers_utc: ["2026-03-17T07:49:09Z", "2026-03-17T08:35:13Z"]
+      type: edge_logs
+
+  ado_attachments: []  # no ADO attachments
+  links_txt: null  # no links.txt with gaapiserver shared URLs
+
+artifact_note: |
+  Rapyuta links are console.rapyuta.io device page URLs with fileupload IDs.
+  These are NOT gaapiserver shared URLs — rapyuta_download.py won't work.
+  Download requires Rapyuta console API or manual browser download.
+
+tags:
+  - engineering_support
+  - primary_support
+  - SB_L2_Support
+
+escalation: true

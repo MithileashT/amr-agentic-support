@@ -1,0 +1,82 @@
+# Phase 8: Hypothesis — Ticket 97635
+# TASK_RECOVERY_LOCATION_VALIDATION_FAILURE (Error 2002)
+
+hypothesis:
+  title: "Map ID renumbering during 3.6.0-rc10 deployment caused task recovery deadlock"
+  
+  statement: >
+    The site update to 3.6.0-rc10 re-uploaded the site map to GWM with ID 1
+    (name: hlcksg001), replacing the previous Map 0 configuration. When GBC
+    restarted, its route_manager defaulted new agents to map_id=0 (hardcoded).
+    A GET request for Map 0's localization layer returned 404 from GWM,
+    preventing graph/region initialization. Agents 2 and 19, which had active
+    tasks from before the update, could not complete LBC task recovery because
+    their task locations referenced the now-missing Map 0. With
+    task_recovery_timeout set to 999999999 (effectively infinite), the recovery
+    loop continued indefinitely until manual intervention (full reboot).
+
+  confidence: HIGH (0.90)
+
+evidence_for:
+  - id: E1
+    fact: "GWM 404 on GET /v1/map/0/layer/localization at 05:51:57Z"
+    weight: CRITICAL
+  - id: E2
+    fact: "Map uploaded as id=1 at 05:47:42Z via PUT /gwm/v1/map/upload → 201"
+    weight: CRITICAL
+  - id: E3
+    fact: "route_manager.cpp:222 defaults new agents to map_id=0"
+    weight: HIGH
+  - id: E4
+    fact: "Agents 2 and 19 stuck in 'waiting for task recovery' loop from 05:51:58Z to 07:59:58Z+"
+    weight: HIGH
+  - id: E5
+    fact: "task_recovery_timeout = 999999999"
+    weight: HIGH
+  - id: E6
+    fact: "LBC code 25 errors specific to agents 2 and 19 (recurring)"
+    weight: MEDIUM
+  - id: E7
+    fact: "All other agents recovered — they had no active pre-update tasks or resolved quickly"
+    weight: MEDIUM
+
+evidence_against:
+  - id: EA1
+    fact: "Error string 'LOCATION_VALIDATION_FAILURE' never appears in Loki logs"
+    weight: LOW
+    rebuttal: "Error 2002 is a state-based error code, not an explicitly logged string"
+  - id: EA2
+    fact: "LBC code 25 for agents 2 and 19 could indicate independent hardware issues"
+    weight: MEDIUM
+    rebuttal: "LBC code 25 appeared AFTER the update, not before — likely a symptom not cause"
+
+alternative_hypotheses:
+  alt_1:
+    title: "Independent AMR hardware failure for agents 2 and 19"
+    probability: LOW (0.10)
+    reason: "LBC errors started exactly after the update, not before; all other agents recovered"
+  
+  alt_2:
+    title: "GWM database corruption during update"
+    probability: VERY_LOW (0.05) 
+    reason: "Map upload succeeded (201); all other GWM API calls return 200; issue is ID mismatch not data corruption"
+
+root_cause_classification:
+  category: "Deployment/Migration"
+  subcategory: "Map ID renumbering without backward compatibility"
+  severity: "High — site-wide operational impact requiring manual recovery"
+
+recommended_fixes:
+  immediate:
+    - "Verify map ID consistency before and after deployment in preflight checks"
+    - "Add deployment validation step: confirm GBC can reach map localization layer"
+  
+  short_term:
+    - "Remove hardcoded map_id=0 default in route_manager.cpp:222"
+    - "Set task_recovery_timeout to a reasonable value (e.g., 300s) instead of 999999999"
+    - "Add ERROR-level logging when map localization layer returns 404"
+  
+  long_term:
+    - "Map migration should preserve existing map IDs or update all references atomically"
+    - "Implement graceful degradation: if map data unavailable, cancel stuck tasks after timeout"
+    - "Add health check endpoint for map readiness in GBC"

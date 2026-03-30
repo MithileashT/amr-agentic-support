@@ -1,0 +1,32 @@
+{
+  "servers": {
+    "slack": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "set -a && . ./.env && set +a && export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\" && export SLACK_ACCESS_TOKEN=\"$SLACK_BOT_TOKEN\" && npx -y mcp-server-slack"
+      ]
+    },
+    "grafana": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "set -a && . ./.env && set +a && uvx mcp-grafana"
+      ]
+    },
+    "github": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "set -a && . ./.env && set +a && export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\" && npx -y @modelcontextprotocol/server-github"
+      ]
+    },
+    "azure-devops": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "set -a && . ./.env && set +a && export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\" && export ADO_MCP_AUTH_TOKEN=\"$ADO_PAT\" && npx -y @azure-devops/mcp \"$ADO_ORG\" --authentication envvar"
+      ]
+    }
+  }
+}

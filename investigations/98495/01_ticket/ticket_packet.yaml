@@ -1,0 +1,66 @@
+ticket_id: 98495
+title: "Alcon Baraki - AMR5 delocalized"
+work_item_type: Issue
+state: Investigating Bug or Spec
+priority: 2
+sla: "B (Performance Down)"
+escalation: true
+area_path: sootballs-rops/customer-enquiry
+iteration: "2025 PI3"
+assigned_to: "Takahiro Harumoto"
+created_by: "Vaseekaran SL"
+created_date: "2026-03-30T07:44:57.183Z"
+l2_support_pic: null
+l1_pic: null
+
+# Incident Details
+customer: "Alcon Baraki alcbrk001"
+site: alcbrk001
+product_type: "Gen3 v3"
+sw_version: "3.5.1"
+hw_version: "gen3.1"
+amr_count: 41
+robots: ["AMR5"]
+incident_time: "2026-03-30 13:34 JST"
+incident_time_utc: "2026-03-30T04:34:00Z"
+author: "Hikaru Saito"
+
+# Symptom
+symptom: |
+  AMR5 delocalized during operation at loading/unloading area.
+  Robot required AR marker re-localization to recover.
+current_behavior: "AMR5 lost localization (delocalized) in loading/unloading area"
+expected_behavior: "Normal navigation without localization loss"
+
+# Recovery
+recovery: "継続利用中 (continuing use) — second AR marker re-localization succeeded"
+
+# Context Sources
+grafana_url: null
+slack_url: null
+
+# Grafana Info
+grafana_datasource_uid: yodxs7y4k
+grafana_datasource_name: sootballs-prod-logs-loki
+
+# Domain Classification
+domain: robot
+rationale: |
+  Delocalization = AMCL localization failure. This is a robot-side
+  navigation/localization issue. Not WMS/task/UI related.
+  Domain signals: "delocalized", AMCL particle filter, lidar, odom jump.
+
+# Attachments / Relations
+attachments: []
+relations: []
+comments: []
+tags:
+  - engineering_support
+  - primary_support
+custom_fields:
+  RequestSquad: "Field Engineer"
+  Escalation: true
+  HWVersion: "gen3.1"
+  SWVersion: "3.5.1"
+  AMRNO: "5"
+  ProductType: "Gen3 v3"

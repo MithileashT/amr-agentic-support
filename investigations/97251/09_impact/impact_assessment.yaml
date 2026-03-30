@@ -1,0 +1,49 @@
+ticket_id: 97251
+phase: 9
+agent: impact-assessment
+
+impact:
+  domain: robot
+  path: pm-robot
+
+  severity: LOW-MEDIUM
+  severity_rationale: |
+    - Single spare AMR (amr21) at a 41-AMR site
+    - Self-recovered after re-localization (no physical intervention beyond re-localizing)
+    - No picker/customer impact reported
+    - No damage to robot or infrastructure
+    - Site operations continued normally (amr21 is spare)
+
+  scope:
+    robots_affected: 1 (amr21 — spare)
+    robots_total: 41
+    sites_affected: 1 (isdsig001 — Ishida Shiga)
+    duration: "~10 minutes (08:16 - 08:25 UTC), resolved same day"
+    recurrence: "No recurrence reported. Ticket closed after consulting CS."
+
+  operational_impact:
+    throughput: NONE  # spare robot, no active picking tasks affected
+    safety: NONE  # no collision, no physical risk
+    customer_facing: NONE  # no customer complaint
+    data_loss: NONE
+
+  pattern_risk:
+    description: |
+      PLANNER_BLOCKED_GOAL at charging spots is a RECURRING pattern:
+      - 85412 (adtsns001): human blocking
+      - 78269 (rupinz001): narrow charging area
+      - 97251 (isdsig001): localization drift + dock geometry
+      Each has a different root cause, suggesting the charging-spot navigation
+      is an inherently tight-clearance operation vulnerable to multiple failure modes.
+    fleet_risk: LOW  # different root causes each time, not systemic SW bug
+    recommendation: |
+      Consider adding BLOCKED_GOAL tolerance/retry logic specifically for
+      charging spots (e.g., re-localize automatically before final approach).
+      This would address the class of issues rather than individual causes.
+
+  classification:
+    primary_cause: "Localization drift at tight-clearance charging spot"
+    secondary_item: "Sensor/Localization"
+    is_sw_bug: false
+    is_config_issue: false
+    is_environmental: true  # localization drift + physical geometry interaction

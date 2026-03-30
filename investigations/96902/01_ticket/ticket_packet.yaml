@@ -1,0 +1,71 @@
+ticket_id: 96902
+title: "センコー(株)浦和PDセンター - Several robots startup, error show that it is not charging"
+work_item_type: Issue
+state: Recovered
+priority: 2
+sla: "B (Performance Down)"
+escalation: true
+area_path: sootballs-rops/customer-enquiry
+iteration: "2025 PI3"
+assigned_to: "Takahiro Harumoto"
+created_by: "Vaseekaran SL"
+created_date: "2026-03-14T04:43:48.81Z"
+l2_support_pic: "shreenidhi balaji"
+l1_pic: "Keiko Aoyama"
+
+# Incident Details
+customer: "SENKO Urawa skourw001"
+site: skourw001
+product_type: "Gen3 v3"
+sw_version: "3.5.2-rc2"
+amr_count: 5
+robots: ["AMR5", "AMR9", "AMR10", "AMR11", "AMR14", "AMR15"]
+incident_time: "2026-03-14 07:50-08:20 JST"
+incident_time_utc: "2026-03-13 22:50 - 2026-03-13 23:20 UTC"
+
+# Symptom
+symptom: |
+  During AMR startup, error shows that it is not charging.
+  After restarting, battery level reached 100%.
+  Recently occurring frequently.
+  SUI action stuck on charging mark.
+current_behavior: "During AMRs startup, error show that it is not charging. After restarting, the battery level reached 100%"
+expected_behavior: "Normal startup with correct battery and charging status"
+
+# Recovery
+recovery: |
+  Multiple restarts to recover.
+  Ensure SUI action is set to "auto".
+  After connecting charger, verify charging screen appears.
+  When disconnecting charger, confirm charging stopped on screen before powering off.
+
+# Identified Cause (from ticket)
+issue_cause: |
+  SUI changing from charging to auto while cable still connected.
+  Battery suddenly shows 0%, restarts to 100% because previous day's
+  charging task had goal transition to LOST state, charging process
+  did not complete normally.
+
+# Context Sources
+grafana_url: "https://dashboards-warehouse.ep-r.io/d/ee2720eb-6f74-4fb2-a999-ef9ea7a78282/battery-status-chart?orgId=1&var-site=skourw001&var-AMR=All&from=1773441600000&to=1773464399000"
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1773476408430089"
+
+# Grafana URL Parsed
+grafana_dashboard_uid: "ee2720eb-6f74-4fb2-a999-ef9ea7a78282"
+grafana_dashboard_slug: "battery-status-chart"
+grafana_from: 1773441600000  # 2026-03-14 07:40 JST / 2026-03-13 22:40 UTC
+grafana_to: 1773464399000    # 2026-03-14 13:59 JST / 2026-03-14 04:59 UTC
+grafana_var_site: skourw001
+grafana_var_amr: All
+
+# Slack URL Parsed
+slack_channel: C015TQYHUAX
+slack_thread_ts: "1773476408.430089"
+
+# Domain Classification
+domain: robot
+rationale: |
+  Battery/charging error on multiple robots during startup.
+  Robot-side issue: charging state machine, battery monitoring.
+  Not WMS/task related. Not UI-specific (though SUI symptoms exist,
+  root is robot charging state).

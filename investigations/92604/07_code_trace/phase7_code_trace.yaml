@@ -1,0 +1,78 @@
+# Code Trace — Ticket #92604
+
+## Repository: rr_sootballs (sootballs_pgs package)
+
+### Fix PRs (chronological)
+
+| PR | Author | Date | File | Change |
+|---|---|---|---|---|
+| #5817 | christianhelm | Dec 14, 2025 | `pgs_node.cpp` | Remove premature trace deletion on request cancel (#5825 cherry-pick) |
+| #5853 | Peter Fang (BleezeAndBlueSky) | Feb 2, 2026 | `pgs.cpp` | Add nullptr checks before `getRobotTrace()` access (#5861 cherry-pick) |
+| #5859 | sr42-dev | Feb 2, 2026 | `pgs.cpp` | Protect null pointer access on robot traces (parallel fix) |
+
+### Root Cause Code Path
+
+#### 1. Trace Deletion (pgs_robot.cpp:169-171)
+```cpp
+void PgsRobot::onReservationRequestRemoved() {
+    _robot_trace.reset();  // <-- DESTROYS the trace smart pointer → nullptr
+}
+```
+
+#### 2. Premature Call (pgs_node.cpp:151 — BEFORE fix #5817)
+```cpp
+void PgsNode::pgsRequestCallback(...) {
+    if (cancel || timed_out) {
+        _pgs_requests.erase(request.agent_id);
+        _picker_guiding_system.onReservationRequestRemoved(request.agent_id); // DELETED in #5817
+        return;
+    }
+}
+```
+When a PGS request was cancelled or timed out, this code path destroyed the robot's trace object.
+
+#### 3. Null Dereference (pgs.cpp:307+ — BEFORE fix #5853)
+```cpp
+// In run() → reservation linking
+reserved_robot.getRobotTrace()->setTag("manualReservation", "true");  // CRASH if trace=null
+amr_tracing::Trace("ReservedRobotLink", guiding_robot.getRobotTrace()->context().context, ...);  // CRASH
+```
+After the trace was deleted, subsequent PGS runs tried to dereference `getRobotTrace()` without null checks → crash or empty response.
+
+#### 4. prioritize_top_priority Config (pgs.cpp:252-257)
+```cpp
+if (_config.prioritize_top_priority && i < working_robots.size() &&
+        working_robots[i]->getHighestPriority() == amr_util::priority_utils::PRIORITY_TOP) {
+    top_priority_cost = -(max_cost * TOP_PRIORITY_COST_WEIGHT);  // -3x max_cost
+    // Forces solver to pair TOP priority robots with nearest guiding robot
+}
+```
+When `prioritize_top_priority:true` (enabled in 3.6.0-rc15 at htskob001):
+- TOP priority orders get a massive cost advantage in the assignment solver
+- Pickers are forcefully directed to the prioritized robot
+- Combined with null trace → PGS can only say "follow this robot" but cannot generate pick location instructions
+
+### Site Config (sootballs_sites/sites/htskob001/master.yaml)
+```yaml
+guide:
+    prioritize_top_priority: false  # Currently false (was true during incident on 3.6.0-rc15)
+    starved_robot_timeout: 300
+```
+
+### Fix Deployment Status
+- **PR #5817** (trace deletion fix): Merged to devel Dec 14, 2025 — NOT in 3.6.0-rc15 (incident version)
+- **PR #5853** (null check): Cherry-picked as #5861 on Feb 3, 2026 — in 3.6.0-rc16
+- **Bug #92759**: Tagged "SB Build 3.6.0-rc16" — fix confirmed in rc16
+- **Site rollback**: htskob001 rolled back to 3.5.2-rc2 (which doesn't have the prioritize_top_priority feature)
+
+### Causal Chain
+```
+1. PGS request for robot arrives (pgs_node.cpp)
+2. Request is cancelled/times out → onReservationRequestRemoved() called (BUG: #5817 not in rc15)
+3. _robot_trace.reset() → trace becomes nullptr (pgs_robot.cpp:170)
+4. Next PGS run() calls getRobotTrace() without null check (BUG: #5853 not in rc15)
+5. Null pointer dereference → PGS crashes or returns empty response
+6. prioritize_top_priority:true forces solver to keep assigning picker to that robot
+7. Picker sees only "follow this robot" — no pick location instructions generated
+8. All robots affected as cancelled/timed-out requests accumulate null traces
+```

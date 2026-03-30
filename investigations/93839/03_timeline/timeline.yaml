@@ -1,0 +1,110 @@
+# Phase 3: Timeline Extraction — Ticket 93839
+
+## Data Availability
+loki_data_available: false
+loki_reason: >
+  Incident date 2026-02-13, current date 2026-03-30.
+  Loki retention ~31 days. Earliest available data: ~2026-02-27.
+  Incident is 45 days old — well outside retention window.
+  (Same data gap situation as investigation 92604.)
+
+## Incident Window
+incident_utc: "2026-02-13T02:00:00Z"  # 11:00 JST
+slack_utc: "2026-02-13T03:52:44Z"     # 12:52 JST (p1770954764356239)
+site: htskob001
+sw_version: "3.5.2-rc2"
+robots_affected: "all robots (no specific ID recorded)"
+
+## Reconstructed Timeline (from ADO tickets + Slack timestamps)
+## All times are JST (UTC+9)
+timeline:
+
+  # ── PRE-INCIDENT CONTEXT (Jan 29 - Feb 12) ──
+  - time: "2026-01-29 12:47 JST"
+    event: "92515: PGS shows instruction during loading (SW test with 3.6.0-rc15)"
+    source: ADO
+
+  - time: "2026-01-30 08:12 JST"
+    event: "92604: PGS empty response on amr07 (null pointer, 3.6.0-rc15)"
+    source: ADO
+
+  - time: "2026-01-31"
+    event: "92691 + 92694: PGS assigns only to one AMR despite others available"
+    source: ADO
+
+  - time: "2026-02-03"
+    event: "92892: AMR11 PGS follow-only recurrence"
+    source: ADO
+
+  # ── INCIDENT DAY: 2026-02-13 ──
+  # Three PGS events in a 90-minute window, reported in a single batch
+
+  - time: "2026-02-13 09:35 JST"
+    event: >
+      94072 Case 1: AMR09 — PGS duplicate Proceed display.
+      First Proceed to PP1-12-04, then "waiting for orders", then Proceed again to PP1-13-04.
+    source: "ADO 94072 (Bug)"
+    robots: amr09
+
+  - time: "2026-02-13 10:39 JST"
+    event: >
+      94072 Case 2: AMR08 — PGS duplicate Proceed display.
+      First Proceed to PP1-57-06, then Proceed again to PP1-61-07.
+    source: "ADO 94072 (Bug)"
+    robots: amr08
+
+  - time: "2026-02-13 ~11:00 JST"
+    event: >
+      ★ 93839: Picker assigned to AMR still traveling to pick spot.
+      Picker arrives at PGS-designated location before AMR → waiting time.
+    source: "ADO 93839 (Our Ticket)"
+    robots: "various (not recorded)"
+
+  # ── SLACK REPORTING (batch, ~12:46-12:52 JST) ──
+  - time: "2026-02-13 12:46:07 JST"
+    event: "Slack: 94072 Case 1 (amr09) reported (p1770954367085859)"
+    source: Slack
+
+  - time: "2026-02-13 12:48:53 JST"
+    event: "Slack: 94072 Case 2 (amr08) reported (p1770954533610849)"
+    source: Slack
+
+  - time: "2026-02-13 12:52:44 JST"
+    event: "Slack: 93839 (our ticket) reported (p1770954764356239)"
+    source: Slack
+
+  # ── POST-INCIDENT ──
+  - time: "2026-02-16"
+    event: "93839 recurrence reported (no robot number/time recorded)"
+    source: "ADO IssueCause field"
+
+  - time: "2026-02-18 10:35 JST"
+    event: "94358: AMR11 — picker arrives before AMR, same symptom follow-up"
+    source: ADO
+
+  - time: "2026-02-24"
+    event: "Customer contacted — says issue hasn't happened recently, monitoring"
+    source: "ADO RecoveryWay field"
+
+  - time: "2026-03-05"
+    event: "93839 closed (no further contact)"
+    source: ADO
+
+## Key Observations
+observations:
+  - >
+    Three PGS events on Feb 13 (09:35, 10:39, ~11:00) reported as batch via
+    Slack within 6 minutes (12:46-12:52 JST). This was a SINGLE support call
+    covering multiple events across multiple robots.
+  - >
+    Bug 94072 children (93837, 93838) + our ticket (93839) have SEQUENTIAL
+    ADO IDs — they were filed at the same time as part of the same cluster.
+  - >
+    The 09:35 event (double Proceed on AMR09) and 11:00 event (premature
+    assignment to traveling AMR) may be DIFFERENT SYMPTOMS of the same
+    underlying PGS solver bug.
+  - >
+    Loki data expired. Primary evidence path: CODE TRACE (Phase 7) + ADO ticket chain.
+  - >
+    Site is STILL on 3.5.2-rc2 (update to 3.6.0 scheduled 2026-04-07).
+    Current PGS logs could be sampled to understand baseline behavior.

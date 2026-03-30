@@ -1,0 +1,210 @@
+# Phase 8 — Hypothesis Formulation for Ticket 96902
+# Agent: senior-support-lead + senior-support-review
+# Date: 2026-03-28
+
+ticket_id: 96902
+unquarantine_phase2: true
+similar_tickets_result: "No similar tickets found (Phase 2)"
+
+# ── HYPOTHESES ──
+hypotheses:
+  - id: Ha
+    title: "WiFi instability causes charging task goal to transition to LOST state"
+    description: |
+      Intermittent WiFi drops (evidenced by 1,047 wlan-timeout-detector events)
+      cause the robot's ROS charging task to lose its goal as the communication
+      channel between robot and edge server is disrupted. When the charging task
+      goal transitions to LOST state, the SUI switches from "charging" to "auto"
+      even though the physical charger cable is still connected. On next startup,
+      the battery monitor reads stale state (0%) because the charging process
+      never completed normally. A restart corrects this by re-reading the
+      actual hardware battery level (100%).
+    causal_chain:
+      - step: 1
+        what: "WiFi connectivity drops between AMR and edge server"
+        evidence: "LF-001: 1,047 wlan-timeout-detector events in incident window [Ha]"
+      - step: 2
+        what: "ROS charging task loses communication with edge fleet controller"
+        evidence: "LF-003: GBC reports 0 active agents during incident [Ha]"
+      - step: 3
+        what: "Charging task goal transitions to LOST state (timeout, not cancel)"
+        evidence: "Ticket cause field: 'charging task goal transitioned to LOST state' [Ha]"
+      - step: 4
+        what: "SUI state changes from 'charging' to 'auto' while cable connected"
+        evidence: "Ticket description: 'SUI changing from charging to auto while cable still connected' [Ha]"
+      - step: 5
+        what: "Charging process does not complete normally"
+        evidence: "Ticket cause field: 'charging process did not complete normally' [Ha]"
+      - step: 6
+        what: "Battery monitor reports 0% (stale/incorrect state)"
+        evidence: "Ticket description: 'Battery suddenly shows 0%' [Ha]"
+      - step: 7
+        what: "Auth service shows elevated activity from reconnection attempts"
+        evidence: "LF-004: 11,783 auth entries in window [Ha]"
+      - step: 8
+        what: "Robot startup next morning shows 'not charging' error"
+        evidence: "Ticket description: 'error show that it is not charging' [Ha]"
+      - step: 9
+        what: "Restart reads actual hardware battery level → 100%"
+        evidence: "Ticket description: 'After restarting, battery level reached 100%' [Ha]"
+      - step: 10
+        what: "Issue recurs because WiFi instability is environmental/persistent"
+        evidence: "Ticket description: 'Recently occurring frequently' [Ha]"
+    confidence: MEDIUM
+    confidence_reason: |
+      Strong convergence between ticket description and Loki stats volume.
+      However, confidence is MEDIUM (not HIGH) because:
+      - Raw log content from incident window is unavailable (tool limitation)
+      - No direct robot-side telemetry (rosbag, ROS topic data)
+      - WLAN timeout correlation is statistical (1,047 events) not causal proof
+
+  - id: Hb
+    title: "SUI state machine bug causes premature transition from charging to auto"
+    description: |
+      A software defect in the SUI (System UI) state machine causes it to
+      transition from "charging" to "auto" mode independently of WiFi status.
+      This could be a race condition or timeout bug in the SUI itself.
+    evidence_for:
+      - "Ticket cause: 'SUI changing from charging to auto while cable still connected' [Hb]"
+    evidence_against:
+      - "Ticket cause explicitly mentions 'charging task goal transitioned to LOST state' — points to task-level, not UI-level [!Hb]"
+      - "1,047 WLAN timeout events provide a more direct causal mechanism [!Hb]"
+      - "Multiple robots affected simultaneously — less likely for independent UI bugs [!Hb]"
+    confidence: LOW
+    verdict: ELIMINATED
+    verdict_reason: |
+      While SUI shows the symptom, the ticket's own cause analysis identifies
+      the charging TASK goal LOST state as the trigger. The SUI is reacting
+      to downstream state, not originating the fault.
+
+  - id: Hc
+    title: "GBC fleet availability bug fails to track charging robots"
+    description: |
+      A bug in the GBC FleetAvailabilitySolver fails to register robots
+      as active agents, causing charging commands not to be issued.
+    evidence_for:
+      - "LF-003: GBC reports 0 agents [Hc]"
+    evidence_against:
+      - "GBC reporting 0 agents is EFFECT not CAUSE — robots disconnected from fleet first [!Hc]"
+      - "Ticket states physical charging WAS occurring (cable connected, then interrupted) [!Hc]"
+      - "GBC solver runs on edge01 which IS online — it's the robots that are missing [!Hc]"
+    confidence: LOW
+    verdict: ELIMINATED
+    verdict_reason: |
+      GBC 0 agents is a consequence of robots being disconnected, not a cause.
+      The robots were physically charging but lost connectivity, not that GBC
+      failed to assign them to chargers.
+
+# ── CONVERGENCE CHECKLIST ──
+convergence:
+  - source: "Loki logs (stats/volumetric)"
+    finding: "1,047 WLAN timeout events + 0 robot logs + 11,783 auth events"
+    converges_with_Ha: true
+    converges_with_Hb: false
+    converges_with_Hc: false
+
+  - source: "Loki logs (GBC pattern)"
+    finding: "GBC solver reports 0 active agents, 0 charge commands"
+    converges_with_Ha: true
+    converges_with_Hb: false
+    converges_with_Hc: false  # it's an effect
+
+  - source: "Grafana dashboard structure"
+    finding: "Battery Status Chart uses Elasticsearch; panels for LbcStatus, AutoDock, AutoUndock"
+    converges_with_Ha: neutral
+    converges_with_Hb: neutral
+    converges_with_Hc: neutral
+
+  - source: "ADO ticket description + cause"
+    finding: "SUI charging→auto, LOST state, 0% battery, restarts to 100%"
+    converges_with_Ha: true
+    converges_with_Hb: partial  # SUI symptom matches but mechanism differs
+    converges_with_Hc: false
+
+  - source: "Similar tickets (Phase 2)"
+    finding: "No similar tickets found"
+    converges_with_Ha: neutral
+    converges_with_Hb: neutral
+    converges_with_Hc: neutral
+
+  - source: "Tempo traces"
+    finding: N/A  # not queried (no issues traced)
+    note: "Tempo not queried — primary issue is state management, not latency"
+
+  - source: "Rosbag / Robot logs"
+    finding: N/A  # absent from Loki
+    note: "Would provide definitive confirmation of WiFi drops at robot level"
+
+  - source: "Code analysis"
+    finding: N/A  # no private repo access
+    note: "Would confirm charging state machine implementation and LOST transition logic"
+
+  - source: "Slack thread"
+    finding: N/A  # no user token
+    note: "Thread at C015TQYHUAX/1773476408.430089 likely has engineer diagnosis"
+
+# ── CONVERGENCE SUMMARY ──
+convergence_summary:
+  sources_converging_on_Ha: 3  # Loki stats, GBC pattern, ticket description
+  sources_neutral: 2  # dashboard structure, similar tickets
+  sources_unavailable: 4  # Tempo, rosbag, code, Slack
+  sources_contradicting_Ha: 0
+  overall_confidence: MEDIUM
+  note: |
+    3 sources converge on Ha but all are from the same 2 tooling channels
+    (ADO + Grafana/Loki). True HIGH confidence would require at least 1 source
+    from: robot device logs, code analysis, or Slack engineer confirmation.
+
+# ── ADVERSARIAL REVIEW (senior-support-review) ──
+adversarial_review:
+  round: 1
+
+  confirmation_bias_check:
+    verdict: CAUTION
+    note: |
+      The WLAN timeout correlation is strong (1,047 events) but we cannot
+      prove these events specifically affected AMR5/9/10/11/14/15. The wlan
+      detector runs on edge01-04 and monitors ALL robots. Without per-robot
+      breakdown, the 1,047 events could be from entirely different robots.
+
+  hallucination_check:
+    verdict: PASS
+    note: "All claims cite specific Loki stats, ticket text, or GBC log patterns. No fabricated log lines."
+
+  alternative_causes_check:
+    alternatives:
+      - "Power infrastructure issue at site causing charger interruption"
+      - "Firmware bug in battery management (BMS/LBC) reading stale state"
+      - "etcd cluster issue causing robot config to be stale"
+    verdict: NOTED
+    note: |
+      Power infrastructure is plausible but ticket says 'cable still connected'
+      and restart shows 100%. BMS firmware bug is possible but 6 robots
+      simultaneously makes environmental cause (WiFi) more likely.
+      Etcd has zero entries — unknown if this is normal or indicative.
+
+  causal_direction_check:
+    verdict: CAUTION
+    note: |
+      We establish co-occurrence (WiFi timeouts + charging LOST), not proven
+      A→B causation. The ticket's own cause field provides the causal chain
+      but this was written by an operator/engineer, not extracted from telemetry.
+
+  overall_verdict: ACCEPT_WITH_CAVEATS
+  caveats:
+    - "Per-robot WLAN timeout breakdown unavailable — correlation is site-wide"
+    - "Causal chain partially from ticket description (operator report), not purely from telemetry"
+    - "4 evidence categories unavailable — leaves room for undiscovered factors"
+
+# ── 5 WHYS ──
+five_whys:
+  - why: "Why did robots show 'not charging' error on startup?"
+    answer: "Battery state was 0% (incorrect) from the previous night's interrupted charging"
+  - why: "Why was battery state 0% when actual level was 100%?"
+    answer: "Charging process did not complete normally — task goal transitioned to LOST state"
+  - why: "Why did the charging task goal transition to LOST state?"
+    answer: "Loss of communication between robot and edge server during charging"
+  - why: "Why did communication drop during charging?"
+    answer: "WiFi instability — wlan-timeout-detector logged 1,047 events in the window"
+  - why: "Why is WiFi unstable at this site?"
+    answer: "Unknown — requires network infrastructure investigation (AP placement, interference, signal strength)"

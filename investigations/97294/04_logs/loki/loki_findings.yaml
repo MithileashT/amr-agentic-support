@@ -1,0 +1,81 @@
+source: Grafana Loki (JP prod - yodxs7y4k)
+site: stlnwt001
+robot: amr01
+window: 2026-03-18T01:16:00Z to 2026-03-18T02:16:00Z
+
+data_volume:
+  total_site: {streams: 80, entries: 342968, bytes: 102147072}
+  amr01_only: {streams: 12, entries: 14720, bytes: 2250752}
+
+key_findings:
+
+  - id: L1
+    severity: CRITICAL
+    timestamp_utc: "2026-03-18T01:44:23Z"
+    source: "ros.rr_pa_amr_barcode_scanner"
+    message: "Barcode Reader Disconnected, attempting reconnection."
+    frequency: "Every ~5 seconds, continuous"
+    evidence: >
+      Continuous WARN loop from rr_pa_amr_barcode_scanner node.
+      Two distinct container log files indicate reboot between disconnect sessions:
+      - Pre-reboot: 685784e...json.log (barcode disconnect from ~01:44 UTC)
+      - Post-reboot: db0e3795...json.log (barcode disconnect continues from ~01:46 UTC)
+      Scanner never reconnects in either session.
+
+  - id: L2
+    severity: HIGH
+    timestamp_utc: "2026-03-18T01:44:44Z"
+    source: GBC (edge01)
+    message: "Agent 1 Immobile"
+    evidence: "GBC route_manager detected AMR01 as immobile"
+
+  - id: L3
+    severity: HIGH
+    timestamp_utc: "2026-03-18T01:46:37Z"
+    source: GBC (edge01)
+    message: "Agent 1 has multiple errors. No auto error action possible"
+    evidence: "auto_error_action module cannot recover — multiple concurrent errors"
+
+  - id: L4
+    severity: INFO
+    timestamp_utc: "2026-03-18T01:44:23Z"
+    source: Alica state machine
+    message: "Error recovery sequence initiated"
+    evidence: >
+      Alica state transitions: LOCALIZATION_AR → UNKNOWN(98) → LOCALIZATION_IN_PROGRESS →
+      EN_ROUTE → ErrorRecovery init → GetErrorAction init → WaitForJob init.
+      LBC: "Waiting for error action"
+
+  - id: L5
+    severity: INFO
+    timestamp_utc: "2026-03-18T01:49:09Z onward"
+    source: journald (sshd)
+    message: "Multiple SSH sessions from 10.81.63.91 (user rr)"
+    evidence: >
+      Session 6 (10:49 JST), Session 7 (10:51), Session 8 (10:54),
+      Session 9 (10:56), Session 10 (10:58) — support engineer troubleshooting.
+
+  - id: L6
+    severity: HIGH
+    timestamp_utc: "2026-03-18T01:45:41Z (estimated)"
+    source: boot monotonic timestamp
+    message: "Robot rebooted at ~10:45:41 JST"
+    evidence: >
+      _MONOTONIC_TIMESTAMP=207991298 at wall clock 10:49:09 JST
+      → boot time = 10:49:09 - 208s = ~10:45:41 JST
+      Confirms power cycle occurred but did not resolve scanner disconnect.
+
+absent_evidence:
+  - No USB kernel/dmesg messages visible in journald logs (USB hub events not captured)
+  - No autosuspend configuration log entries found
+  - No barcode scanner ERROR/CRITICAL level entries — only WARN from reconnection loop
+  - No explicit BARCODE_TOPIC_CRITICAL state transition log captured in Loki
+
+timeline_reconstruction:
+  - "~10:44 JST (pre-reboot): Barcode scanner disconnects from USB. rr_pa_amr_barcode_scanner enters 5s reconnection loop."
+  - "~10:44 JST: Alica detects error, initiates ErrorRecovery sequence. Robot becomes immobile."
+  - "~10:45-46 JST: Power cycle performed (customer action). Robot reboots."
+  - "~10:46 JST (post-reboot): Scanner STILL disconnected. New container starts, same 5s reconnection loop."
+  - "10:46 JST: Incident reported. BARCODE_TOPIC_CRITICAL displayed on AMR screen."
+  - "10:49+ JST: Support engineer SSH sessions begin troubleshooting."
+  - "Later: Recovery by reverting from industrial USB-HUB to direct scanner cable connection."

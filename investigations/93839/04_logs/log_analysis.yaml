@@ -1,0 +1,69 @@
+# Phase 4: Grafana Log Analysis — Ticket 93839
+
+## Data Availability
+incident_logs_available: false
+incident_date: "2026-02-13"
+loki_earliest: "~2026-02-27"
+reason: "45 days old, ~31 day retention"
+
+## Alternative: Current PGS Behavior Sampling (since htskob001 STILL on 3.5.2-rc2)
+
+### Finding 1: "Messages not synced" WARN — AMRs on different routes than PGS expects
+frequency: "10+ per 2h window (very common)"
+pattern: |
+  [WARN] Messages for agent X not synced:
+  - NavStatus' OverallDestination (X,Y) is too far from PGS Request's (A,B)
+  - NavStatus' RouteId N doesn't match RouteSummary's M
+  - RouteSummary not found in cache for RouteId N
+examples:
+  - "Agent 5: NavDest (28.68, 15.88) too far from PGS Req (32.44, 10.88)"
+  - "Agent 7: NavDest (40.74, 17.68) too far from PGS Req (41.64, 14.47)"
+  - "Agent 1: NavDest (28.29, 3.98) too far from PGS Req (30.53, 10.88)"
+interpretation: >
+  PGS assigns AMR to pick spot, but AMR's current navigation destination is
+  DIFFERENT from the PGS pick spot destination. This is exactly the mechanism
+  described in 93839: the AMR is still traveling to a different location when
+  PGS has already assigned a picker to go there.
+
+### Finding 2: "serviced without reservation" — Pickers at wrong AMR
+frequency: "4 events in ~34 hours (2026-03-29 to 2026-03-30)"
+pattern: |
+  PgsRobot X serviced without reservation.
+  Variants:
+    (a) "...determined to most likely caused by picker assigned to robotY
+         whose destination is Z [m] away, picker walked at V [m/s]"
+    (b) "...interaction could not be attributed to another reservation"
+    (c) "...No reservation swap due to ambiguity"
+examples:
+  - "PgsRobot 1 serviced without reservation → attributed to picker from robot13, dest 0.09m away"
+  - "PgsRobot 1 serviced without reservation → could not be attributed"
+  - "PgsRobot 4 serviced without reservation → ambiguity, no swap"
+  - "PgsRobot 11 serviced without reservation → ambiguity, no swap"
+interpretation: >
+  THIS IS THE EXACT 93839 SYMPTOM IN CURRENT PRODUCTION.
+  Pickers are arriving at AMRs they weren't assigned to, because the
+  assigned AMR is still traveling. PGS has detection logic for this
+  (measures distance and walking speed), but the ROOT CAUSE — assigning
+  pickers to still-traveling AMRs — is not prevented.
+
+### Finding 3: "PGS RUN failed, no guiding robots"
+frequency: "Occasional"
+interpretation: "PGS solver found no eligible robots for guiding — not directly related but shows solver pressure"
+
+### Finding 4: "Agent X will not need a reservation, so its request is deleted"
+frequency: "Very frequent (many per minute)"
+interpretation: "Normal PGS lifecycle — reservation requests cleaned up when no longer needed"
+
+## Key PGS Log Sources
+pgs_node: "ros.sootballs_picker_guiding_system"
+pgs_system: "ros.sootballs_picker_guiding_system.picker_guiding_system"
+task_assigner: "ros.sootballs_task_assigner.sootballs_picking_task_assigner"
+fleet_solver: "ros.fleet_availability.FleetAvailabilityManager"
+
+## Evidence Summary
+- The 93839 issue is NOT a one-time event — it is an ONGOING systemic issue at htskob001
+- "not synced" warnings occur frequently (multiple per hour)
+- "serviced without reservation" events occur multiple times per day
+- PGS has detection/attribution logic but NOT prevention logic
+- The underlying bug is in the PGS solver's assignment decision — it doesn't
+  adequately account for AMR travel state when assigning pickers

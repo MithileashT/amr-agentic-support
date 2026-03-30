@@ -1,0 +1,64 @@
+# QUARANTINED — Do not use until Phase 8
+
+similar_tickets:
+  - id: 94472
+    title: "Camel Coffee Honmoku cmlhmk001 - AMR01 BARCODE_TOPIC_CRITICAL"
+    state: Closed
+    site: cmlhmk001
+    robot: AMR01
+    sw: "3.5.1"
+    hw: "Gen3 v3"
+    date: "2026-02-19"
+    notes: "autosuspend: -1 mentioned. CS onsite escalation."
+    relevance: HIGH  # same error, same HW, autosuspend mentioned
+
+  - id: 95469
+    title: "Nittsu Shinsuna ntussn001 - AMR06 BARCODE_TOPIC_CRITICAL + black screen"
+    state: Closed
+    site: ntussn001
+    robot: AMR06
+    sw: "3.5.1"
+    date: "2026-03-02"
+    notes: "Cable check + replug recommended as first step"
+    relevance: HIGH
+
+  - id: 89981
+    title: "Senko Urawa - AMR04 barcode topic + black monitor after restart"
+    state: Closed
+    site: snkurw001
+    robot: AMR04
+    date: "2025-12-27"
+    notes: "Recovery steps: monitor cable → monitor → PC → USB-HUB replacement in order"
+    relevance: HIGH  # USB-HUB replacement in recovery procedure
+
+  - id: 89980
+    title: "Camel Coffee East Japan - AMR19 barcode topic + black monitor"
+    state: Closed
+    robot: AMR19
+    date: "2025-12-27"
+    notes: "Scanner cable and L-shaped USB cable included for USB-Hub replacement"
+    relevance: MEDIUM
+
+  - id: 60004
+    title: "Kokuyo Fukuoka - AMR08/16 barcode topic critical"
+    state: Closed
+    date: "2025-04-17"
+    relevance: LOW  # older, different site
+
+  - id: 22651
+    title: "Hitachi Transport Kashiwanoha - AMR01 BARCODE_TOPIC_CRITICAL"
+    state: Closed
+    date: "2024-10-21"
+    relevance: LOW
+
+  - id: 22157
+    title: "Toyo Screw tyskad001 - AMR02 Barcode Topic Critical"
+    state: Closed
+    date: "2024-10-19"
+    relevance: LOW
+
+pattern_summary: >
+  BARCODE_TOPIC_CRITICAL is a recurring hardware issue across many sites.
+  Common causes: USB-HUB failure, scanner cable disconnection, voltage issues.
+  Common recovery: cable replug, USB-HUB replacement, scanner cable replacement.
+  Ticket 94472 explicitly mentions "autosuspend: -1" — same as our ticket's recorded cause.

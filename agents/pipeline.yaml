@@ -1,0 +1,889 @@
+# ═══════════════════════════════════════════════════════════════
+# Sootballs Multi-Agent RCA Pipeline v0.2.0
+# 15 agents · 10 phases · 3 halt gates · domain routing
+# ═══════════════════════════════════════════════════════════════
+
+pipeline:
+  name: sootballs-rca
+  version: 0.2.0
+
+# ───────────────────────────────────────────────
+# Memory layer
+# ───────────────────────────────────────────────
+memory:
+  beads:
+    enabled: true
+    mode: stealth
+    task_prefix: "rca"
+    compaction: true
+    prime_on_claim: true
+  claude_mem:
+    enabled: true
+    max_context_tokens: 4000
+    relevance_threshold: 0.7
+    progressive_disclosure: true
+    privacy_tags: true
+
+# ═══════════════════════════════════════════════════════════════
+# AGENT POOL — 15 agents in 5 layers
+# ═══════════════════════════════════════════════════════════════
+agents:
+
+  # ── Coordination Layer ──
+  coordination:
+    senior-support-lead:
+      file: .github/copilot/agents/senior-support-lead.agent.md
+      role: investigation_orchestrator
+      description: >
+        Orchestrates the entire investigation. Takes ADO ticket, extracts
+        metadata (title, description, timeline, robot number, site),
+        dispatches domain specialists, synthesizes findings, formulates
+        hypotheses, writes RCA report, posts to ADO, tags squad.
+      tools: [azure-devops, grafana, slack, github]
+      participates_in: [intake, similarity_search, timeline_extraction, hypothesis, resolution, closure]
+
+    senior-support-review:
+      file: .github/copilot/agents/senior-support-review.agent.md
+      role: adversarial_reviewer
+      description: >
+        Quality gate. Challenges RCA assumptions, checks for confirmation
+        bias, validates evidence chains, detects hallucinated findings,
+        verifies convergence checklist, blocks posting until standards met.
+      tools: []
+      participates_in: [hypothesis, closure]
+
+    pipeline-debugger:
+      file: .github/copilot/agents/pipeline-debugger.agent.md
+      role: pipeline_validator
+      description: >
+        On-demand pipeline debugger. Validates agent dispatch correctness,
+        halt gate compliance, artifact flow between phases, and phase
+        ordering. Invoked when investigation produces unexpected results.
+      tools: []
+      participates_in: [on_demand]
+
+  # ── Product Manager Layer ──
+  product_managers:
+    pm-robot:
+      file: .github/copilot/agents/pm-robot.agent.md
+      role: robot_domain_impact
+      description: >
+        Robot-domain impact assessment: navigation, localization, Lidar,
+        Realsense, Alica base, motor control, PGS. Scores customer impact,
+        recurrence risk, priority P1-P4, SLA deadline.
+      domain_keywords: [NAV_, localization, Lidar, Realsense, Alica, motor, PGS, planner, costmap, WiFi, roaming]
+      tools: [azure-devops]
+      participates_in: [impact]
+
+    pm-wms:
+      file: .github/copilot/agents/pm-wms.agent.md
+      role: backend_domain_impact
+      description: >
+        Backend-domain impact assessment: tasks, inventory, orders, WMS
+        interface, IMS, GBC bin routing, integration sync. Scores order
+        fulfillment impact, data integrity risk, priority P1-P4.
+      domain_keywords: [task, inventory, order, WMS, IMS, GBC, bin, sync, CSV, webhook, gwm]
+      tools: [azure-devops]
+      participates_in: [impact]
+
+    pm-fleet:
+      file: .github/copilot/agents/pm-fleet.agent.md
+      role: fleet_infra_impact
+      description: >
+        Fleet/infra impact assessment: edge servers, deployment, Grafana,
+        AMR UI, site operations, multi-robot fleet health. Scores
+        operational uptime, site-wide scope, priority P1-P4.
+      domain_keywords: [edge, deployment, docker, fleet, site, UI, dashboard, restart, OOM]
+      tools: [azure-devops]
+      participates_in: [impact]
+
+  # ── Log Analysis Layer ──
+  log_analysts:
+    log-system:
+      file: .github/copilot/agents/log-system.agent.md
+      role: grafana_investigator
+      description: >
+        PRIMARY log investigator. Queries Grafana Loki (LogQL) and
+        Prometheus at dashboards-warehouse.ep-r.io. Runs the full 6-step
+        Loki workflow: stats check → pattern discovery → spike detection
+        (full Sootballs_LOG_REGEX) → targeted raw fetch → duration chase
+        → reboot detection. Also runs Tempo TraceQL analysis.
+        MANDATORY site= filter on shared edge devices.
+      tools: [grafana]
+      data_sources: [loki_logs, prometheus_metrics, tempo_traces]
+      participates_in: [log_investigation]
+
+    log-rosbag:
+      file: .github/copilot/agents/log-rosbag.agent.md
+      role: rosbag_investigator
+      description: >
+        Rosbag deep investigation using rosbag-rca scripts: bag_inspect,
+        rosout_extract, msg_inspect, frequency_check, timeline_extract,
+        cross_correlate, state_transitions. Only dispatched when rosbag
+        artifacts are available.
+      tools: [rosbag-rca-scripts]
+      data_sources: [rosbag_files]
+      participates_in: [log_investigation]
+
+    log-db:
+      file: .github/copilot/agents/log-db.agent.md
+      role: database_investigator
+      description: >
+        Loads PostgreSQL dumps via load_db.py, queries gwm_core/wms/gbc/ims
+        tables, finds data anomalies, traces task state transitions. Only
+        dispatched when DB dump artifacts are available.
+      tools: [search_db_dump, load_db]
+      data_sources: [postgres_dumps]
+      participates_in: [log_investigation]
+
+  # ── Slack Analysis Layer ──
+  slack_analysts:
+    slack-robot:
+      file: .github/copilot/agents/slack-robot.agent.md
+      role: robot_thread_analyst
+      description: >
+        Robot-domain Slack intelligence. Extracts observations about
+        navigation errors, localization loss, Lidar/Realsense dropouts,
+        PGS failures, WiFi roaming, motor faults. Produces structured
+        summary: issue, cause, recovery, action, temp fix, perm fix.
+        Uses conversations.replies ONLY (never conversations.history).
+      tools: [slack]
+      participates_in: [slack_analysis]
+
+    slack-backend:
+      file: .github/copilot/agents/slack-backend.agent.md
+      role: backend_thread_analyst
+      description: >
+        Backend-domain Slack intelligence. Extracts observations about
+        task failures, inventory mismatches, API errors, database anomalies,
+        integration sync issues. Produces structured summary.
+        Uses conversations.replies ONLY.
+      tools: [slack]
+      participates_in: [slack_analysis]
+
+    slack-ops:
+      file: .github/copilot/agents/slack-ops.agent.md
+      role: ops_thread_analyst
+      description: >
+        Ops/fleet-domain Slack intelligence. Extracts observations about
+        deployment issues, edge server problems, Grafana alerts, site
+        operations disruptions. Produces structured summary.
+        Uses conversations.replies ONLY.
+      tools: [slack]
+      participates_in: [slack_analysis]
+
+  # ── GitHub Code Trace Layer ──
+  code_tracers:
+    github-robot:
+      file: .github/copilot/agents/github-robot.agent.md
+      role: robot_code_tracer
+      description: >
+        Traces robot-side failures to file:line in rr_sootballs,
+        rr_localization, rr_io_amr. Checks git log for related fixes,
+        verifies fix deployment status via merge-base.
+      tools: [github]
+      repos: [rr_sootballs, rr_localization, rr_io_amr]
+      participates_in: [code_trace]
+
+    github-backend:
+      file: .github/copilot/agents/github-backend.agent.md
+      role: backend_code_tracer
+      description: >
+        Traces backend failures to file:line in sootballs_wms_interface,
+        sootballs_tasks, sootballs_ims, rr_gbc. Checks fix PRs and
+        backport merge status.
+      tools: [github]
+      repos: [sootballs_wms_interface, sootballs_tasks, sootballs_ims, rr_gbc]
+      participates_in: [code_trace]
+
+    github-frontend:
+      file: .github/copilot/agents/github-frontend.agent.md
+      role: frontend_code_tracer
+      description: >
+        Traces UI failures to file:line in rr_amr_ui, rr_sootballs_robot_ui.
+        Components, hooks, API calls.
+      tools: [github]
+      repos: [rr_amr_ui, rr_sootballs_robot_ui]
+      participates_in: [code_trace]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE CONFIGURATION — 10 phases, strict ordering
+# ═══════════════════════════════════════════════════════════════
+#
+# ┌─────────────────────────────────────────────────────┐
+# │  ADO INVESTIGATION (Phases 1-3)                     │
+# │                                                     │
+# │  1. Intake ──► 2. Similarity ──► 3. Timeline        │
+# │                                                     │
+# │  ════════ HALT GATE 1: No Slack yet ════════        │
+# │                                                     │
+# │  LOG INVESTIGATION (Phases 4-5)                     │
+# │                                                     │
+# │  4. Grafana + Artifacts ──► 5. Log Finalization     │
+# │                                                     │
+# │  ════════ HALT GATE 2: Logs locked ═════════        │
+# │                                                     │
+# │  SLACK + CODE (Phases 6-7)                          │
+# │                                                     │
+# │  6. Slack Verify ──► 7. Code Trace                  │
+# │                                                     │
+# │  ════════ HALT GATE 3: Evidence gate ═══════        │
+# │                                                     │
+# │  SYNTHESIS + OUTPUT (Phases 8-10)                   │
+# │                                                     │
+# │  8. Hypothesis ──► 9. Impact ──► 10. Resolution     │
+# └─────────────────────────────────────────────────────┘
+
+phases:
+
+  # ═══════════════════════════════════════════
+  # ADO INVESTIGATION
+  # ═══════════════════════════════════════════
+
+  # Phase 1: Ticket Intake
+  intake:
+    phase_number: 1
+    group: ado_investigation
+    timeout_minutes: 10
+    mode: sequential
+    agents: [senior-support-lead]
+    description: >
+      Read the ADO ticket end-to-end. Extract structured metadata
+      for all downstream phases.
+    steps:
+      - fetch_ado_ticket:
+          action: "wit_get_work_item with full expansion (relations, comments)"
+          extracts: [title, description, repro_steps, observed_behavior, expected_behavior]
+      - parse_metadata:
+          action: "Extract structured fields from ticket body"
+          extracts:
+            - timeline: "Custom.TimeofOccurrence → Unix epoch"
+            - robot_number: "Parse 'amr{N}' from Custom.ObservedBehavior or description"
+            - site_name: "Custom.SiteFound or parse from description"
+            - area_path: "System.AreaPath → domain hint"
+            - devices: "Parse - Robots:, - Stations: patterns"
+      - read_comments:
+          action: "wit_list_work_item_comments — context only, NOT findings"
+          extracts: [slack_links, grafana_links, pr_references, engineer_hypotheses]
+      - download_text_artifacts:
+          action: "python3 references/ado_download.py <id> --out attachments/<id>"
+          extracts:
+            - links_txt: "Grafana URLs → site, hostname, deployment, from/to params"
+            - versions_txt: "Per-component versions, edge hostname, rr_sootballs version"
+      - classify_domain:
+          action: "Determine robot | backend | fleet | frontend | mixed"
+          uses: [area_path, title_keywords, device_list, description_keywords]
+    outputs:
+      ticket_packet:
+        format: yaml
+        fields: [title, description, timeline_utc, robot_number, site_name, site_code,
+                 domain_classification, grafana_params, sw_versions, devices,
+                 slack_thread_urls, pr_references, artifact_inventory]
+    memory:
+      beads_tasks: [ticket_extraction, metadata_parsing, artifact_download, domain_classification]
+      prime_from: []
+
+  # Phase 2: Similarity Search
+  similarity_search:
+    phase_number: 2
+    group: ado_investigation
+    timeout_minutes: 5
+    mode: sequential
+    agents: [senior-support-lead]
+    description: >
+      Find similar ADO tickets by title/description keywords. Results are
+      QUARANTINED until Phase 8 — they must NOT bias the independent
+      log investigation in Phases 4-5.
+    steps:
+      - extract_search_keywords:
+          action: "2-3 keywords from title + error pattern from description"
+      - search_ado:
+          action: "search_workitem('<keywords>') in sootballs-rops project"
+          max_results: 10
+      - search_related_in_ado:
+          action: "Check ticket relations for Duplicate/Related links"
+      - record_matches:
+          action: "Store: ticket IDs, titles, states, resolution notes, fix PRs"
+          quarantine: true  # DO NOT use these findings until Phase 8
+    outputs:
+      similar_tickets:
+        format: yaml
+        fields: [matches_count, ticket_ids, titles, states, resolutions, fix_prs]
+        quarantine_until: hypothesis  # Phase 8
+    memory:
+      beads_tasks: [similarity_search]
+      prime_from: [intake]
+      claude_mem_query: true  # search historical memory for similar patterns
+
+  # Phase 3: Timeline Extraction
+  timeline_extraction:
+    phase_number: 3
+    group: ado_investigation
+    timeout_minutes: 3
+    mode: sequential
+    agents: [senior-support-lead]
+    description: >
+      Compute the investigation time window from ADO metadata.
+      This window drives ALL Grafana queries in Phase 4.
+    steps:
+      - compute_incident_time:
+          action: "Custom.TimeofOccurrence → UTC epoch"
+          fallback: "Parse time from description, Slack timestamps, or ticket creation date"
+      - compute_investigation_window:
+          action: "incident_time ± 10 minutes = default window"
+          expansion_rule: "± 30 minutes for slow-propagating issues (fleet, sync)"
+      - compute_loki_params:
+          action: "Merge window with links.txt Grafana params"
+          outputs: [from_epoch_ms, to_epoch_ms, hostname, deployment_name, site]
+    outputs:
+      time_window:
+        format: yaml
+        fields: [incident_time_utc, window_start, window_end, loki_params, expansion_applied]
+    memory:
+      beads_tasks: [timeline_extraction]
+      prime_from: [intake]
+
+  # ═══════════════════════════════════════════════════════
+  # ██ HALT GATE 1: ADO complete → Grafana next          █
+  # ██ NO SLACK ANALYSIS until after Phase 5              █
+  # ██ Rationale: Logs are ground truth, Slack is opinion █
+  # ═══════════════════════════════════════════════════════
+
+  # ═══════════════════════════════════════════
+  # LOG INVESTIGATION
+  # ═══════════════════════════════════════════
+
+  # Phase 4: Grafana + Artifact Analysis
+  log_investigation:
+    phase_number: 4
+    group: log_investigation
+    timeout_minutes: 30
+    mode: parallel
+    description: >
+      Primary evidence gathering. Grafana Loki/Tempo is ALWAYS dispatched.
+      Rosbag and DB agents are dispatched only when artifacts exist.
+      Uses the time window from Phase 3 for all queries.
+    agents:
+      always:
+        - log-system:
+            input: [ticket_packet, time_window]
+            steps:
+              - loki_stats_check: "Verify data exists in window for each deployment"
+              - loki_pattern_discovery: "Server-side template mining + 24h baseline comparison"
+              - loki_spike_detection: "Time-bucketed counts using FULL Sootballs_LOG_REGEX"
+              - loki_raw_fetch: "Targeted fetch around spikes (±2 min, limit=100)"
+              - loki_duration_chase: "Jump backward protocol (up to 3 jumps)"
+              - loki_reboot_detection: "Characterize log gaps, flag power loss"
+              - tempo_attribute_discovery: "tempo_get-attribute-names"
+              - tempo_trace_search: "TraceQL with Loki timestamps ± 2 min"
+              - tempo_span_aggregation: "Count spans by service, operation, state"
+              - tempo_full_trace: "tempo_get-trace for matching IDs → full span tree"
+      conditional:
+        - log-rosbag:
+            condition: "rosbag files in artifact_inventory"
+            input: [ticket_packet, time_window, artifact_inventory]
+        - log-db:
+            condition: "postgres dumps in artifact_inventory"
+            input: [ticket_packet, time_window, artifact_inventory]
+    site_filter_rule: >
+      MANDATORY: edge01-edge04 serve multiple sites. Every Loki/Tempo
+      query on shared edge devices MUST include site= filter.
+    outputs:
+      log_findings:
+        format: yaml
+        per_agent:
+          log-system:
+            fields: [loki_timeline, tempo_state, error_volume, spike_timestamps,
+                     reboot_events, telemetry_gaps, recovery_cycles]
+          log-rosbag:
+            fields: [topic_analysis, frequency_dropouts, state_transitions,
+                     rosout_errors, cross_correlations]
+          log-db:
+            fields: [data_anomalies, task_state_traces, constraint_violations,
+                     deadlock_events, config_deviations]
+    memory:
+      beads_tasks: [loki_analysis, tempo_analysis, rosbag_analysis, db_analysis]
+      prime_from: [intake, timeline_extraction]
+
+  # Phase 5: Log Finalization
+  log_finalization:
+    phase_number: 5
+    group: log_investigation
+    timeout_minutes: 10
+    mode: sequential
+    agents: [senior-support-lead]
+    description: >
+      Merge all log findings into a unified event timeline. Lock the
+      log-based findings BEFORE exposing to Slack context.
+      This is where cross-source correlation happens.
+    steps:
+      - build_unified_timeline:
+          action: "Merge Loki + Tempo + Rosbag + DB into chronological timeline"
+          format: |
+            Time (UTC)  │ Event                          │ Source
+            ────────────┼────────────────────────────────┼──────
+          rules:
+            - "Normalize all timestamps to UTC"
+            - "Include entries from ALL sources used"
+            - "Mark incident window boundaries"
+            - "Highlight gaps > 2 min between events"
+            - "Cross-validate: do Loki spikes align with Tempo cycling?"
+      - measure_error_volume:
+          action: "Baseline comparison (24h prior vs incident window)"
+          format: |
+            Metric          │ Baseline │ Incident │ Ratio
+            ────────────────┼──────────┼──────────┼──────
+      - identify_preliminary_findings:
+          action: "List findings with evidence source for each"
+          constraint: "ONLY from log/telemetry sources — NO Slack, NO ADO comments"
+      - lock_findings:
+          action: "Findings from logs are now LOCKED. Slack cannot override them."
+    outputs:
+      locked_log_findings:
+        format: yaml
+        fields: [unified_timeline, error_volume, preliminary_findings, evidence_sources,
+                 telemetry_gaps, open_questions]
+        locked: true  # subsequent phases can ADD to these, never MODIFY
+    memory:
+      beads_tasks: [timeline_merge, error_volume, finding_lock]
+      prime_from: [log_investigation]
+
+  # ═══════════════════════════════════════════════════════
+  # ██ HALT GATE 2: Log findings locked                   █
+  # ██ Slack can VERIFY or ADD — never OVERRIDE logs      █
+  # ██ If Slack contradicts logs → trust logs, flag it    █
+  # ═══════════════════════════════════════════════════════
+
+  # ═══════════════════════════════════════════
+  # SLACK + CODE
+  # ═══════════════════════════════════════════
+
+  # Phase 6: Slack Verification
+  slack_analysis:
+    phase_number: 6
+    group: slack_and_code
+    timeout_minutes: 10
+    mode: parallel
+    description: >
+      Read Slack threads for the CURRENT ticket AND similar tickets
+      from Phase 2. Slack is VERIFICATION only — it cannot override
+      locked log findings from Phase 5.
+    agents:
+      dispatch_by_domain:
+        robot: [slack-robot]
+        backend: [slack-backend]
+        fleet: [slack-ops]
+        mixed: [slack-robot, slack-backend, slack-ops]
+    input: [ticket_packet, similar_tickets, locked_log_findings]
+    thread_sources:
+      - current_ticket: "Slack URLs from ADO comments (Phase 1)"
+      - similar_tickets: "Slack URLs from related ticket comments (Phase 2)"
+    safety_rules:
+      - "Use conversations.replies ONLY — NEVER conversations.history"
+      - "URL parsing: p<timestamp> → insert '.' before last 6 digits"
+    output_format:
+      structured_summary:
+        fields:
+          - issue: "What happened (engineer's words)"
+          - issue_cause: "Engineer's diagnosis"
+          - issue_recovery: "What the robot/system did"
+          - action_taken: "Manual intervention by operator"
+          - temporary_solution: "Quick mitigation applied"
+          - permanent_solution: "Long-term fix proposed"
+      convergence_check:
+        action: "Compare Slack findings against locked_log_findings"
+        outcomes:
+          - aligns: "Increases confidence — note as 'independently confirmed'"
+          - contradicts: "Trust logs, flag the conflict explicitly"
+          - new_info: "Label as 'reported by operator, not verified in telemetry'"
+    memory:
+      beads_tasks: [slack_robot_extraction, slack_backend_extraction, slack_ops_extraction]
+      prime_from: [intake, log_finalization]
+
+  # Phase 7: Code Trace
+  code_trace:
+    phase_number: 7
+    group: slack_and_code
+    timeout_minutes: 15
+    mode: parallel
+    description: >
+      Trace log findings to source code file:line. Only dispatched when
+      log findings point to a specific component. Also searches for
+      existing fix PRs.
+    agents:
+      dispatch_by_domain:
+        robot: [github-robot]
+        backend: [github-backend]
+        frontend: [github-frontend]
+        mixed: [github-robot, github-backend, github-frontend]
+    condition: "dispatch only agents whose domain had findings in Phase 4-5"
+    input: [locked_log_findings, ticket_packet]
+    steps:
+      - search_code_path:
+          action: "Find file:line for the error pattern from log findings"
+      - search_fix_prs:
+          action: "GitHub search for PRs mentioning error/function/ticket number"
+      - verify_fix_deployment:
+          action: "git merge-base --is-ancestor <fix_hash> <deployed_tag>"
+          outputs: [fix_exists, fix_merged, fix_in_deployed_version, upgrade_needed]
+    outputs:
+      code_findings:
+        format: yaml
+        fields: [file_line_references, code_path_explanation, fix_pr_status,
+                 deployment_verification, regression_check]
+    memory:
+      beads_tasks: [robot_code_trace, backend_code_trace, frontend_code_trace, fix_search]
+      prime_from: [log_finalization]
+
+  # ═══════════════════════════════════════════════════════
+  # ██ HALT GATE 3: Evidence gate before synthesis        █
+  # ██ Must have ≥3 evidence categories before posting:   █
+  # ██   Grafana + Code + (Artifact OR Git OR Slack)      █
+  # ██ If <3 → escalate mode (scout→scan→deep)            █
+  # ═══════════════════════════════════════════════════════
+
+  # ═══════════════════════════════════════════
+  # SYNTHESIS + OUTPUT
+  # ═══════════════════════════════════════════
+
+  # Phase 8: Hypothesis Formulation + Adversarial Review
+  hypothesis:
+    phase_number: 8
+    group: synthesis
+    timeout_minutes: 15
+    mode: sequential_loop
+    description: >
+      Senior lead synthesizes ALL evidence (locked logs + Slack + code +
+      quarantined similar tickets). Reviewer challenges. Max 2 loops.
+    agents:
+      loop:
+        - senior-support-lead:
+            role: formulate
+            steps:
+              - unquarantine_similar_tickets: "NOW merge Phase 2 results"
+              - build_convergence_checklist: |
+                  Source          │ Finding              │ Converges?
+                  ────────────────┼──────────────────────┼──────────
+                  Loki logs       │ [error + volume]     │ ✓/✗/N/A
+                  Tempo traces    │ [state + spans]      │ ✓/✗/N/A
+                  Rosbag/DB       │ [onboard data]       │ ✓/✗/N/A
+                  Code analysis   │ [file:line path]     │ ✓/✗/N/A
+                  Slack engineers │ [diagnosis]          │ ✓/✗/N/A
+                  Similar tickets │ [match confidence]   │ ✓/✗/N/A
+              - build_causal_chain: |
+                  Step │ What                        │ Evidence Source
+                  ─────┼─────────────────────────────┼────────────────
+                    1  │ Config/code cause            │ Code analysis
+                    2  │ How it feeds into behavior   │ Code analysis
+                    3  │ Observable system effect      │ Traces/Rosbag
+                    4  │ Log-visible result            │ Loki logs
+                    5  │ Customer-visible symptom      │ ADO ticket
+              - formulate_hypothesis: "Root cause + contributing factors"
+              - determine_confidence: "≥3 sources converge → HIGH, else MEDIUM/LOW"
+        - senior-support-review:
+            role: challenge
+            steps:
+              - check_confirmation_bias: "Does evidence actually support or just look like it?"
+              - check_hallucination: "Every claim must have a cited log/code/trace reference"
+              - check_alternative_causes: "What else could explain the same symptoms?"
+              - check_causal_direction: "Is A→B proven, or just A and B co-occurred?"
+              - verdict: "ACCEPT / REVISE (with specific objections)"
+    max_loops: 2
+    loop_exit: "If ACCEPT or max_loops reached → proceed"
+    low_confidence_action: "If confidence LOW after 2 loops → escalate mode before posting"
+    outputs:
+      hypothesis:
+        format: yaml
+        fields: [root_cause, contributing_factors, confidence_level, convergence_score,
+                 causal_chain, evidence_citations, reviewer_objections_addressed]
+    memory:
+      beads_tasks: [hypothesis_draft, adversarial_challenge, hypothesis_final]
+      prime_from: [log_finalization, slack_analysis, code_trace, similarity_search]
+
+  # Phase 9: Impact Assessment + Priority
+  impact:
+    phase_number: 9
+    group: synthesis
+    timeout_minutes: 10
+    mode: parallel_then_merge
+    description: >
+      Domain-relevant PMs assess customer impact in parallel.
+      Senior lead merges into unified priority score.
+    parallel_agents:
+      dispatch_by_domain:
+        robot: [pm-robot]
+        backend: [pm-wms]
+        fleet: [pm-fleet]
+        mixed: [pm-robot, pm-wms, pm-fleet]
+    merge_agent: senior-support-lead
+    input: [hypothesis, ticket_packet]
+    scoring:
+      formula: "Severity × Reach × Frequency → P1-P4"
+      sla_deadlines:
+        P1: "4 hours"
+        P2: "1 business day"
+        P3: "3 business days"
+        P4: "next sprint"
+    outputs:
+      impact_assessment:
+        format: yaml
+        fields: [priority, severity, reach, frequency, sla_deadline,
+                 customer_impact_summary, pattern_detection, squad_recommendation]
+    memory:
+      beads_tasks: [customer_impact, pattern_detection, priority_scoring]
+      prime_from: [hypothesis]
+      claude_mem_query: true
+
+  # Phase 10: Resolution — Report + Post + Close
+  resolution:
+    phase_number: 10
+    group: output
+    timeout_minutes: 10
+    mode: sequential
+    agents: [senior-support-lead, senior-support-review]
+    description: >
+      Write RCA report, present to user, post to ADO (after confirmation
+      in interactive mode), tag squad, run closure verification.
+    steps:
+      - write_rca_report:
+          agent: senior-support-lead
+          template: "references/comment_template.md"
+          sections:
+            - problem_summary: "What the customer experienced"
+            - findings: "Key events from Loki + Tempo + artifacts"
+            - root_cause: "Causal chain from Phase 8"
+            - affected_component: "Service/subsystem"
+            - error_volume: "Baseline vs incident metrics"
+            - related_tickets: "Similar tickets from Phase 2 with match analysis"
+            - fix_status: "New bug / known fix not deployed / regression"
+            - recommended_squad: "From squad_registry.md"
+            - site_config_context: "(if applicable)"
+      - present_to_user:
+          action: "Show findings in conversation BEFORE posting"
+          interactive_gate: "Ask 'Shall I post this analysis to ADO and tag {squad}?'"
+          auto_mode: "Skip confirmation, post immediately"
+      - post_to_ado:
+          action: "wit_add_work_item_comment (format: html)"
+          uses: "references/comment_template.md for HTML formatting"
+      - tag_squad:
+          action: "Update Custom.IdentifiedSquad field"
+          uses: "references/squad_registry.md for routing"
+      - closure_verification:
+          agent: senior-support-review
+          steps:
+            - verify_ado_comment: "Confirm comment on correct ticket"
+            - verify_evidence_chain: "Every claim has log/code/DB reference"
+            - verify_squad_tag: "Correct squad assigned"
+            - verify_no_hallucination: "No made-up log lines or timestamps"
+            - close_or_reopen: "ACCEPT → done | REJECT → loop back to Phase 4"
+    memory:
+      beads_tasks: [report_writing, squad_routing, ado_posting, closure_verification]
+      prime_from: [hypothesis, impact]
+
+# ═══════════════════════════════════════════════════════════════
+# DOMAIN ROUTING — which agents dispatch per classification
+# ═══════════════════════════════════════════════════════════════
+routing:
+  robot:
+    log: [log-system, log-rosbag]
+    slack: [slack-robot]
+    code: [github-robot]
+    pm: [pm-robot]
+  backend:
+    log: [log-system, log-db]
+    slack: [slack-backend]
+    code: [github-backend]
+    pm: [pm-wms]
+  fleet:
+    log: [log-system]
+    slack: [slack-ops]
+    code: []
+    pm: [pm-fleet]
+  frontend:
+    log: [log-system]
+    slack: [slack-ops]
+    code: [github-frontend]
+    pm: [pm-fleet]
+  mixed:
+    log: [log-system, log-rosbag, log-db]
+    slack: [slack-robot, slack-backend, slack-ops]
+    code: [github-robot, github-backend, github-frontend]
+    pm: [pm-robot, pm-wms, pm-fleet]
+
+# ═══════════════════════════════════════════════════════════════
+# HALT GATES — enforced ordering constraints
+# ═══════════════════════════════════════════════════════════════
+halt_gates:
+
+  gate_1_no_slack_before_grafana:
+    after: [intake, similarity_search, timeline_extraction]
+    before: [log_investigation]
+    blocks: [slack_analysis]
+    rationale: >
+      Logs are ground truth. Slack contains engineer opinions and other
+      AI summaries (GPT bot) that will bias investigation if read first.
+      Independent telemetry analysis produces verifiable conclusions.
+    enforcement: "Slack agents CANNOT be dispatched until Phase 5 completes"
+
+  gate_2_logs_locked:
+    after: [log_finalization]
+    before: [slack_analysis, code_trace]
+    constraint: "locked_log_findings cannot be MODIFIED by subsequent phases"
+    rationale: >
+      Once log findings are locked, Slack can only verify or add context.
+      If Slack contradicts logs, trust logs and flag the conflict. This
+      prevents on-call speculation from overriding objective evidence.
+
+  gate_3_evidence_before_posting:
+    after: [code_trace]
+    before: [resolution]
+    minimum_evidence: "≥3 evidence categories used"
+    categories: [grafana, code, artifact, git, slack]
+    escalation: "If <3 categories → escalate mode (scout→scan→deep)"
+    rationale: >
+      Prevents "summarize human comments and call it triage" behavior.
+      Every posted RCA must contain independent first-principles evidence.
+
+# ═══════════════════════════════════════════════════════════════
+# ESCALATION RULES
+# ═══════════════════════════════════════════════════════════════
+escalation:
+  modes:
+    scout: "MCP-only (ADO + Grafana + Slack + GitHub). No downloads."
+    scan: "Scout + download artifacts (rosbags, DB dumps, site config)"
+    deep: "Scan + align code repos + code search with file:line"
+  auto_escalation_triggers:
+    - condition: "OWM 409 on stow/restow"
+      escalate_to: scan
+      reason: "DB constraint issue — needs DB dump to confirm"
+    - condition: "Phase 5 confidence LOW and artifacts available"
+      escalate_to: scan
+      reason: "Loki insufficient, artifacts may have the answer"
+    - condition: "Phase 7 finds no code path and fix_pr unknown"
+      escalate_to: deep
+      reason: "Need full repo checkout for code tracing"
+  max_hypothesis_loops: 2
+  sla_warning_threshold: 0.75
+  escalation_channel: "#sootballs-escalation"
+  inconclusive_action: "Post partial findings with [INCONCLUSIVE] tag + specific gaps listed"
+
+# ═══════════════════════════════════════════════════════════════
+# HARD RULES — non-negotiable constraints
+# ═══════════════════════════════════════════════════════════════
+hard_rules:
+
+  - name: grafana_before_slack
+    description: "NEVER read Slack threads before Grafana logs/metrics are complete"
+    enforced_by: halt_gate_1
+    phases: [log_investigation, slack_analysis]
+
+  - name: site_filter_on_edge
+    description: "ALWAYS use site= in Loki/Tempo queries on edge01-edge04"
+    applies_to: [log-system]
+    failure_example: "#97880 — cross-site data contaminated analysis"
+
+  - name: full_log_regex
+    description: "ALWAYS use the FULL Sootballs_LOG_REGEX in spike detection, never a subset"
+    applies_to: [log-system]
+    failure_example: "#97442 — NAV_TIMEOUT missed sensorbar failures"
+
+  - name: evidence_before_posting
+    description: "≥3 evidence categories used before posting to ADO"
+    enforced_by: halt_gate_3
+    phases: [resolution]
+
+  - name: human_comments_are_context
+    description: "ADO/Slack human comments are CONTEXT, never FINDINGS"
+    phases: [intake, hypothesis, resolution]
+
+  - name: conversations_replies_only
+    description: "Slack agents use conversations.replies (thread), NEVER conversations.history (channel)"
+    applies_to: [slack-robot, slack-backend, slack-ops]
+
+  - name: verify_fix_via_pr
+    description: "Never claim 'fix deployed' from version number alone — verify PR merge status"
+    applies_to: [github-robot, github-backend, github-frontend]
+
+  - name: sw_version_binding
+    description: "Never investigate code against main/latest — checkout the deployed tag"
+    applies_to: [github-robot, github-backend, github-frontend]
+
+# ═══════════════════════════════════════════════════════════════
+# ARTIFACTS & DATA SCHEMAS
+# ═══════════════════════════════════════════════════════════════
+artifacts:
+
+  ticket_packet:
+    description: "Structured intake output from Phase 1"
+    schema:
+      title: string
+      description: string
+      timeline_utc: "ISO 8601 timestamp"
+      robot_number: "amr{N} or null"
+      site_name: string
+      site_code: "e.g., hlcksg001"
+      domain_classification: "robot | backend | fleet | frontend | mixed"
+      grafana_params: {hostname: string, deployment_name: string, site: string, from: int, to: int}
+      sw_versions: {component: version}
+      devices: [string]
+      slack_thread_urls: [string]
+      pr_references: [{repo: string, pr_number: int}]
+      artifact_inventory: {rosbags: [string], db_dumps: [string], csvs: [string], logs: [string]}
+
+  locked_log_findings:
+    description: "Phase 5 output — immutable after locking"
+    schema:
+      unified_timeline: [{time_utc: string, event: string, source: string}]
+      error_volume: {metric: string, baseline: number, incident: number, ratio: number}
+      preliminary_findings: [{finding: string, evidence_source: string, confidence: string}]
+      telemetry_gaps: [{deployment: string, gap_type: string, workaround: string}]
+      open_questions: [string]
+
+  structured_slack_summary:
+    description: "Phase 6 output per Slack agent"
+    schema:
+      issue: string
+      issue_cause: string
+      issue_recovery: string
+      action_taken: string
+      temporary_solution: string
+      permanent_solution: string
+      convergence_with_logs: "aligns | contradicts | new_info"
+
+  hypothesis:
+    description: "Phase 8 output"
+    schema:
+      root_cause: string
+      contributing_factors: [string]
+      confidence_level: "HIGH | MEDIUM | LOW"
+      convergence_score: "N/5 or N/6 sources agree"
+      causal_chain: [{step: int, what: string, evidence_source: string}]
+      evidence_citations: [{claim: string, source: string, reference: string}]
+      reviewer_objections_addressed: [{objection: string, response: string}]
+
+  rca_report:
+    description: "Phase 10 output — posted to ADO"
+    template: "references/comment_template.md"
+    sections: [problem_summary, findings, root_cause, affected_component,
+               error_volume, related_tickets, fix_status, recommended_squad]
+
+# ═══════════════════════════════════════════════════════════════
+# INVESTIGATION STORAGE — persistent per-ticket folder
+# ═══════════════════════════════════════════════════════════════
+storage:
+  base_dir: "investigations/"
+  folder_name: "<ticket_id>/"
+  scaffold_script: "investigations/new_investigation.sh"
+  phase_outputs:
+    phase_1: "ticket/ticket_packet.yaml, artifacts/"
+    phase_2: "similar_tickets/similar_tickets.yaml"
+    phase_3: "timeline/time_window.yaml"
+    phase_4: "logs/{loki,tempo,rosbag,db}/"
+    phase_5: "locked_findings/locked_log_findings.yaml"
+    phase_6: "slack/slack_summary.yaml, slack/threads/"
+    phase_7: "code_trace/trace_chain.yaml"
+    phase_8: "hypothesis/hypothesis.yaml, hypothesis/convergence_checklist.md"
+    phase_9: "impact/impact_assessment.yaml"
+    phase_10: "rca_report/rca_report.md, rca_report/rca_comment.html"
+  binary_policy: "symlink rosbags and DB dumps instead of copying"
+  immutable_after_lock: ["locked_findings/"]

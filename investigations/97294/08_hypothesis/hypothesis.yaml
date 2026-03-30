@@ -1,0 +1,74 @@
+convergence_checklist:
+  loki_logs:
+    finding: "Continuous 'Barcode Reader Disconnected' every 5s, persists through power cycle"
+    converges: true
+  gbc_logs:
+    finding: "Agent 1 Immobile + multiple errors, no auto recovery"
+    converges: true
+  journald:
+    finding: "Reboot confirmed via monotonic timestamps, SSH troubleshooting sessions"
+    converges: true
+  code_analysis:
+    finding: "Cannot access — private repo limitation"
+    converges: N/A
+  slack:
+    finding: "Cannot access — Slack MCP not configured"
+    converges: N/A
+  similar_tickets:
+    finding: "7 matching tickets. #94472 same HW + 'autosuspend: -1'. Recovery always USB-HUB/cable change."
+    converges: true
+    confidence_boost: HIGH  # pattern well-established
+
+hypothesis:
+  id: Ha
+  title: "Industrial USB-HUB incompatible with barcode scanner due to power delivery"
+  confidence: HIGH
+  causal_chain:
+    - step: 1
+      what: "Industrial USB-HUB installed as replacement on AMR01"
+      evidence: "Ticket description: 'replace to industrial USB-HUB'"
+      source: ticket
+    - step: 2
+      what: "USB-HUB unable to maintain scanner USB device enumeration"
+      evidence: "Continuous 5s disconnect/reconnect loop from rr_pa_amr_barcode_scanner [L1]"
+      source: Grafana
+    - step: 3
+      what: "BARCODE_TOPIC_CRITICAL raised after sustained scanner unavailability"
+      evidence: "Ticket title + SUI display. Alica ErrorRecovery sequence [L4]"
+      source: Grafana + ticket
+    - step: 4
+      what: "GBC flags robot as immobile with multiple errors"
+      evidence: "Agent 1 Immobile [L2], multiple errors no auto action [L3]"
+      source: Grafana
+    - step: 5
+      what: "Power cycle does not resolve — hardware path broken at USB-HUB level"
+      evidence: "Two different container log files, same disconnect loop [L1, L6]"
+      source: Grafana
+    - step: 6
+      what: "Recovery by reverting to direct scanner connection"
+      evidence: "Ticket RecoveryWay field [F4]"
+      source: ticket
+
+  contributing_factors:
+    - "USB autosuspend (-1) setting may cause industrial USB-HUB to power-down scanner port"
+    - "No compatibility test before deploying industrial USB-HUB on production robot"
+    - "Robot software has no escalation path for persistent scanner disconnection (infinite 5s retry)"
+
+  alternative_hypotheses:
+    - id: Hb
+      title: "Scanner hardware failure coincidental with USB-HUB swap"
+      likelihood: LOW
+      reasoning: "Recovery by reverting USB-HUB routing contradicts this — scanner works fine with original cable"
+
+    - id: Hc
+      title: "USB cable defect (not the hub itself)"
+      likelihood: LOW
+      reasoning: "Ticket says 'routing changed' back to direct, implying the HUB itself was the issue, not a cable"
+
+adversarial_review:
+  confirmation_bias_check: "Evidence consistently points to USB-HUB as root cause. Recovery action directly validates."
+  hallucination_check: "All claims backed by Loki timestamps, GBC logs, and ticket fields. No fabricated evidence."
+  alternative_causes_checked: true
+  causal_direction: "USB-HUB replacement → scanner disconnect → BARCODE_TOPIC_CRITICAL. Temporal and logical causation confirmed."
+  verdict: ACCEPT
+  loops_used: 1

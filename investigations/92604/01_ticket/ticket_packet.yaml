@@ -1,0 +1,75 @@
+ticket_id: 92604
+title: "Incident Ticket (hypercare)-LOGISTEED Kobe htskob001-High-One picker get on amr07 PGS is only to follow this robot, but no further PGS messages."
+project: sootballs-rops
+type: "Incident Ticket (hypercare)"
+state: Closed
+priority: High
+created: "2026-01-29T23:30:48.14Z"
+closed: "2026-02-24T05:12:45.93Z"
+
+# Site & Robot
+site_id: htskob001
+site_name: "LOGISTEED Kobe"
+contact: "LOGISTEED Kobe htskob001"
+robot: amr07
+amr_no: 7
+product_type: "Gen3 v3"
+sw_version: "3.6.0-rc15"
+
+# Incident
+incident_time_jst: "2026-01-30 08:12"
+incident_time_utc: "2026-01-29T23:12:00Z"
+description: |
+  PGS (Pick Guide System) on amr07 shows only "follow this robot" message
+  but no further PGS messages (pick instructions). Picker stuck with only
+  follow guidance, no actionable pick directions.
+expected: "PGS should show both follow instructions AND pick location messages"
+actual: "PGS only shows follow instruction, no further PGS messages"
+
+# Classification
+domain: robot
+primary_item: Config
+secondary_item: Config_Setting Config
+tags: ["engineering_support", "primary_support", "SB_L2_Support"]
+escalation: true
+recovered_within: L3
+recoverable_by: L3
+
+# People
+assigned_to: "Takahiro Harumoto"
+l1_pic: "Kyo Ryu"
+l2_pic: "Viswanathan Karthikaivel"
+created_by: "Vaseekaran SL"
+author: "Kyo Ryu"
+
+# Links
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1769729639972069"
+bug_report: "Bug 92759 - PGS is getting empty response"
+
+# Related tickets
+children:
+  - id: 92694
+    title: "全号機/空きAMRがあるにもかかわらず、特定のAMRにしか指示が当たらない事象再発"
+    note: "All robots affected - PGS shows only 'follow me', caused by prioritize_top_priority:true config"
+    state: Closed
+  - id: 92759
+    title: "PGS is getting empty response"
+    type: Bug
+    assigned: "Sriram Radhakrishna"
+    squad: "Sootballs Development"
+    fix_prs: ["rr_sootballs#5859", "rr_sootballs#5853"]
+    fixed_release: "3.6.0-rc16"
+    state: Completed
+
+# Recovery
+recovery: |
+  1. Rolled back to 3.5.2-rc2 with L3 support
+  2. Fix PR #5859: fix(pgs.cpp): protect null pointer access on robot traces
+  3. Waiting for 3.6.0-rc16 update
+
+# Root causes identified by support team
+identified_causes:
+  - cause: "Null pointer access in pgs.cpp on robot traces → PGS returns empty response"
+    fix: "PR #5859 (rr_sootballs)"
+  - cause: "prioritize_top_priority:true config in 3.6.0-rc15 → top priority orders show only 'follow me'"
+    identified_in: "#92694"

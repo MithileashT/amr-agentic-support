@@ -1,0 +1,248 @@
+# Phase 2: Similarity Search — Ticket 93839
+# ⚠️ QUARANTINE: These are hypotheses to test, NOT answers.
+# Every Phase 3-8 must produce independent evidence.
+
+search_strategy:
+  ado_queries_tried:
+    - "PGS AMR assign pick spot traveling htskob001" → 0 results
+    - "PGS ピッカー アサイン 待ち時間 ピックスポット" → 1 result (self-match)
+    - "PGS picker waiting AMR arriving before robot" → 0 results
+    - "PGS assignment premature early dispatch pick spot" → 0 results
+    - "PGS solver assign picker travel distance early" → 0 results
+    - "ピッカー AMR 先に到着 待ち時間 アサイン" → 0 results
+    - "PGS htskob001" → 19 results (rich cluster)
+  registry_checked: true
+  registry_match: 92604 (same site, PGS, but DIFFERENT root cause)
+
+# ═══════════════════════════════════════════════════
+# CRITICAL CONTEXT: htskob001 PGS Issue Cluster
+# Between 2026-01-29 and 2026-02-18, htskob001 had
+# 8+ PGS-related tickets spanning TWO SW versions:
+#   - 3.6.0-rc15 (SW update test)
+#   - 3.5.2-rc2 (production)
+# ═══════════════════════════════════════════════════
+
+similar_tickets:
+
+  # ── HIGHEST RELEVANCE (same symptom / same day) ──
+  - id: 94072
+    project: AMR
+    type: Bug
+    site: htskob001
+    sw_version: "3.5.2-rc2"
+    relevance: CRITICAL
+    title: "[PGS] PGS assigns same picker twice causing duplicate Proceed display (fixed in 3.6)"
+    state: Closed
+    date: "2026-02-13"  # SAME DAY as 93839
+    robots: amr09 (09:35), amr08 (10:39)
+    symptom: >
+      PGS assigned same picker twice → duplicate "Proceed" display.
+      AMR09: First Proceed to PP1-12-04, then "waiting for orders", then Proceed again to PP1-13-04.
+      AMR08: First Proceed to PP1-57-06, then again to PP1-61-07.
+    fix: "PR #5705 in rr_sootballs, fixed in 3.6.0. Duplicate of Bug 81871."
+    children: [93837, 93838]  # Sequential with our 93839!
+    connection_to_93839: >
+      Same day, same site, same SW. Children 93837/93838 are sequential
+      with 93839 — likely ALL filed for the same cluster of PGS events on 2026-02-13.
+      Both involve PGS assigning incorrectly (timing/double-assign vs premature to traveling AMR).
+
+  - id: 94358
+    project: sootballs-rops
+    type: Issue (Question)
+    site: htskob001
+    sw_version: "3.5.2-rc2"
+    relevance: CRITICAL
+    title: "PGSの割り当てについて (About PGS assignment)"
+    state: Wait for SW Update
+    date: "2026-02-18"  # 5 days after 93839
+    robot: AMR 11
+    symptom: >
+      "PGSで指定されたロケーションに到着したがAMR来ていない。周りには他のAMRが停まっていた。"
+      (Arrived at PGS-designated location but AMR not there. Other AMRs stopped nearby.)
+      Also: PGS assigns to far AMR instead of near AMR.
+    fix: "3.6.0-rc16にてBug Fix 済 (Bug 92759)"
+    connection_to_93839: >
+      EXACT SAME SYMPTOM as 93839. Follow-up inquiry 5 days later.
+      Support linked fix to Bug 92759 (PGS empty response) — but this needs
+      independent verification. The "assign to far AMR" detail may indicate
+      a SEPARATE solver distance/cost calculation issue.
+
+  # ── HIGH RELEVANCE (same site, PGS, related bugs) ──
+  - id: 92571
+    project: AMR
+    type: Bug
+    site: htskob001
+    sw_version: "3.6.0-rc15"
+    relevance: HIGH
+    title: "[PGS] After loading AMR guides the picker before it goes to pick"
+    state: Ready to Test
+    date: "2026-01-29"
+    symptom: >
+      "When robot about to leave to picking it guides the picker to other AMR
+      even though the guide is in false at loading."
+      Pattern: load end → NO guide → no place to pick → wait until no_solution_timeout → guide (miss-guide).
+    fix: "Most likely duplicate of 94072"
+    connection_to_93839: >
+      Same class of PGS timing issue — guiding picker at wrong time.
+      The no_solution_timeout mechanism is highly relevant to 93839.
+
+  - id: 92604
+    project: sootballs-rops
+    type: Issue
+    site: htskob001
+    sw_version: "3.6.0-rc15"
+    relevance: HIGH
+    title: "PGS only to follow amr07, no further PGS messages"
+    state: Closed
+    date: "2026-01-30"
+    robot: amr07 → ALL
+    symptom: "PGS returns EMPTY response (follow me only, no pick location)"
+    root_cause_from_registry: >
+      Null pointer in trace linking: cancel handler → onReservationRequestRemoved()
+      → _robot_trace.reset() → null deref at pgs.cpp:310-330.
+      Contributing: prioritize_top_priority=true forced solver to reuse affected robot.
+    fix: "PRs #5817 (root fix), #5853/#5861 (null check), #5859 (protection)"
+    connection_to_93839: >
+      DIFFERENT root cause (null pointer/empty response vs premature assignment to traveling AMR).
+      Same site. The prioritize_top_priority config IS relevant — it affects solver cost calculations.
+      ⚠️ QUARANTINED: Must verify independently whether 93839 shares any code path.
+
+  - id: 92759
+    project: sootballs
+    type: Bug
+    site: htskob001
+    relevance: HIGH
+    title: "PGS is getting empty response"
+    state: Completed
+    date: "2026-02-02"
+    fix: "Fixed in 3.6.0-rc16"
+    connection_to_93839: >
+      The bug ticket for 92604's null pointer issue.
+      Support team attributed 94358 fix to this bug — but 94358 has a
+      DIFFERENT symptom (premature assignment, not empty response).
+      Need code trace to verify if fix addresses both issues.
+
+  # ── MODERATE RELEVANCE (same site PGS cluster) ──
+  - id: 92515
+    project: sootballs-rops
+    type: Issue
+    site: htskob001
+    sw_version: "3.6.0-rc15"
+    relevance: MODERATE
+    title: "After unloading, PGS instruction showed during loading"
+    state: Waiting for Bug Fix
+    date: "2026-01-29"
+    symptom: "PGS instruction appeared at wrong time (during loading, not picking)"
+    fix: "Bug 92571, SW update test issue"
+    connection_to_93839: >
+      PGS timing/state machine issue. Different symptom but
+      same underlying theme: PGS acting at wrong robot lifecycle phase.
+
+  - id: 92691
+    project: sootballs-rops
+    type: Issue
+    site: htskob001
+    relevance: MODERATE
+    title: "3号機: PGS only assigns to one AMR despite others available"
+    state: Closed
+    date: "2026-01-31"
+    connection_to_93839: >
+      PGS solver preferring one AMR over available alternatives —
+      related to prioritize_top_priority config bias.
+
+  - id: 92694
+    project: sootballs-rops
+    type: Issue
+    site: htskob001
+    relevance: MODERATE
+    title: "全号機: PGS assigns to specific AMR only (recurrence)"
+    state: Closed
+    date: "2026-01-31"
+    connection_to_93839: >
+      Recurrence of PGS single-AMR bias. Part of 92604 cluster.
+
+  - id: 92892
+    project: sootballs-rops
+    type: Issue
+    site: htskob001
+    relevance: MODERATE
+    title: "AMR11/PGS is only to follow this robot"
+    state: Closed
+    date: "2026-02-03"
+    connection_to_93839: "AMR11 recurrence of 92604 PGS empty response."
+
+  # ── CONTEXT (SW update planning) ──
+  - id: 97433
+    project: sootballs
+    type: SB_SW_Update_Planning
+    site: htskob001
+    relevance: CONTEXT
+    title: "SW Update (htskob001) 3.5.2-rc2 → 3.6.0 without rc"
+    state: Summarizing Features
+    date: "2026-03-19"
+    details: >
+      Planned update includes:
+      - PGS bug fix (references 94358 → Bug 92759)
+      - Config: starved_robot_timeout: 0
+      - Config: prioritize_top_priority: false
+      Scheduled: 2026-04-07 to 2026-04-10
+    connection_to_93839: >
+      This update will deploy the fixes for BOTH the null pointer bug (92759)
+      AND change prioritize_top_priority to false. The config changes
+      (starved_robot_timeout, prioritize_top_priority) are directly relevant
+      to 93839's premature assignment symptom.
+
+  - id: 81871
+    project: AMR  # inferred from duplicate link
+    type: Bug
+    relevance: CONTEXT
+    title: "PGS Screen displays Multiple Locations After Pick"
+    state: unknown
+    connection_to_93839: "Long-standing PGS bug. Bug 94072 is a duplicate."
+
+# ═══════════════════════════════════════════════════
+# ANALYSIS SUMMARY
+# ═══════════════════════════════════════════════════
+analysis:
+  key_findings:
+    - >
+      htskob001 experienced a CLUSTER of 8+ PGS issues between Jan 29 - Feb 18, 2026,
+      spanning two SW versions (3.5.2-rc2 production, 3.6.0-rc15 test).
+    - >
+      Bug 94072 occurred on the SAME DAY as 93839 (Feb 13) with sequential ticket numbers
+      (93837, 93838, 93839) — strong evidence of a single cluster event.
+    - >
+      TWO distinct PGS bug classes exist:
+        (A) Null pointer in trace linking → empty response (92604/92759, fixed PR #5817)
+        (B) Solver timing/assignment logic → premature/double assignment (94072/81871, fixed PR #5705)
+      93839 is more likely class (B), but needs code trace verification.
+    - >
+      Support team attributed 94358 (same symptom as 93839) to Bug 92759 (class A fix).
+      This attribution may be incorrect — 94358's symptom ("assign to far AMR") looks
+      more like a solver cost/distance issue (class B) than an empty response (class A).
+    - >
+      Config parameter starved_robot_timeout and prioritize_top_priority are being changed
+      in the upcoming 3.6.0 update (97433). These configs affect PGS solver behavior
+      and may be root contributing factors.
+
+  hypotheses_to_test:
+    H1:
+      description: "PGS solver assigns picker to AMR still traveling due to missing distance/travel-time check in cost function"
+      evidence_needed: "Code trace of PGS solver cost calculation in 3.5.2-rc2 branch"
+      related_tickets: [94072, 94358, 81871]
+      confidence: MEDIUM
+    H2:
+      description: "PGS double-assignment bug (94072/PR #5705) causes cascading mis-assignment including premature assignment to traveling AMRs"
+      evidence_needed: "PR #5705 diff, code path analysis"
+      related_tickets: [94072, 92571]
+      confidence: MEDIUM
+    H3:
+      description: "prioritize_top_priority=true config biases solver toward specific AMRs regardless of travel state"
+      evidence_needed: "Site config check, pgs.cpp solver code trace"
+      related_tickets: [92604, 92691, 92694, 97433]
+      confidence: LOW-MEDIUM
+    H4:
+      description: "no_solution_timeout mechanism causes delayed PGS assignment to suboptimal (still-traveling) AMR"
+      evidence_needed: "Code trace of timeout logic, starved_robot_timeout config"
+      related_tickets: [92571, 97433]
+      confidence: LOW-MEDIUM

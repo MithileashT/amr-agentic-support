@@ -1,0 +1,53 @@
+# LOCKED — Log findings are immutable from this point
+# Slack can VERIFY or ADD — never OVERRIDE
+
+locked_at: "2026-03-29T08:00:00Z"
+sources: [Grafana Loki, GBC logs, journald]
+
+findings:
+  - id: F1
+    category: ROOT_CAUSE
+    summary: "Barcode scanner USB connection lost after industrial USB-HUB replacement"
+    evidence: [L1, L6]
+    confidence: HIGH
+    detail: >
+      rr_pa_amr_barcode_scanner enters continuous "Barcode Reader Disconnected"
+      reconnection loop at 5s intervals. Two container log files confirm the
+      error persists through a power cycle (different container IDs pre/post reboot).
+      USB hardware path changed by industrial USB-HUB replacement.
+
+  - id: F2
+    category: IMPACT
+    summary: "AMR01 fully immobilized — GBC unable to auto-recover"
+    evidence: [L2, L3]
+    confidence: HIGH
+    detail: >
+      GBC (edge01) reports "Agent 1 Immobile" and "Agent 1 has multiple errors.
+      No auto error action possible." Robot is operationally dead until
+      hardware intervention.
+
+  - id: F3
+    category: CONTEXT
+    summary: "Support engineer troubleshooting via SSH immediately after incident"
+    evidence: [L5]
+    confidence: HIGH
+    detail: >
+      5 SSH sessions from 10.81.63.91 (user rr) between 10:49-10:58 JST.
+      Indicates rapid on-call response but no remote software fix possible.
+
+  - id: F4
+    category: RECOVERY
+    summary: "Recovery achieved by reverting to direct scanner cable connection"
+    evidence: [ticket description]
+    confidence: HIGH
+    detail: >
+      Ticket records: "利用停止中/ルーティングを、産業用USB-HUBから直接スキャナへと戻して復旧"
+      (Routing changed from industrial USB-HUB back to direct scanner connection)
+
+preliminary_assessment:
+  root_cause: "Industrial USB-HUB incompatible with barcode scanner — likely voltage/power delivery or USB autosuspend issue"
+  contributing_factors:
+    - "Hardware change (USB-HUB swap) without compatibility verification"
+    - "Power cycle ineffective (USB enumeration fails at hardware level, not software)"
+    - "Ticket notes 'autosuspend-1' as potential cause — Linux USB autosuspend may interact with industrial USB-HUB differently"
+  escalation_needed: false  # root cause is hardware, well-understood

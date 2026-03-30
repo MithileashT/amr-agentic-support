@@ -1,0 +1,40 @@
+status: PARTIAL
+mode: deep  # --full requested but local checkout not available
+
+scout_results:
+  github_code_search:
+    queries_attempted:
+      - "BARCODE_TOPIC_CRITICAL org:rapyuta-robotics"
+      - "rr_pa_amr_barcode_scanner org:rapyuta-robotics"
+      - "barcode_scanner org:rapyuta-robotics"
+      - "barcode org:rapyuta-robotics"
+      - "auto_error_action org:rapyuta-robotics"
+    results: 0  # all returned empty — private repo indexing limitation
+
+  github_pr_search:
+    queries_attempted:
+      - "BARCODE_TOPIC_CRITICAL org:rapyuta-robotics is:pull-request"
+      - "barcode scanner autosuspend org:rapyuta-robotics is:pull-request"
+    results: 0
+
+  direct_repo_access:
+    repos_attempted: [rr_sootballs, rr_io_amr]
+    result: "Not Found — MCP token lacks access to private repos"
+
+deep_mode_gap:
+  reason: "Cannot clone repos — GitHub MCP token lacks access to rapyuta-robotics private repos"
+  impact: "Cannot trace BARCODE_TOPIC_CRITICAL to file:line, cannot verify fix PRs"
+  recommendation: "Provide OKS repos path via clone_repos.py for full deep-mode analysis"
+
+inferred_code_path:
+  node: rr_pa_amr_barcode_scanner
+  package: "rr_pa_amr_barcode_scanner (ROS package)"
+  behavior: >
+    The node attempts USB serial reconnection every 5 seconds when the barcode
+    scanner is not detected. It publishes a WARN-level "Barcode Reader Disconnected,
+    attempting reconnection" message on each retry. The BARCODE_TOPIC_CRITICAL
+    state is likely raised when the reconnection fails for a configurable threshold
+    period, triggering the SUI (Screen UI) error display.
+  related_components:
+    - "auto_error_action (GBC, edge01) — attempts automatic error recovery but fails with 'multiple errors'"
+    - "Alica state machine — transitions to ErrorRecovery when scanner error detected"

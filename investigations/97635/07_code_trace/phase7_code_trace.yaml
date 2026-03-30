@@ -1,0 +1,82 @@
+# Phase 7: Code Trace — Ticket 97635
+# TASK_RECOVERY_LOCATION_VALIDATION_FAILURE (Error 2002)
+# Repo: rr_io_amr (local: ~/catkin_ws/src/rr_io_amr/)
+
+code_paths:
+
+  1_task_recovery_handler:
+    file: "rr_gbc/work_manager/src/task_tracker/task_recovery_handler.cpp"
+    flow:
+      - "Constructor calls fetchAgentTasks() → GWM GET /v2/agent_tasks"
+      - "tick() called periodically by work_manager"
+      - "isRecoveryPossible() checks if GWM responses ready"
+      - "If not ready → logs 'Waiting to retrieve agent tasks from GWM' (throttled 5s)"
+      - "recover() parses agent tasks, builds _recovered_tasks map"
+      - "cancelInconsistentAgentTasks() cancels orphaned tasks"
+    key_lines:
+      - "L113-119: isRecoveryPossible() - checks _agent_task_responses.valid() && !ready()"
+      - "L49-50: recover() - fetches tasks with status IN_PROGRESS/NOT_STARTED"
+    note: "This is GBC-side recovery. It fetches tasks from GWM and cleans up."
+
+  2_agent_item_waiting_loop:
+    file: "rr_gbc/task_manager/src/agent_item.cpp"
+    flow:
+      - "updateStatus() receives AgentStatus from AMR via ROS"
+      - "L226: task_recovery_completed = status->initialized && status->task_status.task_recovery_completed"
+      - "L229-233: If !task_recovery_completed → logs '[Agent X] waiting for task recovery to complete' (throttled 10s)"
+      - "L259-261: If not recovered, returns early — no further processing"
+    key_insight: >
+      The 'task_recovery_completed' flag comes from the AMR's LBC (Local Board Controller),
+      NOT from GBC's task_recovery_handler. The AMR itself reports whether its own
+      task recovery is complete. If the AMR can't validate its location on the map,
+      it reports task_recovery_completed=false indefinitely.
+
+  3_route_manager_map_waiting:
+    file: "rr_amr_routing/amr_routing/src/route_manager.cpp"
+    flow:
+      - "L222: map_before = new_agent ? 0 : agent.status->nav_status.map_id"
+      - "New agents default to map_id=0"
+      - "L829: replanRoutes() checks _graph_managers[map_id].initialized()"
+      - "L830: If not initialized → 'Map %zu still waiting on graph and/or regions'"
+      - "Graph manager initialization requires map localization layer from GWM"
+      - "GET /v1/map/0/layer/localization → 404 → never initializes"
+    key_lines:
+      - "L222: Default map_before = 0 for new agents (hardcoded)"
+      - "L829-830: Graph manager initialization check"
+      - "L842: 'No routes to plan yet. Returning early' when no agents need routes"
+
+  4_agent_status_processing:
+    file: "rr_amr_routing/amr_routing/src/route_manager.cpp:185-230"
+    flow:
+      - "Detects agent state changes: restarted, switched_map, new_agent, was_outdated"
+      - "L210: 'Received first status in a while for agent X' when was_outdated=true"
+      - "L213-214: 'Agent with id X switched to map Y' when map changes"
+      - "All agents switch from default Map 0 to Map 1 as they reconnect"
+
+causal_chain_with_code:
+  1: "Site update uploads map as ID 1 via GWM API (PUT /gwm/v1/map/upload → 201)"
+  2: "GBC route_manager defaults new agents to map_id=0 (line 222)"
+  3: "Route_manager requests replan for Map 0"
+  4: "graph_managers[0] not initialized → GET /v1/map/0/layer/localization → 404"
+  5: "Agents eventually switch to map_id=1 (their actual location)"
+  6: "AMR's LBC for agents 2 & 19 can't complete task recovery"
+  7: "task_status.task_recovery_completed stays false"
+  8: "agent_item logs 'waiting for task recovery' — loops forever"
+  9: "task_recovery_timeout=999999999 ensures no timeout escape"
+
+bugs_identified:
+  primary: >
+    Map ID mismatch: deployment uploaded map as ID 1, but GBC route_manager
+    defaults new agents to map_id=0 (hardcoded default). When Map 0 doesn't
+    exist in GWM, the graph never initializes.
+  
+  secondary: >
+    task_recovery_timeout=999999999 provides no practical timeout, making
+    stuck task recovery effectively permanent until manual intervention.
+
+  tertiary: >
+    No graceful degradation when map localization layer is missing —
+    the system silently loops instead of raising an error or falling back.
+
+github_search: "No results — repos likely private or on ADO (401 Unauthorized)"
+ado_search: "401 Unauthorized — code search credentials not configured"

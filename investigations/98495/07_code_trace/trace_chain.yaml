@@ -1,0 +1,147 @@
+# Phase 7 — Code Trace for Ticket 98495
+# Date: 2026-03-30
+
+ticket_id: 98495
+phase: 7
+agent: code-trace
+
+code_trace:
+  primary_file:
+    repo: rapyuta-robotics/rr_localization
+    path: rr_amcl/src/ros/amcl_ros_interface.cpp
+    branch: devel
+    html_url: "https://github.com/rapyuta-robotics/rr_localization/blob/devel/rr_amcl/src/ros/amcl_ros_interface.cpp"
+
+  config_file:
+    repo: rapyuta-robotics/rr_localization
+    path: rr_amcl/config/default.yaml
+    branch: devel
+    html_url: "https://github.com/rapyuta-robotics/rr_localization/blob/devel/rr_amcl/config/default.yaml"
+
+  # ── ERROR CODE ORIGIN ──
+  error_code_origin:
+    error: '"Odometry jumped 3.3825 (m)"'
+    function: "AmclRosInterface::publish()"
+    trigger: |
+      In the publish() function, after computing odom_diff between consecutive
+      transforms:
+      ```cpp
+      if (odom_diff.translation().squaredNorm() > _max_jump_threshold_sqr) {
+          ROS_ERROR("Odometry jumped %f (m)", sqrt(odom_diff.translation().squaredNorm()));
+          _loc_quality = QUALITY_INVALID;
+      }
+      ```
+    key_insight: |
+      The odom jump check compares the DIFFERENCE between consecutive odom transforms.
+      When AMCL falls back to odom-only tracking (no sensor update), the accumulated
+      odom error can grow large between publish cycles. Once it exceeds
+      thresh_localization_max_jump (default 1.0m), localization is set to INVALID.
+
+  # ── NO SENSOR UPDATE PATH ──
+  no_sensor_update_path:
+    function: "AmclRosInterface::loop()"
+    trigger: |
+      When the laser scan likelihood model returns total_weight == 0 for all
+      particles (no valid scan data):
+      ```cpp
+      if (total_weight == 0) {
+          if (_cfg.delocalize_on_no_sensor_update) {
+              // immediately delocalize
+          } else {
+              ROS_WARN("No sensor update");
+              ROS_WARN("Updating only odom");
+              // fall back to odom-only tracking
+          }
+      }
+      ```
+    key_insight: |
+      With delocalize_on_no_sensor_update = false (the default), AMCL keeps
+      tracking odom without any lidar correction. In areas with poor lidar features,
+      this means particles drift freely until the odom jump check catches them.
+
+  # ── MAX JUMP DETECTION (Fleet path: AMR04, AMR09) ──
+  max_jump_detection:
+    function: "AmclRosInterface::loop()"
+    trigger: |
+      When global sensor (AR marker) covariance exceeds threshold:
+      ```cpp
+      if (global_pose.cov.diagonal() >= _max_jump_threshold_sqr) {
+          ROS_ERROR("Max jump detection reached");
+      }
+      ```
+    key_insight: |
+      Alternative delocalization path — AMR04 and AMR09 hit this via global
+      sensor covariance rather than odom jump. Both paths lead to delocalization.
+
+  # ── AR MARKER RE-LOCALIZATION ──
+  relocalization_path:
+    function: "AmclRosInterface::applyInitialPose()"
+    trigger: |
+      When AR marker provides a new pose:
+      ```cpp
+      ROS_INFO("Applied intial pose: %f %f %f", x, y, theta);
+      ```
+    key_insight: |
+      The first re-localization at 04:33:51.443 succeeded in applying the pose,
+      but the publish() odom jump check ran 2ms later and found the new pose
+      3.38m from the odom-tracked position, invalidating it. This is a timing
+      issue — the newly applied pose hasn't been fused into the odom tracker yet.
+
+  # ── LOCALIZATION STATE RESET ──
+  state_reset:
+    function: "AmclRosInterface::changeLocalizationCb()"
+    trigger: |
+      On RESET_WAIT_FOR_MANUAL_INPUT:
+      - Clears _initial_pose_hyp
+      - Sets _disable_global_sensor_initial_pose = true
+      - Robot waits for manual AR marker scan
+    key_insight: |
+      This explains the "Initial pose not set yet" repeating logs at 04:33:13 —
+      robot was in RESET_WAIT state, waiting for AR marker scan.
+
+  # ── CONFIG PARAMETERS ──
+  config_analysis:
+    defaults:
+      resample_position_std_dev: 0.21   # [m] — positional noise during resampling
+      resample_angular_std_dev: 0.16    # [rad] — angular noise during resampling
+      delocalize_on_no_sensor_update: false  # odom fallback when no lidar data
+      thresh_localization_max_jump: 1.0   # [m] — odom jump delocalization threshold
+      thresh_localization_jump: 0.3       # [m] — localization jump warning threshold
+
+    fix_values:
+      resample_position_std_dev: 0.1    # reduces positional noise → higher odom confidence
+      resample_angular_std_dev: 0.05    # reduces angular noise → higher odom confidence
+
+    fix_mechanism: |
+      The resample params control how much noise is added to particles during
+      AMCL resampling. With the DEFAULT values (0.21, 0.16), particles drift
+      more between resampling steps, making the filter vulnerable to divergence
+      in areas where lidar provides weak constraints.
+
+      With the FIX values (0.1, 0.05), particles stay tighter around the odom
+      prediction. Since Gen3.1 sootballs have excellent odometry (better than
+      Gen2 for which defaults were tuned), giving more confidence to odom
+      prevents the particle cloud from drifting into grey/fuzzy regions where
+      the likelihood field returns near-zero weights.
+
+    fix_status:
+      applied_to_alcbrk001: false
+      tested_at: ["mncyok001 (Macnica)", "Komatsu-kanazawa", "Kao bag files"]
+      qa_validated: true
+      qa_builds: ["3.6.2-rc0", "3.5.2-rc4"]
+      fix_owner: "Aniket Pokale (U01T90UPC59)"
+
+  # ── SIMILAR TICKET CORRELATION ──
+  similar_ticket_correlation:
+    - ticket: 95699
+      site: mncyok001
+      cause: "AMCL max jump — param fix originated here"
+      relevance: "HIGH — direct root cause match"
+    - ticket: 97299
+      site: mncyok001
+      cause: "Delocalization at loading/unloading area"
+      relevance: "HIGH — same area type"
+    - ticket: "Kao (Slack, no ticket)"
+      site: kaotky001
+      cause: "Huge marker jump → Max jump → Lost localization at exception unloading"
+      relevance: "HIGH — identical AMCL code path"

@@ -1,0 +1,38 @@
+# .env files — never commit real tokens
+.env
+.env.local
+.env.production
+
+# Python runtime
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# IDE / editor
+.vscode/*
+!.vscode/mcp.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files from edits
+*.bak
+
+# Investigation binary artifacts (large files)
+investigations/**/logs/rosbag/*.bag
+investigations/**/logs/db/*.sql
+investigations/**/logs/db/*.dump
+investigations/**/artifacts/*.tar.gz
+investigations/**/artifacts/*.tgz
+
+# Keep folder structure but ignore large data
+!investigations/**/README.md
+!investigations/README.md
+!investigations/new_investigation.sh

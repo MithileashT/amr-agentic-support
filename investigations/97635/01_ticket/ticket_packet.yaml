@@ -1,0 +1,51 @@
+ticket_id: 97635
+title: "After updating the site, the error '2002 - TASK_RECOVERY_LOCATION_VALIDATION_FAILURE' occurred"
+type: "Incident Ticket (after hypercare)"
+state: "Report to Customer"
+priority: Medium
+escalation: true
+
+site:
+  name: "Honda Logicom Kasugai"
+  site_label: "hlcksg001"
+  product: "Gen3 v3"
+
+sw_version: "3.6.0-rc10"
+robot_name: null  # not specified, AMR NO = 0
+assigned_to: "Takahiro Harumoto"
+created_by: "Vaseekaran SL"
+l1_pic: "Yoshiyuki Ida"
+l2_pic: "shreenidhi balaji"
+created_date: "2026-03-23T06:30:15.967Z"
+
+error_code: "2002 - TASK_RECOVERY_LOCATION_VALIDATION_FAILURE"
+trigger: "After site update"
+
+description: |
+  Date: 2026/03/23 15:00~ JST
+  HW_Ver: Gen3
+  SW_Ver: 3.6.0-rc10
+  Problem: After updating the site, error "2002 - TASK_RECOVERY_LOCATION_VALIDATION_FAILURE" occurred
+  Expected: No error, normal operation
+  
+recovery_way: "No tasks remained on AMR, but recovered via full reboot and manual recovery"
+issue_cause_preliminary: "Occurred after site update. Investigation planned."
+
+links:
+  slack: "https://rapyuta-robotics.slack.com/archives/C015TJGTLN6/p1774247416698089"
+  slack_channel: "C015TJGTLN6"
+  slack_thread_ts: "1774247416.698089"
+  grafana: null  # not provided
+  attachments: []
+
+domain: backend
+domain_reasoning: |
+  - Error 2002 TASK_RECOVERY_LOCATION_VALIDATION_FAILURE = task/GBC system error
+  - Triggered by site update (OWM/GWM configuration change)
+  - No specific robot error codes (NAV_, LBC_, motor, slip)
+  - Backend domain: log-system + log-db agents
+
+tags:
+  - engineering_support
+  - primary_support
+  - SB_L2_Support

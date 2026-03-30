@@ -1,0 +1,13 @@
+search_queries:
+  - "battery charging error startup 0%"
+  - "charging LOST state battery error"
+  - "Battery Status Error Code 2019"
+  - "not charging SUI action skourw001"
+
+matches: []  # No similar tickets found — only 96902 itself
+
+ticket_relations: []  # No Duplicate/Related links on ticket 96902
+
+quarantine_note: |
+  No similar tickets to quarantine. Phase 8 will proceed
+  without historical comparison data.

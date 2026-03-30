@@ -1,0 +1,88 @@
+# Locked Findings — Ticket 97635
+# HALT GATE 2: Findings locked before Slack/external data
+# Locked at: Phase 5
+
+finding_1:
+  id: F-97635-001
+  title: "Map ID mismatch after site update (0 → 1)"
+  confidence: HIGH
+  source: loki/gwm
+  evidence:
+    - "PUT /gwm/v1/map/upload → 201 with id=1 at 05:47:42Z"
+    - "GET /v1/map/0/layer/localization → 404 at 05:51:57Z"
+  timestamp: "2026-03-23T05:47:42Z"
+
+finding_2:
+  id: F-97635-002
+  title: "GBC route_manager stuck waiting on Map 0 graph/regions"
+  confidence: HIGH
+  source: loki/gbc
+  evidence:
+    - "'Map 0 still waiting on graph and/or regions' from 05:51:50Z"
+    - "Transitions to 'No routes to plan yet' by 06:12Z"
+  timestamp: "2026-03-23T05:51:50Z"
+
+finding_3:
+  id: F-97635-003
+  title: "Agents 2 and 19 stuck in infinite task recovery loop"
+  confidence: HIGH
+  source: loki/gbc
+  evidence:
+    - "'[Agent 2] waiting for task recovery to complete' every ~10s"
+    - "'[Agent 19] waiting for task recovery to complete' every ~10s"
+    - "Loop started 05:51:58Z, still active at 07:59:58Z (2+ hours)"
+    - "task_recovery_timeout = 999999999 (no practical timeout)"
+  timestamp: "2026-03-23T05:51:58Z"
+  agents: [2, 19]
+
+finding_4:
+  id: F-97635-004
+  title: "Agents 2 and 19 have persistent LBC code 25 errors"
+  confidence: MEDIUM
+  source: loki/gbc
+  evidence:
+    - "Agent 2: LBC code 25 at 05:51:53, 06:03:15, 06:08:11"
+    - "Agent 19: LBC code 25 at 05:52:04, 06:03:51, 06:07:17"
+    - "Both also get Monitoring code 505 at 06:25Z"
+  timestamp: "2026-03-23T05:51:53Z"
+  note: "LBC errors may indicate hardware/communication issues separate from map ID problem"
+
+finding_5:
+  id: F-97635-005
+  title: "All agents received Monitoring code 301 at GBC startup"
+  confidence: HIGH
+  source: loki/gbc
+  evidence:
+    - "All agents 1-20 got 'Monitoring code 301' at 05:50:26Z"
+    - "auto_error_action: 'Waiting to fetch auto recovery options'"
+  timestamp: "2026-03-23T05:50:26Z"
+  note: "Expected after site-wide reboot; most agents recovered"
+
+finding_6:
+  id: F-97635-006
+  title: "No ERROR-level logs from GBC or IMS"
+  confidence: HIGH
+  source: loki/gbc + loki/ims
+  evidence:
+    - "Zero detected_level=error entries in GBC 05:00-07:00"
+    - "Zero detected_level=error or warn entries in IMS"
+    - "Error 2002 is not explicitly logged — it's a state-based error code"
+  note: "The TASK_RECOVERY_LOCATION_VALIDATION_FAILURE is inferred from behavior, not explicitly logged"
+
+causal_chain:
+  1: "Site update deploys map with ID 1 (instead of 0)"
+  2: "GBC starts, route_manager requests Map 0 → 404"
+  3: "Map 0 graph/regions never load"
+  4: "Task recovery for agents with pre-update active tasks can't validate locations"
+  5: "Agents 2 and 19 enter infinite recovery loop (timeout=∞)"
+  6: "System requires full reboot + manual recovery"
+
+pre_slack_hypothesis: >
+  The deployment script for 3.6.0-rc10 uploaded the site map with a new ID (1)
+  instead of preserving the existing Map ID (0). GBC's route_manager is
+  hardcoded or configured to use Map 0. The 404 on map localization layer
+  prevents graph/region loading, which in turn prevents location validation
+  during task recovery for agents that had active tasks pre-update.
+
+status: LOCKED
+gate: HALT_GATE_2_PASSED

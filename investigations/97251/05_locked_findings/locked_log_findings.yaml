@@ -1,0 +1,60 @@
+ticket_id: 97251
+locked_at: "2026-03-28T12:00:00Z"
+lock_status: IMMUTABLE
+investigator: "log-system agent"
+
+evidence_sources:
+  - loki_amr21: 50+ log entries, 2568 total in window
+  - loki_gbc: 50+ log entries, 5715 total in window
+  - tempo: not queried (sufficient Loki evidence)
+  - rosbag: not downloaded (Rapyuta console links, not shared URLs)
+  - db: not analyzed (no dumps available)
+
+locked_findings:
+  - id: LF1
+    category: navigation
+    finding: "PLANNER_BLOCKED_GOAL (Error 55) at charging spot_51 on amr21"
+    severity: HIGH
+    evidence_refs: ["loki:amr21:rr_nav_server.navigate"]
+
+  - id: LF2
+    category: navigation
+    finding: "Robot stuck 0.515m from goal (38.106, 18.845) → target (38.137, 19.36)"
+    severity: HIGH
+    evidence_refs: ["loki:amr21:rr_nav_server.navigate position data"]
+
+  - id: LF3
+    category: navigation
+    finding: "No physical obstacles detected between robot and goal"
+    severity: HIGH
+    evidence_refs: ["loki:amr21:ReportObstacleRecovery 'no obstacles found'"]
+
+  - id: LF4
+    category: navigation
+    finding: "Global path planning succeeds but local execution fails"
+    severity: MEDIUM
+    evidence_refs: ["loki:amr21:ReportObstacleRecovery 'last path planning was successful'"]
+
+  - id: LF5
+    category: system
+    finding: "Continuous auto-retry loop: error→clear→reassign→fail@08:16,08:17,08:19,08:25"
+    severity: MEDIUM
+    evidence_refs: ["loki:gbc:auto_error_action + spot_allocator logs"]
+
+  - id: LF6
+    category: recovery
+    finding: "All 3 recovery behaviors exhausted: conservative_reset, aggressive_reset, report_obstacle"
+    severity: MEDIUM
+    evidence_refs: ["loki:amr21:RecoveryBehaviorExecutor + clear_costmap_recovery"]
+
+event_timeline:
+  - "08:16:26-08:16:57 Route compute→cancel→Immobile cycle at spot_51"
+  - "08:16:57-08:16:58 Error 55 Blocked goal, 3 recovery behaviors fail"
+  - "08:16:58-08:16:59 GBC auto-clears error, agent goes idle"
+  - "08:17:54-08:17:59 Second error cycle, same failure"
+  - "08:19:40-08:19:59 Continued retries with same failure"
+  - "08:25:43-08:25:59 Late retry, robot slightly displaced"
+
+note: |
+  Slack can VERIFY or ADD to these findings. Slack CANNOT OVERRIDE them.
+  Key question for Slack: was re-localization the actual recovery? Was spot_51 physically accessible?

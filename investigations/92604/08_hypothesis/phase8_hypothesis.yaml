@@ -1,0 +1,82 @@
+# Hypothesis — Ticket #92604
+
+## Convergence Checklist
+
+| Source | Finding | Converges? |
+|---|---|---|
+| Loki logs | DATA EXPIRED — incident window beyond retention | N/A |
+| Tempo traces | DATA EXPIRED — same retention issue | N/A |
+| ADO ticket data | PGS shows only "follow me" on amr07, all robots later. Bug #92759 filed. | ✓ |
+| ADO child #92694 | Fleet-wide recurrence. Cause: prioritize_top_priority:true | ✓ |
+| ADO child #92892 | AMR11 same issue. PRs #5853, #5817 referenced | ✓ |
+| Code analysis | pgs_robot.cpp:170 — trace reset on cancel; pgs.cpp:307+ — null deref | ✓ |
+| Site config | prioritize_top_priority: false (currently), was true during incident | ✓ |
+| Slack thread | NOT AVAILABLE — no Slack token configured | N/A |
+
+**Convergence: 4/4 available sources converge** (ADO tickets × 3, code trace × 2, site config)
+
+## Hypothesis Table
+
+| ID | Hypothesis | I | C | E | Score |
+|---|---|---|---|---|---|
+| Ha | Null pointer in PGS trace → empty response → only "follow me" | 3 | 3 | 3 | 27 |
+| Hb | prioritize_top_priority:true new feature interaction | 3 | 3 | 3 | 27 |
+| Hc | Pick locations outside aisle regions → PGS can't generate instructions | 2 | 2 | 1 | 4 |
+| Hd | GBC task dispatch stuck on specific robot | 2 | 1 | 1 | 2 |
+
+## Hypothesis Resolution
+
+### Ha: Null pointer in PGS trace → ACCEPTED (ROOT CAUSE)
+**Evidence:**
+- [Code] `pgs_robot.cpp:170`: `_robot_trace.reset()` destroys trace on `onReservationRequestRemoved()`
+- [Code] `pgs_node.cpp:151`: premature call on request cancel/timeout (before fix #5817)
+- [Code] `pgs.cpp:307+`: `getRobotTrace()->setTag(...)` dereferences null (before fix #5853)
+- [ADO] Bug #92759 "PGS is getting empty response" — assigned Urgent, fixed in 3.6.0-rc16
+- [ADO] PR #5859 title: "fix(pgs.cpp): protect null pointer access on robot traces"
+- [ADO] PR #5817: mature fix — "Don't delete trace on request cancel"
+**Verdict:** ACCEPTED — direct code-level root cause with 3 fix PRs confirming the issue
+
+### Hb: prioritize_top_priority:true interaction → ACCEPTED (CONTRIBUTING FACTOR)
+**Evidence:**
+- [Code] `pgs.cpp:252-257`: TOP_PRIORITY_COST_WEIGHT = 3, forces solver to pair TOP priority robots
+- [Config] `master.yaml:61`: `prioritize_top_priority: false` (set back after rollback)
+- [ADO] #92694 IssueCause: "3.6.0-rc15の新機能prioritize_top_priority:trueのため"
+- [ADO] #92892 IssueCause: same — confirms fleet-wide pattern
+**Verdict:** ACCEPTED — amplified the null trace bug by forcing pickers to always follow specific robots
+
+### Hc: Pick locations outside aisle regions → PARTIALLY SUPPORTED
+**Evidence:**
+- [ADO] #92694 references "ピックロケが通路（aisle）内に入っていない" (pick locations not in aisle)
+- [ADO] #92892 RecoveryWay mentions "2/4 map(aisle region) 修正" (map fix applied)
+**Verdict:** CONTRIBUTING FACTOR — aisle region mapping issue amplified the problem but was not root cause
+
+### Hd: GBC task dispatch stuck → ELIMINATED
+**Evidence:**
+- No evidence of GBC dispatch issues in any ticket
+- The problem is PGS-specific (pick guidance), not task allocation
+**Verdict:** ELIMINATED — symptom was PGS messaging, not task dispatch
+
+## Causal Chain (8 steps)
+
+```
+Step 1: Robot receives picking task → PGS request created (pgs_node.cpp)
+Step 2: Request cancelled/timed out → onReservationRequestRemoved() called
+         [pgs_node.cpp:151 — BUG: should NOT destroy trace on cancel]
+Step 3: _robot_trace.reset() → trace smart pointer destroyed, becomes nullptr
+         [pgs_robot.cpp:170]
+Step 4: Next PGS run() cycle → tries to link guiding/reserved robot traces
+         [pgs.cpp:307-330]
+Step 5: getRobotTrace() returns nullptr → null dereference
+         [pgs.cpp:310/317 — BUG: no null check before dereference]
+Step 6: PGS crash/empty response → only base "follow this robot" guidance sent
+Step 7: prioritize_top_priority:true → solver always pairs picker with affected robot
+         [pgs.cpp:252-257 — AMPLIFIER: forces continued assignment to broken robot]
+Step 8: Picker stuck seeing only "follow me" → no pick location instructions → efficiency loss
+         Scope: Initially amr07, eventually ALL robots at htskob001
+```
+
+## Confidence: HIGH
+- 4/4 available evidence sources converge
+- Code path verified with exact file:line references
+- 3 separate fix PRs confirm the root cause
+- Engineering team independently identified same root cause

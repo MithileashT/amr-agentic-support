@@ -1,0 +1,118 @@
+# Phase 4: Grafana / Loki Log Analysis — Ticket 97635
+# TASK_RECOVERY_LOCATION_VALIDATION_FAILURE (Error 2002)
+# Site: hlcksg001 | SW: 3.6.0-rc10
+# Datasource: yodxs7y4k (sootballs-prod-logs-loki)
+
+investigation_window:
+  utc: "2026-03-23T05:00:00Z → 2026-03-23T08:00:00Z"
+  focus: "05:37 – 06:30 UTC"
+
+root_cause_chain:
+  trigger: "Site update to 3.6.0-rc10"
+  
+  step_1_map_upload:
+    timestamp: "2026-03-23T05:47:42Z"
+    service: gwm
+    event: "Deployment uploads map via PUT /gwm/v1/map/upload HTTP/1.1 → 201"
+    detail: "Map uploaded with id=1, name='hlcksg001'"
+    layers_uploaded:
+      - "PUT /gwm/v1/map/hlcksg001/layer/localization/upload_layer_image → 200 (05:47:44Z)"
+      - "PUT /gwm/v1/map/hlcksg001/layer/navigation/upload_layer_image → 200 (05:47:44Z)"
+      - "PUT /gwm/v1/map/hlcksg001/layer/architecture/upload_layer_image → 200 (05:47:45Z)"
+    problem: "Map registered as ID 1 — Map ID 0 no longer exists in GWM"
+
+  step_2_gbc_startup:
+    timestamp: "2026-03-23T05:50:24Z"
+    service: gbc
+    hostname: edge01
+    container: "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd"
+    events:
+      - "05:50:24Z — task_recovery_handler: 'Waiting to retrieve agent tasks from GWM'"
+      - "05:50:26Z — All agents (1-20): Monitoring code 301 (agents offline after reboot)"
+      - "05:50:26Z — auto_error_action: 'Waiting to fetch auto recovery options'"
+    config:
+      task_recovery_timeout: 999999999  # Effectively infinite
+
+  step_3_map_id_mismatch:
+    timestamp: "2026-03-23T05:51:57Z"
+    service: gwm
+    event: "GET /v1/map/0/layer/localization → 404 Not Found"
+    detail: "GBC route_manager requests Map ID 0, which no longer exists"
+    source_ip: "10.81.52.116"
+    consequence: "route_manager logs 'Map 0 still waiting on graph and/or regions' indefinitely"
+
+  step_4_agents_reconnect:
+    timestamp_range: "05:51:48Z – 05:51:59Z"
+    events:
+      - "Agents 1,3,4,5,6,7,8,9,10 — switch to Map 1, get new dynamic_agent_ids, recover"
+      - "Agent 1 — briefly waits for task recovery, then resolves (no Map 0 task dependency)"
+      - "Agents 11,12,14,15,16,17 — reboot detected, new dynamic_agent_ids assigned"
+      - "Agent 2 — LBC code 25 error at 05:51:53Z; switches to Map 1 at 05:51:53Z"
+      - "Agent 19 — LBC code 25 error at 05:52:04Z"
+
+  step_5_stuck_recovery_loop:
+    timestamp_start: "2026-03-23T05:51:58Z"
+    agents_affected: [2, 19]
+    pattern: "'[Agent X] waiting for task recovery to complete' every ~10 seconds"
+    last_observed: "2026-03-23T07:59:58Z (still looping after 2+ hours)"
+    cause: >
+      Agents 2 and 19 had active tasks (from pre-update) that referenced
+      locations on Map 0. Task recovery tries to validate those locations
+      but Map 0 no longer exists in GWM (404). With task_recovery_timeout
+      set to 999999999, the loop never times out.
+
+  step_6_escalating_errors:
+    events:
+      - "05:51:53Z — Agent 2: LBC code 25 (recurring at 06:03, 06:08)"
+      - "05:52:04Z — Agent 19: LBC code 25 (recurring at 06:03, 06:07)"
+      - "06:25:01Z — Agent 19: Monitoring code 505"
+      - "06:25:15Z — Agent 2: Monitoring code 505"
+    note: "LBC errors indicate continuing hardware/communication issues with these AMRs"
+
+  step_7_route_manager_state:
+    events:
+      - "05:51:50Z – 05:51:58Z — 'Map 0 still waiting on graph and/or regions' (repeated)"
+      - "06:12Z onward — 'No routes to plan yet. Returning early'"
+      - "06:17:17Z — 'Received first status in a while for agent 19'"
+      - "06:18:11Z — 'Received first status in a while for agent 2'"
+    note: "Route manager eventually gave up on Map 0, but task recovery remained stuck"
+
+supporting_services:
+  gwm:
+    status: "Running, serving PATCH /v1/agent/* → 200 OK"
+    map_uploads: "All succeeded at 05:47Z"
+    issue: "Map 0 not found (404) — only Map 1 exists after update"
+    swagger_errors: "2x validation errors from browser at 06:26Z (unrelated)"
+  
+  ims:
+    status: "Running, serving /ims/v1/warehouse/tote_types/ → 200 OK"
+    errors: "ConnectTimeoutError warnings (Sentry connection — unrelated)"
+    map_related: "No map/graph/region/location log entries"
+  
+  gbc:
+    status: "Running on edge01, container restarted during site update"
+    error_level_logs: "Zero ERROR-level entries in 05:00-07:00 window"
+    warning_level_logs: "All picker_guiding_system (PGS route sync noise)"
+
+diagnosis:
+  error: "2002 — TASK_RECOVERY_LOCATION_VALIDATION_FAILURE"
+  root_cause: >
+    Map ID changed from 0 to 1 during site update to 3.6.0-rc10.
+    The deployment process uploaded the new map as ID 1 (name: hlcksg001),
+    but GBC's route_manager still expected Map 0. The 404 on
+    GET /v1/map/0/layer/localization prevented graph/region loading.
+    Agents 2 and 19 had active pre-update tasks referencing Map 0 locations.
+    Task recovery could not validate those locations → infinite loop
+    (task_recovery_timeout = 999999999).
+  
+  contributing_factors:
+    - "Map ID renumbering during deployment (0 → 1) without GBC config update"
+    - "task_recovery_timeout set to 999999999 (no practical timeout)"
+    - "Agents 2 and 19 had persistent LBC code 25 errors compounding the issue"
+    - "No graceful fallback when map localization layer is missing"
+  
+  resolution: "Full reboot + manual task recovery (as stated in ticket)"
+  
+  confidence: HIGH
+  evidence_strength: STRONG
+  loki_queries_run: 14

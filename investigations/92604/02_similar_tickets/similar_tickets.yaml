@@ -1,0 +1,42 @@
+# Similar Tickets for #92604
+
+## Direct Relations (from ticket)
+| ID | Title | Type | State | Relationship |
+|---|---|---|---|---|
+| 92694 | 全号機/PGS shows only "follow me" for all AMRs | Issue | Closed | Child |
+| 92759 | PGS is getting empty response | Bug | Completed | Child |
+| 92892 | AMR11/PGS is only to follow this robot | Issue | Closed | Related via #92759 |
+
+## Key Insights from Related Tickets
+
+### Bug #92759 (root cause bug)
+- **Assigned:** Sriram Radhakrishna (Sootballs Development)
+- **Priority:** Urgent
+- **Fix PRs:**
+  - rr_sootballs#5859: `fix(pgs.cpp): protect null pointer access on robot traces`
+  - rr_sootballs#5853: related fix
+  - rr_sootballs#5817: Christian's fix (merged but not in release at time of incident)
+- **Fixed in:** 3.6.0-rc16
+- **Root cause:** Null pointer dereference in pgs.cpp when robot trace data is empty/null
+
+### Issue #92694 (fleet-wide escalation)
+- **Date:** 2026/01/31 ~09:00 JST
+- **Scope:** ALL robots at htskob001
+- **Cause identified:** `prioritize_top_priority:true` config in 3.6.0-rc15
+  - New feature: top priority orders show only "ついてきてください" (follow me)
+  - Combined with pick locations outside aisle regions → PGS can't generate instructions
+- **Recovery:** Rolled back to 3.5.2-rc2
+
+### Issue #92892 (amr11 recurrence)
+- **Date:** From 2026/01/28, continuing
+- **Robot:** amr11 (plus others)
+- **Same root cause as above**
+- **Additional PRs referenced:** #5853 (same as #5859), #5817 (Christian's earlier fix)
+- **Map fix applied 2/4** (aisle region correction)
+
+## TWO Contributing Root Causes
+1. **SW Bug (pgs.cpp null pointer):** When robot traces are null → PGS returns empty → only "follow me" shown
+2. **Config (prioritize_top_priority:true):** New 3.6.0-rc15 feature interacts poorly with pick locations outside aisle regions
+
+## QUARANTINE NOTE
+These findings are quarantined until Phase 8. They must NOT bias independent log investigation.

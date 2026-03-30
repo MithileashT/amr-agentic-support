@@ -1,0 +1,53 @@
+# AMR05 Delocalization Timeline — alcbrk001 — 2026-03-30
+# All timestamps UTC (JST = UTC+9)
+
+## Pre-incident (AMR05 already delocalized)
+04:33:13.892 WARN  [rr_amcl] Initial pose not set yet
+04:33:18.338 INFO  [UIResponse] MOTOR_RELEASE_TOGGLE (CtxId:75, IntId:206) -- operator physically moving robot
+04:33:18.942 WARN  [rr_amcl] Initial pose not set yet
+04:33:23.942 WARN  [rr_amcl] Initial pose not set yet
+04:33:28.992 WARN  [rr_amcl] Initial pose not set yet
+
+## First re-localization attempt → immediately failed
+04:33:51.305 INFO  [rr_amcl] RESET_WAIT_FOR_MANUAL_INPUT
+04:33:51.439 INFO  [rr_amcl] RESET_WAIT_FOR_INPUT
+04:33:51.443 INFO  [rr_amcl] Applied intial pose: 3.70384 11.4715 -1.61162  ← AR marker scan
+04:33:51.444 WARN  [rr_amcl] No sensor update
+04:33:51.444 WARN  [rr_amcl] Updating only odom
+04:33:51.445 ERROR [rr_amcl] Odometry jumped 3.3825 (m)  ← DELOCALIZATION TRIGGER
+04:33:52.048 WARN  [PathExecutor] Move base server disconnected
+04:33:54.810 ERROR [SpinTurn] Collision cells: (3.4875, 10.6625) (3.4875, 10.6625)
+
+## ManualLocalization mode entered
+04:33:55.251 INFO  ManualLocalization init
+04:33:55.258 INFO  rr_nav_route_layer: updated robot patch radius to 10 pixels
+04:33:55.268-284 INFO  Costmap layers reverted (route, semantic, static)
+04:33:55.287 INFO  RotationRecovery terminated
+04:33:55.288 INFO  ManualLocalization context created (CtxId:78)
+04:33:55.289 INFO  [rr_amcl] RESET_WAIT_FOR_MANUAL_INPUT
+04:33:55.290 INFO  [UIAction] LOCALIZATION_MANUAL
+
+## Costmap transform timeouts (global_pose frozen at 04:33:55.542)
+04:33:56.886 - 04:33:59.986 WARN  Costmap2DROS transform timeout ×10 (tolerance 0.2-0.5s)
+
+## Second re-localization attempt → SUCCESS
+04:34:00.292 WARN  [rr_amcl] Initial pose not set yet
+04:34:03.014 INFO  [rr_amcl] RESET_WAIT_FOR_MANUAL_INPUT
+04:34:03.238 INFO  [rr_amcl] RESET_WAIT_FOR_INPUT
+04:34:05.292 WARN  [rr_amcl] Initial pose not set yet
+04:34:07.795 INFO  [rr_amcl] Applied intial pose: 3.82011 11.4993 -2.02658  ← RECOVERY
+
+## Post-recovery — navigation problems persist
+04:34:08.148 WARN  [PathExecutor] Move base server disconnected
+04:34:00.537 INFO  [UIResponse] MOTOR_RELEASE_TOGGLE (CtxId:78)
+04:42:37-47 INFO  [GBC] Agent 5 route SUCCESS (decreasing: 18→17→11→5 points)
+04:42:48.186 WARN  [mbf] No velocity command — dwa local planner failed: No valid command
+04:42:54.532 INFO  [GBC] cancel requested for agent 5
+04:42:54-43:20 INFO  [GBC] Agent 5 Immobile ×4
+04:42:54.815 INFO  mcb/pick_drop Goal Accepted (seq_id=563)
+04:42:55.028 INFO  PGSHandler: STATUS_ARRIVED_AT_GOAL
+04:42:55-56  INFO  USER_ID_VERIFY ×2
+
+## Fleet-wide delocalization pattern (same day)
+AMR04: Max jump detection ×2 at 04:32:14-15, ×7 at 04:42:32-39
+AMR09: Max jump detection ×10+ at 05:59:36-05:59:39

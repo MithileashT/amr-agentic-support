@@ -1,0 +1,42 @@
+search_query: "PLANNER_BLOCKED_GOAL charge"
+search_scope: sootballs-rops Issues
+search_date: "2026-03-28"
+quarantined: true  # DO NOT use until Phase 8
+
+similar_tickets:
+  - id: 85412
+    title: "PLANNER_BLOCKED_GOAL occurs and you cannot stop at a charging spot"
+    site: "Address Tusho Shinnarashino (adtsns001)"
+    sw_version: "3.6.0-rc3"
+    amr: amr01
+    state: Closed
+    cause: "ピッカーさんが進行方向をブロックしていた (picker was blocking the path)"
+    secondary_item: "Human Error_Customer"
+    resolution: "No issue after investigation, continued use"
+    match_confidence: MEDIUM
+    match_reason: "Same error, same SW version line, charging spot context, but human-caused"
+
+  - id: 78269
+    title: "AMR tries to move to back charging spot, shows planner_block_goal error"
+    site: "Rise UP Inzai (rupinz001)"
+    sw_version: "3.6.0-pickbatch"
+    amr: all (amr13 mentioned)
+    state: Closed
+    cause: "充電スポットが狭く奥の方のAMRが自分で停止できない (charging spots too narrow, AMRs in back can't stop themselves)"
+    secondary_item: "Map/Fuzzy_Area"
+    resolution: "Physical layout limitation known by customer, no SW fix needed"
+    match_confidence: HIGH
+    match_reason: "Same error, same charging-spot context, physical layout / map issue"
+
+  - id: 22271
+    title: "When trying to localize AMR27, it tries to go to a specific location"
+    site: "Okuma Komaki (okmkmk002)"
+    state: Closed
+    match_confidence: LOW
+    match_reason: "Charge-related but different primary symptom (localization)"
+
+pattern_observation: |
+  PLANNER_BLOCKED_GOAL at charging spots is a recurring pattern across sites.
+  Prior root causes: physical obstruction (human/picker), narrow charging area layout.
+  Both 85412 and 78269 were resolved as environmental/map issues, not SW bugs.
+  97251 ticket cause field says "top realsense角度？" (realsense angle) — different hypothesis.

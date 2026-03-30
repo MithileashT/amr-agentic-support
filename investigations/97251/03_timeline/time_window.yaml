@@ -1,0 +1,39 @@
+ticket_id: 97251
+site: isdsig001  # Ishida Shiga
+
+incident:
+  local_time: "2026-03-17T17:16:00+09:00"  # JST
+  utc_time: "2026-03-17T08:16:00Z"
+
+investigation_window:
+  tight:  # incident ± 2 min
+    start: "2026-03-17T08:14:00Z"
+    end: "2026-03-17T08:18:00Z"
+  standard:  # incident ± 10 min
+    start: "2026-03-17T08:06:00Z"
+    end: "2026-03-17T08:26:00Z"
+  wide:  # covers full artifact range
+    start: "2026-03-17T07:49:00Z"
+    end: "2026-03-17T08:36:00Z"
+
+artifact_windows:
+  amr21_logs:
+    start_utc: "2026-03-17T07:53:03Z"
+    end_utc: "2026-03-17T08:34:11Z"
+    duration_min: 41
+  edge01_logs:
+    start_utc: "2026-03-17T07:49:09Z"
+    end_utc: "2026-03-17T08:35:13Z"
+    duration_min: 46
+
+loki_query_params:
+  # edge server deployment names to query - need to discover for isdsig001
+  site_filter: "isdsig"
+  amr_deployment: "amr21"
+  time_from: "2026-03-17T08:06:00Z"
+  time_to: "2026-03-17T08:26:00Z"
+
+note: |
+  No Grafana URL was provided in the ticket.
+  Need to discover Loki deployment names for Ishida Shiga (isdsig001).
+  Background: Kyo Ryu was doing SW update test onsite — may affect log patterns.

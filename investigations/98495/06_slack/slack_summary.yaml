@@ -1,0 +1,142 @@
+# Phase 6 — Slack Verification for Ticket 98495
+# Date: 2026-03-30
+# Channel whitelist: slack_channels.yaml (no site-specific channel for alcbrk001)
+
+ticket_id: 98495
+site: alcbrk001
+channels_searched:
+  - C015TQYHUAX  # sootballs_engineering_support
+  - C028WEP5VFN  # sootballs_primary_support
+  # + 6 other always-search channels from whitelist
+
+# ── HALT GATE 2 CHECK ──
+halt_gate_2:
+  status: PASSED
+  slack_findings_converge_with_logs: true
+  slack_contradicts_locked_findings: false
+  note: "Slack confirms known pattern + fix exists but NOT applied to alcbrk001"
+
+# ── SEARCH RESULTS ──
+searches:
+  - query: 'alcbrk001 delocalized in:#sootballs_engineering_support'
+    results: 0
+
+  - query: 'alcbrk001 in:#sootballs_primary_support'
+    results: 2
+    matches:
+      - ticket: 93144
+        topic: "tote type issue (unrelated)"
+      - ticket: 83269
+        topic: "AMR5 at wrong position for G5-51 pick — localization adjacent"
+
+  - query: 'Alcon Baraki delocalized in:#sootballs_engineering_support'
+    results: 1
+    matches:
+      - topic: "THIS ticket (98495) auto-posted to channel"
+
+  - query: 'delocalize loading unloading area in:#sootballs_engineering_support'
+    results: 13
+    key_findings:
+      - engineer: "Aniket Pokale (U01T90UPC59)"
+        topic: "Param override fix for delocalization at loading/unloading areas"
+        status: "Validated at Macnica, Komatsu-kanazawa, QA tested"
+
+# ── KEY THREAD 1: Param Override Discussion ──
+# Thread: C015TQYHUAX/1774318890.155849
+thread_1:
+  channel: sootballs_engineering_support
+  thread_ts: "1774318890.155849"
+  topic: "Localization issue follow-up — param override for delocalization"
+  key_participants:
+    - user: "U058EL2856H"  # Field Engineer
+      role: "On-site FE, requesting fix for customer site"
+    - user: "U07AK0U7HUZ"  # Engineering lead
+      role: "Directed FE to apply the fix"
+    - user: "U01T90UPC59"  # Aniket Pokale
+      role: "Localization engineer, owns param override fix"
+  key_messages:
+    - from: "U07AK0U7HUZ"
+      content: "apply, check and get back"
+      context: "FE had not yet applied the fix"
+    - from: "U01T90UPC59"
+      content: |
+        "We need to follow the following steps:
+        1. apply param override (I can apply this)
+        2. send adhoc Move by multiple robots in the problematic area
+           multiple times, maybe 15~20 times, and confirm no localization loss."
+    - from: "U01T90UPC59"
+      content: |
+        "In the new params we are giving a higher confidence to odometry,
+        i.e. we will still use AR markers, but now odometry will be given
+        higher weight-age."
+    - from: "U01T90UPC59"
+      content: |
+        "The bag files show the same issue faced at other sites: robot is
+        in an area surrounded by fuzzy regions, grey areas, or all white areas,
+        and localization drifts. This is the same issue that is being fixed
+        by the params."
+    - from: "U058EL2856H"
+      content: "I have not received the go sign from customer so now its still with the old params."
+      date: "2026-03-28"
+      context: "FIX NOT APPLIED TO alcbrk001 — customer approval pending"
+    - from: "U01T90UPC59"
+      content: "yes, we should apply to one robot (like Macnica), or a only a few robots and test."
+    - from: "U07AK0U7HUZ"
+      content: "yes as per customer need."
+      context: "Param recommended on per-customer basis"
+
+# ── KEY THREAD 2: Kao Delocalization Analysis ──
+# Thread: C015TQYHUAX/1774145184.284459
+thread_2:
+  channel: sootballs_engineering_support
+  thread_ts: "1774145184.284459"
+  topic: "Kao AMR14 delocalization at exception unloading area"
+  key_findings:
+    - site: "kao (kaotky001)"
+      robot: AMR14
+      time: "2026-03-22 10:55-11:00"
+      area: "exception unloading area"
+    - logs_showed: |
+        "Huge marker jump of 2.45-2.66m detected" ×multiple
+        → "Max jump detection reached" ×2
+        → "Lost localization"
+    - root_cause_analysis: |
+        "AMR experiencing offset — detecting something in grey area
+        which gives more confidence" — same mechanism as 98495
+    - fix_params:
+        resample_position_std_dev: 0.1
+        resample_angular_std_dev: 0.05
+    - qa_validation: |
+        "Working as expected. On real robots, deployed configurations for
+        both 3.6.2-rc0 and 3.5.2-rc4. Recreated dynamic environment by
+        placing obstacles in fuzzy region. AMR completed picking without
+        discrepancies."
+    - sites_tested:
+        - Macnica (mncyok001)
+        - Komatsu-kanazawa
+        - Kao bag files
+    - aniket_explanation: |
+        "This parameter change can be applied to any site. This reduces
+        localization drifts and hence localization lost issues, by giving
+        more confidence to robot's odometry in the localization algorithm.
+        We need to do this since the odometry of gen3 sootballs is very good,
+        compared to gen2 sootballs for which that param was tuned before."
+
+# ── CONVERGENCE WITH LOCKED FINDINGS ──
+convergence:
+  LF-001_odom_jump:
+    slack_confirms: true
+    detail: "Same mechanism confirmed at Kao, Macnica — lidar dropout in grey zone → odom drift → delocalization"
+  LF-003_fleet_wide:
+    slack_confirms: true
+    detail: "Multi-site pattern — Macnica, Kao, Komatsu-kanazawa all have same issue"
+  LF-005_loading_area:
+    slack_confirms: true
+    detail: "Exception unloading area at Kao = same type of location"
+  fix_status:
+    applied_to_alcbrk001: false
+    reason: "Customer had not given go-sign as of 2026-03-28"
+    fix_owner: "Aniket Pokale (U01T90UPC59)"
+    fix_params:
+      resample_position_std_dev: 0.1
+      resample_angular_std_dev: 0.05

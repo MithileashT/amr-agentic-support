@@ -1,0 +1,76 @@
+# Phase 9 — Impact Assessment for Ticket 96902
+# Agent: pm-robot (domain: robot)
+# Date: 2026-03-28
+
+ticket_id: 96902
+site: skourw001
+customer: "SENKO Urawa PD Center"
+
+# ── SEVERITY ──
+severity:
+  level: HIGH
+  rationale: |
+    6 out of ~41 AMRs (15%) affected simultaneously.
+    Robots show incorrect battery state → cannot start operations normally.
+    Requires manual intervention (multiple restarts) to recover.
+    SLA classified as "B (Performance Down)" in ticket.
+
+# ── REACH ──
+reach:
+  affected_robots: 6
+  total_fleet: ~41  # based on hostname labels amr01-amr41
+  affected_percentage: "~15%"
+  sites_affected: 1  # skourw001 only (based on available data)
+  potential_reach: |
+    If root cause is WiFi instability, this could affect ANY site with
+    similar network conditions. No similar tickets found in Phase 2,
+    but this may be underreported ("Recently occurring frequently"
+    suggests previous occurrences at this site were not all ticketed).
+
+# ── FREQUENCY ──
+frequency:
+  reported: "Recently occurring frequently"
+  ticket_date: "2026-03-14"
+  recurrence: LIKELY
+  rationale: |
+    Ticket explicitly states "Recently occurring frequently."
+    Root cause (WiFi instability during overnight charging) is
+    environmental and will persist until WiFi infrastructure
+    or charging state machine resilience is improved.
+
+# ── PRIORITY SCORING ──
+priority_matrix:
+  severity_score: 3  # HIGH (1-4 scale, 4=critical)
+  reach_score: 2     # 15% of fleet at one site
+  frequency_score: 3  # recurring
+  composite: 8       # sum
+  priority: P2
+  sla: "1 business day"
+
+# ── BUSINESS IMPACT ──
+business_impact:
+  operational_delay: |
+    Morning startup delayed 30+ minutes per occurrence.
+    Operators must manually restart each affected robot.
+    6 robots × ~5 min restart = 30 min lost operations.
+  customer_impact: |
+    SENKO is a customer with active operations.
+    Repeated occurrence erodes trust in system reliability.
+    Operator burden increases with manual recovery procedures.
+  escalation_risk: |
+    If frequency increases, could escalate to P1.
+    Multiple sites affected would also escalate to P1.
+
+# ── RECOMMENDED SQUAD ──
+recommended_squad:
+  primary: "Mechatronics"
+  reason: |
+    Signal keywords match: battery, charging, BEC, robot state machine.
+    The charging state machine and LOST goal transition is in the
+    robot-side software managed by Mechatronics.
+  secondary: "Systems"
+  secondary_reason: |
+    WiFi infrastructure and wlan-timeout-detector are Systems domain.
+    Network stability at the site needs investigation.
+  ado_area_path_primary: "Oks\\Mechatronics"
+  ado_area_path_secondary: "Oks\\Systems"

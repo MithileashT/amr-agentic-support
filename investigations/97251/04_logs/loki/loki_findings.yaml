@@ -1,0 +1,125 @@
+ticket_id: 97251
+datasource: yodxs7y4k (sootballs-prod-logs-loki)
+site: isdsig001
+query_window: "2026-03-17T08:06:00Z to 2026-03-17T08:26:00Z"
+
+data_availability:
+  total_entries: 113982
+  streams: 127
+  amr21_entries: 2568
+  gbc_entries: 5715
+  deployment_names_queried:
+    - amr21
+    - gbc
+
+key_events:
+  # --- First PLANNER_BLOCKED_GOAL cycle (matches reported 17:16 JST) ---
+  - time_utc: "08:16:26 - 08:16:57"
+    event: "Agent 21 rapid route-compute → cancel → Immobile cycle to spot_51"
+    source: gbc
+    detail: "Route SUCCESS with 1 route point → cancel → Immobile, repeating every ~3-5s"
+
+  - time_utc: "08:16:57"
+    event: "Error 55: Blocked goal (first occurrence)"
+    source: amr21 (rr_nav_server.navigate)
+    detail: |
+      Navigation failed at 38.106, 18.845, 0.788
+      Distance to goal: 0.515m, angle to goal: -0.788
+      Target: spot_51 nav_pose=[38.137, 19.36, 0] pose=[38.16, 19.38, 0]
+      PathPlanner: Failed to find valid path to 1 checkpoint
+
+  - time_utc: "08:16:57-08:16:58"
+    event: "Recovery behavior sequence fails"
+    source: amr21 (rr_nav_mbf_helpers)
+    detail: |
+      1. conservative_reset (1/3) → costmap cleared at 1.00m → path still fails
+      2. aggressive_reset (2/3) → costmap cleared at 0.00m → path still fails
+      3. report_obstacle (3/3) → "no obstacles found" between robot and goal
+         → "seems that the last path planning was successful" (global found path, local can't execute)
+      All 3 recovery behaviors exhausted
+
+  - time_utc: "08:16:58"
+    event: "lbc.onFailure after 3 attempts"
+    source: amr21 (lbc)
+    detail: |
+      Navigate action ABORTED
+      Component ERROR [MCLBC_Navigation, 55]
+      Alica transitions: NavigateGlobally → terminate → ErrorRecovery → GetErrorAction
+      Context ID shift: 136 → 137 → 138 (PTLHandler invalid context warnings)
+
+  - time_utc: "08:16:58-08:16:59"
+    event: "GBC error handling"
+    source: gbc
+    detail: |
+      spot_allocator cancels robot 21 spot_51
+      Auto error action: Agent 21 local error MCLBC_Navigation code 55
+      Auto error clearing succeeds → Agent 21 becomes idle [1,1]
+
+  # --- Second cycle (auto-retried) ---
+  - time_utc: "08:17:54-08:17:59"
+    event: "Second blocked goal cycle"
+    source: gbc + amr21
+    detail: |
+      Same error 55 at spot_51
+      Auto error clears again, agent becomes idle
+      New route computed
+
+  # --- Continued retry cycles ---
+  - time_utc: "08:19:40 - 08:19:59"
+    event: "Ongoing retry cycle with same failure pattern"
+    source: amr21
+    detail: |
+      PrepareForAction NAVIGATE for spot_51 every ~5s
+      Same recovery failure each time
+      Robot stuck at (38.106, 18.845), goal at (38.137, 19.36)
+      Costmaps cleared repeatedly at 0.00m and 1.00m
+
+  - time_utc: "08:25:43 - 08:25:59"
+    event: "Late retry cycle, slightly different position"
+    source: amr21
+    detail: |
+      Position now (38.138, 18.427) — moved ~0.4m from earlier
+      Distance to goal: 0.933m (further away than before)
+      PathPlanner now reports 2 checkpoints instead of 1
+      Same recovery behavior failure pattern
+
+critical_findings:
+  - id: LF1
+    finding: "PLANNER_BLOCKED_GOAL (Error 55) at spot_51 charging station"
+    evidence: "rr_nav_server.navigate error logs with position coordinates"
+    confidence: HIGH
+
+  - id: LF2
+    finding: "Robot 0.5m from goal but planner cannot find final path segment"
+    evidence: "distance to goal: 0.515m, nav_pose vs robot pose comparison"
+    confidence: HIGH
+
+  - id: LF3
+    finding: "No physical obstacles detected by costmap/recovery"
+    evidence: "report_obstacle: 'no obstacles found' between robot and goal"
+    confidence: HIGH
+
+  - id: LF4
+    finding: "Global path exists but local execution fails"
+    evidence: "'seems that the last path planning was successful' + immediate failure"
+    confidence: HIGH
+
+  - id: LF5
+    finding: "Continuous auto-retry loop with no resolution"
+    evidence: "Error cycles at 08:16, 08:17, 08:19, 08:25 — all same failure"
+    confidence: HIGH
+
+  - id: LF6
+    finding: "GBC auto_error_action clears error but root cause persists"
+    evidence: "Auto error clearing success → agent idle → re-assigned → fails again"
+    confidence: MEDIUM
+
+preliminary_hypothesis: |
+  Robot amr21 cannot complete the final ~0.5m approach to charging spot_51.
+  Global planner finds a path but local planner/costmap rejects it.
+  No obstacles visible in costmap. Recovery behaviors (costmap clearing) don't help.
+  Possible causes:
+  A) Realsense depth camera angle creating phantom obstacles near charging dock (ticket cause hypothesis)
+  B) Map configuration / inflation radius preventing close approach to spot_51
+  C) Localization drift making robot position estimate slightly off from reality
+  Recovery was achieved by re-localization (per ticket RecoveryWay), supporting hypothesis C.

@@ -1,0 +1,58 @@
+ticket_id: 93839
+title: "PGSでピックスポットに向かっているAMRにアサインされることがある (PGS assigns pickers to AMRs still traveling to pick spots)"
+type: "Incident Ticket (after hypercare)"
+state: Closed
+priority: Medium
+escalation: true
+created: "2026-02-13T03:24:42Z"
+closed: "2026-03-05T01:16:41Z"
+assigned_to: "Takahiro Harumoto"
+l1_pic: "Kyo Ryu"
+l2_pic: "Chandra Mouli Kurella"
+author: glory_rapyuta
+
+site:
+  name: "LOGISTEED Kobe"
+  code: htskob001
+  contact: "LOGISTEED Kobe htskob001"
+
+robot:
+  name: "all robots (no specific AMR)"
+  amr_no: 0
+  product: "Gen3 v3"
+
+software:
+  version: "3.5.2-rc2"
+
+incident:
+  date: "2026-02-13"
+  time_jst: "11:00"
+  time_utc: "2026-02-13T02:00:00Z"
+  description: |
+    Pickers following PGS instructions get assigned to AMRs that are still
+    traveling to pick spots. Pickers arrive at the location before the AMR,
+    causing waiting time. This was not happening before.
+    Not specific to any robot — occurs across various robots.
+    Also reported occurring on 2/16.
+  expected_behavior: "People don't arrive before the AMR, no waiting times"
+  actual_behavior: "People arrive before the AMR, causing waiting times"
+
+domain: robot
+component: PGS
+area_path: "sootballs-rops\\3rd Party - Glory\\①GLORY Incident インシデント"
+tags: "engineering_support; glory_incidents; primary_support; SB_L2_Support"
+
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1770954764356239"
+slack_ts_utc: "2026-02-13T02:12:44Z"
+
+recovery_way: |
+  Continuing to use. Will ask for robot number on recurrence.
+  2/24 contacted customer — hasn't happened recently, continuing to monitor.
+  No further contact → Closed.
+
+issue_cause: |
+  Under investigation. Also occurring on 2/16.
+  Starting to record robot number and time.
+
+relations: []
+children: []

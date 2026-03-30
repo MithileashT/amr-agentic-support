@@ -1,0 +1,8 @@
+similar_tickets: []
+search_queries:
+  - "TASK_RECOVERY_LOCATION_VALIDATION_FAILURE 2002"
+  - "LOCATION_VALIDATION_FAILURE site update"
+  - "2002 task recovery error hlcksg"
+  - "error 2002 task recovery location validation"
+note: "No similar tickets found in ADO. This error code (2002) appears unique to this incident."
+quarantined: true  # Do not use until Phase 8

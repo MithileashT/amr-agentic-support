@@ -1,0 +1,81 @@
+# Slack Channel Whitelist for Investigation Pipeline
+# Only these channels are searched during Phase 6 (Slack Verification).
+# Workspace-wide search is DISABLED — all queries MUST use `in:#channel-name`.
+#
+# To add a channel: append to the appropriate section and include the Slack channel ID.
+# To find channel IDs: use mcp_slack_slack_list_channels
+
+# ─── ALWAYS SEARCH ───────────────────────────────────────────
+# These channels are searched on EVERY investigation regardless of site or domain.
+always:
+  - id: C015TQYHUAX
+    name: sootballs_engineering_support
+    purpose: Primary bug investigation threads JP, engineer discussions
+
+  - id: C07HKQ9DA06
+    name: sootballs_us_oncall_support
+    purpose: Primary bug investigation threads US, engineer discussions
+
+  - id: C015TJGTLN6
+    name: sootballs_primary_support
+    purpose: Frontline support, customer-reported issues
+
+  - id: C011HAY7JVC
+    name: sootballs_alerts_prod_high
+    purpose: High-severity production alerts
+
+  - id: C01J24263SL
+    name: sootballs_alerts_prod_low
+    purpose: Low-severity production alerts
+
+  - id: CCGALUF0S
+    name: sootballs
+    purpose: General sootballs engineering discussions
+
+  - id: C01N73Z8Y2K
+    name: sootballs_releases
+    purpose: Version releases, deployment correlation
+
+  - id: C01LTV1LWP6
+    name: rr_amr_gwm_errors
+    purpose: GWM error notifications
+
+# ─── SITE-SPECIFIC ───────────────────────────────────────────
+# Auto-selected when the ticket's site_id matches the site_code.
+# Only the matching channel is added to the search list.
+site_channels:
+  - id: CFJD9U70D
+    name: sootballs_ntuhei001_nittsu
+    site_code: ntuhei001
+
+  - id: CHVJV5SA0
+    name: sootballs_sgakas001_sagawa
+    site_code: sgakas001
+
+  - id: C01407RKVU6
+    name: sootballs_kruiwa001_keiyo
+    site_code: kruiwa001
+
+  - id: C01HC928GFL
+    name: sootballs_kniyso001_kounoike
+    site_code: kniyso001
+
+  - id: C01HWQZ5F5K
+    name: sootballs_askhid001_askul
+    site_code: askhid001
+
+  - id: C01JH5MUSKX
+    name: sootballs_sgasak001_sagawa
+    site_code: sgasak001
+
+  - id: C01R0RRNTF0
+    name: sootballs_ltmysm001_logitem
+    site_code: ltmysm001
+
+# ─── SEARCH PROCEDURE ────────────────────────────────────────
+# 1. Load this file at start of Phase 6
+# 2. Build channel list: all `always` channels + matching `site_channels` entry
+# 3. For each search query, append `in:#channel-name` modifier
+# 4. Example: mcp_slack_slack_search_messages("motor error in:#sootballs_engineering_support")
+# 5. If a relevant thread is found, use mcp_slack_slack_get_thread_replies to read full thread
+# 6. NEVER search without in:# modifier — workspace-wide search is prohibited

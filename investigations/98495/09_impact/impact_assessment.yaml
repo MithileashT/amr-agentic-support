@@ -1,0 +1,106 @@
+# Phase 9 — Impact Assessment for Ticket 98495
+# Date: 2026-03-30
+
+ticket_id: 98495
+site: alcbrk001
+customer: "Alcon Baraki"
+
+# ── SEVERITY ──
+severity:
+  level: HIGH
+  rationale: |
+    3 out of ~41 AMRs (7%) delocalized at alcbrk001 on the same day.
+    Delocalization causes robot to stop operations until manual AR marker
+    re-localization. Loading/unloading area is a critical operations zone.
+    Fleet-wide pattern means any robot passing through this area is at risk.
+
+# ── REACH ──
+reach:
+  affected_robots_reported: 1  # AMR05 (ticket)
+  affected_robots_actual: 3   # AMR04, AMR05, AMR09 (Loki discovery)
+  total_fleet: 41
+  affected_percentage: "~7%"
+  sites_affected: 1  # alcbrk001 (this ticket)
+  cross_site_pattern: true
+  cross_site_count: "4+ sites (alcbrk001, mncyok001, kaotky001, Komatsu-kanazawa, hlcksg001)"
+  potential_reach: |
+    ANY Gen3.1 site with loading/unloading areas that have poor lidar features
+    (grey/fuzzy zones, open spaces) is vulnerable. The default resample params
+    (0.21, 0.16) were tuned for Gen2 hardware with worse odometry.
+    All Gen3.1 sites running default params are at risk.
+
+# ── FREQUENCY ──
+frequency:
+  reported: "Single incident reported (ticket 98495)"
+  loki_evidence: |
+    3 robots delocalized on 2026-03-30 alone:
+    AMR04 at 04:32 and 04:42, AMR05 at 04:33, AMR09 at 05:59.
+    AMR04 delocalized TWICE in 10 minutes.
+  recurrence: LIKELY
+  rationale: |
+    Environmental cause (loading/unloading area features) is persistent.
+    Known fix not applied. Every robot transit through this area risks
+    delocalization until param override is applied.
+
+# ── PRIORITY SCORING ──
+priority_matrix:
+  severity_score: 3      # HIGH (1-4 scale)
+  reach_score: 2         # 7% of fleet, but cross-site pattern
+  frequency_score: 3     # 3 robots same day, recurrent
+  composite: 8           # sum
+  priority: P2
+  sla: "B (Performance Down)"
+
+# ── BUSINESS IMPACT ──
+business_impact:
+  operational_delay: |
+    Each delocalization requires operator intervention for AR marker scan.
+    Estimated 1-2 minutes downtime per event.
+    3 events on one day = ~5-6 minutes lost.
+    Risk of forklift conflict in loading/unloading area (noted in Slack thread).
+  customer_impact: |
+    Alcon Baraki went live on 2026-03-27 (3 days before this incident).
+    Early operational issues erode customer confidence in the system.
+    Loading/unloading area is critical for workflow — delocalization here
+    directly impacts throughput.
+  escalation_risk: |
+    If frequency increases (all 41 robots affected), could escalate to P1.
+    Customer already operating with 41 robots — high fleet exposure.
+    Fix is available and validated — not applying it increases risk.
+
+# ── RECOMMENDED SQUAD ──
+recommended_squad:
+  primary: "AMR Systems"
+  reason: |
+    AMCL localization is AMR Systems domain. The param override fix
+    (resample_position_std_dev, resample_angular_std_dev) is owned by
+    Aniket Pokale in AMR Systems/Localization.
+  secondary: "Field Engineering"
+  secondary_reason: |
+    On-site testing and customer communication required.
+    FE needs to coordinate param override application with customer approval.
+  fix_owner: "Aniket Pokale (U01T90UPC59)"
+  ado_area_path_primary: "Oks\\AMR Systems"
+
+# ── FIX STATUS ──
+fix:
+  exists: true
+  validated: true
+  applied_to_alcbrk001: false
+  params:
+    resample_position_std_dev: 0.1
+    resample_angular_std_dev: 0.05
+  tested_at:
+    - site: mncyok001
+      status: "Applied and validated"
+    - site: "Komatsu-kanazawa"
+      status: "Applied and validated"
+    - site: "Kao"
+      status: "Tested on bag files + QA real robot test"
+  qa_builds: ["3.6.2-rc0", "3.5.2-rc4"]
+  blocker: "Customer approval pending"
+  recommendation: |
+    Apply param override to 1-2 robots at alcbrk001 immediately.
+    Test with 15-20 adhoc Move commands in loading/unloading area.
+    Monitor for localization loss via AMR-UI.
+    If validated, roll out to full fleet (41 robots).

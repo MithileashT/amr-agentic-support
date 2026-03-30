@@ -1,0 +1,36 @@
+# Time Window for Ticket 96902
+
+# From ticket description
+incident_time_local: "2026-03-14 07:50-08:20 JST (UTC+9)"
+incident_time_utc_start: "2026-03-13T22:50:00Z"
+incident_time_utc_end: "2026-03-13T23:20:00Z"
+
+# Investigation window: incident ± 30 min (multi-robot, slow-propagating)
+investigation_start_utc: "2026-03-13T22:20:00Z"
+investigation_end_utc: "2026-03-13T23:50:00Z"
+investigation_start_epoch_ms: 1773540000000
+investigation_end_epoch_ms: 1773545400000
+
+# Grafana URL pre-filled window (broader, from ticket)
+grafana_from_epoch_ms: 1773441600000   # 2026-03-13 22:40:00 UTC
+grafana_to_epoch_ms: 1773464399000     # 2026-03-14 04:59:59 UTC
+grafana_window_note: |
+  Grafana link covers 07:40-13:59 JST — much wider than incident.
+  Battery Status Chart dashboard. Use for context but focus investigation
+  on the ±30 min window around the reported incident.
+
+# Grafana query parameters
+grafana_dashboard_uid: "ee2720eb-6f74-4fb2-a999-ef9ea7a78282"
+grafana_var_site: skourw001
+grafana_var_amr: All
+
+# Target deployments (to query in Loki)
+site: skourw001
+robots: ["amr05", "amr09", "amr10", "amr11", "amr14", "amr15"]
+sw_version: "3.5.2-rc2"
+
+# Loki query strategy
+loki_filters:
+  - 'site="skourw001"'
+  - focus on charging, battery, BMS, go_charge, charge_goal topics
+  - check startup sequences for each affected robot

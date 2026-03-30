@@ -1,0 +1,74 @@
+# Phase 5 & 6: Cross-Correlation & State Transitions — Ticket 93839
+
+## NOTE: Incident Loki data expired. Combining Phases 5-6 using:
+## (A) Current behavior samples from 3.5.2-rc2
+## (B) ADO ticket cross-references
+## (C) Phase 4 log pattern analysis
+
+## Cross-Correlation Matrix (Phase 5)
+correlation:
+  same_day_events:
+    date: "2026-02-13"
+    events:
+      - "09:35 JST — AMR09 double PGS Proceed (94072 Case 1)"
+      - "10:39 JST — AMR08 double PGS Proceed (94072 Case 2)"
+      - "~11:00 JST — Various AMRs premature assignment (93839)"
+    correlation: >
+      Three PGS events in 90 minutes, all different robots (AMR08, AMR09, "various").
+      Not robot-specific → systemic PGS solver issue.
+      All reported in same Slack batch (6-minute window at ~12:50 JST).
+
+  current_behavior_vs_incident:
+    finding: >
+      "serviced without reservation" events still occur regularly (4 per 34h).
+      "Messages not synced" warnings are frequent (multiple per hour).
+      Both patterns match 93839's symptom exactly:
+        - Picker assigned to AMR whose destination differs from PGS pick spot
+        - Picker arrives at pick spot before AMR → wrong AMR serviced instead
+    implication: >
+      93839 describes an ONGOING systemic issue, not a one-time incident.
+      The issue naturally waxes/wanes (explaining customer saying "stopped happening"
+      then recurred on 2/16, then stopped again by 2/24).
+
+  sw_version_cross_check:
+    finding: >
+      93839 on 3.5.2-rc2. Similar PGS issues also on 3.6.0-rc15 (92515, 92604).
+      Bug 94072 says "fixed in 3.6.0" (PR #5705) for the double-assign variant.
+      Bug 92759 fixed in 3.6.0-rc16 for the empty response variant.
+      But 93839 is on 3.5.2-rc2 — the 3.6.x fixes would NOT be present.
+    implication: >
+      The premature assignment issue may exist in BOTH 3.5.x and 3.6.x code bases,
+      or it's unique to 3.5.x. Code trace needed to determine.
+
+## State Transition Analysis (Phase 6)
+## Reconstructed PGS lifecycle from log patterns:
+state_machine:
+  normal_flow:
+    - "1. Order created → AMR receives task → AMR navigates to pick spot"
+    - "2. AMR arrives at pick spot → PGS requests reservation"
+    - "3. PGS solver assigns picker to AMR → Proceed displayed on UI"
+    - "4. Picker walks to AMR at pick spot → picks items"
+    - "5. Request completed → reservation deleted"
+
+  failure_flow_93839:
+    - "1. Order created → AMR receives task → AMR begins navigating to pick spot"
+    - "2. WHILE AMR is still traveling, PGS solver assigns picker to this AMR"
+    - "3. Picker follows PGS Proceed to pick spot location"
+    - "4. Picker arrives at pick spot BEFORE AMR → AMR still en route"
+    - "5. Picker waits OR interacts with wrong nearby AMR"
+    - "6. 'serviced without reservation' event logged"
+    - "7. System attempts attribution but original assignment unclear"
+
+  key_question: >
+    WHY does PGS assign the picker BEFORE the AMR has arrived?
+    The "Messages not synced" logs show the NavStatus destination differs
+    from the PGS Request destination — meaning the PGS solver doesn't check
+    (or properly check) whether the AMR has reached the pick spot before
+    issuing the assignment.
+
+## Evidence Gap
+gap: >
+  Cannot confirm incident-specific sequence on 2026-02-13 (data expired).
+  However, current behavior sampling provides strong circumstantial evidence
+  that the same mechanism is still active. Code trace (Phase 7) is the
+  primary path to confirm the root cause.

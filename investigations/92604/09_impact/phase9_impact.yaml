@@ -1,0 +1,36 @@
+# Impact Assessment — Ticket #92604
+
+## Severity: HIGH
+- PGS completely non-functional for affected robots
+- Pickers cannot receive pick location instructions
+- Only "follow me" guidance → manual picking required
+- Operations efficiency severely degraded
+
+## Reach: SITE-WIDE
+- Initially amr07, then confirmed ALL robots at htskob001 (65 AMRs)
+- Related tickets: #92694 (all robots), #92892 (amr11 recurrence)
+- htskob001 is LOGISTEED Kobe — high-volume warehouse
+
+## Frequency: CONTINUOUS
+- Bug triggered whenever a PGS request is cancelled or times out (common operational event)
+- Once triggered, persists until SW update or rollback
+- Recurred after rollback attempt (#92892)
+
+## Priority Score
+Severity (3) × Reach (3) × Frequency (3) = P1
+
+## Business Impact
+- Picking efficiency degraded: pickers can only follow robots, no location instructions
+- Multiple customer escalations (#92604, #92694, #92892)
+- SLA: B (Performance Down) → C (Others)
+- Required emergency rollback to 3.5.2-rc2
+- Hypercare site with Glory partner involvement
+
+## Affected Version
+- 3.6.0-rc15 (incident version)
+- Fixed in: 3.6.0-rc16
+- Rollback target: 3.5.2-rc2
+
+## Squad: Sootballs Development
+- Bug assigned to: Sriram Radhakrishna
+- Fix PRs from: Peter Fang (BleezeAndBlueSky), christianhelm, sr42-dev

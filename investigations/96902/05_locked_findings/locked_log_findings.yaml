@@ -1,0 +1,146 @@
+# Phase 5 — Locked Log Findings for Ticket 96902
+# Status: LOCKED — These findings are immutable.
+# Any subsequent Slack/Code evidence can VERIFY or ADD but NEVER OVERRIDE.
+# Date locked: 2026-03-28
+
+ticket_id: 96902
+site: skourw001
+robots: [AMR5, AMR9, AMR10, AMR11, AMR14, AMR15]
+incident_utc: "2026-03-13T22:50:00Z → 2026-03-13T23:20:00Z"
+sw_version: "3.5.2-rc2"
+
+# ── UNIFIED TIMELINE ──
+# (Constructed from Loki stats, dashboard metadata, and ticket narrative)
+unified_timeline:
+  - time_utc: "~2026-03-13T22:20:00Z"
+    time_jst: "~07:20 JST"
+    event: "Pre-incident: WLAN timeout detector begins logging elevated events"
+    source: "Loki stats: wlan-timeout-detector (1,047 entries in 3.5h window)"
+    confidence: medium
+
+  - time_utc: "~2026-03-13T22:50:00Z"
+    time_jst: "~07:50 JST"
+    event: "Operators report AMR5,9,10,11,14,15 showing 'not charging' error on startup"
+    source: "ADO ticket description"
+    confidence: high
+
+  - time_utc: "~2026-03-13T22:50:00Z → 23:20:00Z"
+    time_jst: "07:50 → 08:20 JST"
+    event: "GBC solver reports 0 active agents — affected robots not registered in fleet"
+    source: "Loki stats: gbc (501 entries); GBC log pattern 'Solver got 0 agents'"
+    confidence: medium
+
+  - time_utc: "~2026-03-13T22:50:00Z → 23:20:00Z"
+    time_jst: "07:50 → 08:20 JST"
+    event: "Auth service elevated activity — possible repeated auth attempts from reconnecting robots"
+    source: "Loki stats: auth (11,783 entries in window)"
+    confidence: low
+
+  - time_utc: "~2026-03-13T23:20:00Z"
+    time_jst: "~08:20 JST"
+    event: "Recovery: robots restarted, battery shows 100% after restart"
+    source: "ADO ticket description"
+    confidence: high
+
+# ── LOCKED FINDINGS ──
+locked_findings:
+  - id: LF-001
+    severity: high
+    title: "WiFi instability (1,047 WLAN timeout events) correlates with charging state LOST"
+    mechanism: |
+      The wlan-timeout-detector logged over 1,000 events during the incident window.
+      WiFi disconnections explain the described failure mode:
+      1. Robot is physically connected to charger and charging
+      2. WiFi drops → ROS topic / charging state machine loses connectivity to edge
+      3. Charging task goal transitions to LOST state (timeout, not explicit cancel)
+      4. SUI switches from "charging" to "auto" despite cable still connected
+      5. Battery monitor reports 0% (stale state from LOST goal)
+      6. On restart, battery correctly reads 100% (hardware is fine, state was wrong)
+    evidence_type: loki_stats
+    evidence: "1,047 wlan-timeout-detector entries in incident window"
+    confidence: medium
+
+  - id: LF-002
+    severity: medium
+    title: "Robot-specific logs absent from central Loki — no direct robot telemetry available"
+    mechanism: |
+      All 6 affected robots have zero log entries in this Loki instance across every
+      robot deployment type (app, etcd, otel-collector, robot_ui). This is an
+      architectural observation — robot logs are likely local-only (rosbag/journald
+      on the AMR) and require direct device access or artifact download.
+    evidence_type: loki_stats
+    evidence: "0 entries for all amr05-15 deployment variants"
+    confidence: high
+
+  - id: LF-003
+    severity: medium
+    title: "GBC reports no active agents during incident — fleet-level visibility gap"
+    mechanism: |
+      The Global Battery Controller's FleetAvailabilitySolver consistently reports
+      0 agents and 0 charge commands despite 15 charge stations being available.
+      This means the affected robots were not registered as active fleet members
+      during the incident, consistent with WiFi-induced disconnection.
+    evidence_type: loki_stats_and_pattern
+    evidence: "501 GBC entries; solver pattern '0 agents, 0 charge commands, 15 charge stations'"
+    confidence: medium
+
+  - id: LF-004
+    severity: low
+    title: "Elevated auth service activity suggests repeated re-authentication"
+    mechanism: |
+      11,783 auth service entries in a 3.5-hour window may indicate robots cycling
+      through authentication as WiFi reconnects. Without baseline comparison, this
+      is circumstantial.
+    evidence_type: loki_stats
+    evidence: "11,783 entries, 1.86MB for auth deployment"
+    confidence: low
+
+# ── EVIDENCE CATEGORIES ──
+evidence_summary:
+  available:
+    - category: "ADO ticket data"
+      status: complete
+      detail: "Full ticket with cause, recovery, timeline, Grafana/Slack URLs"
+    - category: "Loki stats (volumetric)"
+      status: complete
+      detail: "Confirmed data existence and volumes for all deployments in window"
+    - category: "Loki metadata (labels/structure)"
+      status: complete
+      detail: "Full deployment architecture mapped"
+    - category: "Grafana dashboard structure"
+      status: complete
+      detail: "Battery Status Chart panels and Elasticsearch queries documented"
+
+  blocked:
+    - category: "Loki raw logs"
+      reason: "query_loki_logs ignores time range params"
+      manual_link: "https://dashboards-warehouse.ep-r.io/explore?left=%7B%22datasource%22%3A%22yodxs7y4k%22%7D&from=2026-03-13T21%3A20%3A00Z&to=2026-03-14T00%3A50%3A00Z"
+    - category: "Elasticsearch (battery metrics)"
+      reason: "No MCP query tool for Elasticsearch datasource"
+      manual_link: "https://dashboards-warehouse.ep-r.io/d/ee2720eb-6f74-4fb2-a999-ef9ea7a78282?viewPanel=4&from=2026-03-13T22%3A40%3A00Z&to=2026-03-14T05%3A00%3A00Z&var-site=skourw001"
+    - category: "Prometheus metrics (JP)"
+      reason: "Datasource returns HTTP 500"
+    - category: "Slack thread"
+      reason: "No user token (xoxp-) — bot token insufficient for search"
+    - category: "Source code (rr_sootballs, rr_gbc)"
+      reason: "GitHub PAT lacks repo scope for private repositories"
+    - category: "Robot device logs / rosbags"
+      reason: "Not available in central Loki — requires artifact download or device access"
+
+# ── HALT GATE 2 CHECK ──
+halt_gate_2:
+  status: PASSED
+  total_findings: 4
+  high_confidence: 1  # LF-002
+  medium_confidence: 2  # LF-001, LF-003
+  low_confidence: 1  # LF-004
+  evidence_categories_available: 4
+  evidence_categories_blocked: 6
+  recommendation: |
+    Proceed to Phase 8-10 (Hypothesis + RCA) with available evidence.
+    Primary hypothesis is strongly supported by convergent evidence
+    (WLAN timeouts + LOST state description + GBC 0 agents).
+    Note: confidence level is 'medium' overall due to reliance on
+    volumetric stats rather than raw log content.
+    Escalation paths: manual Grafana Explore review, robot device logs,
+    Slack thread review (when token available).

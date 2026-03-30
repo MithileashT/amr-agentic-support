@@ -1,0 +1,23 @@
+incident_time_jst: "2026-03-23T15:00:00+09:00"
+incident_time_utc: "2026-03-23T06:00:00Z"
+incident_epoch_ms: 1774508400000
+
+investigation_window:
+  start_utc: "2026-03-23T05:30:00Z"
+  end_utc: "2026-03-23T06:30:00Z"
+  reason: "±30 min for site update (slow-propagating config change)"
+
+extended_window:
+  start_utc: "2026-03-23T04:00:00Z"
+  end_utc: "2026-03-23T08:00:00Z"
+  reason: "±2h to capture site update process and aftermath"
+
+grafana_params:
+  source: "none provided in ticket"
+  site_label: "hlcksg001"
+  note: "No Grafana link in ticket - will query Loki directly by site label"
+
+baseline_window:
+  start_utc: "2026-03-22T06:00:00Z"
+  end_utc: "2026-03-23T05:30:00Z"
+  reason: "24h prior for baseline comparison"

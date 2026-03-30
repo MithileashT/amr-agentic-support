@@ -1,0 +1,30 @@
+# Phase 9: Impact Assessment — Ticket 97635
+# TASK_RECOVERY_LOCATION_VALIDATION_FAILURE (Error 2002)
+
+impact:
+  operational:
+    agents_directly_affected: [2, 19]
+    agents_indirectly_affected: "All 20 agents received Monitoring code 301 at startup"
+    agents_recovered_automatically: [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20]
+    downtime_agents_2_19: ">2 hours (05:51:58Z – at least 07:59:58Z, likely until manual reboot)"
+    site_operational_impact: "2 of 20 AMRs (10%) unable to accept tasks; remaining 18 operational"
+    
+  severity: HIGH
+  justification: >
+    Two AMRs stuck indefinitely requiring manual intervention (full site reboot + 
+    manual task recovery as stated in ticket). No auto-recovery possible due to 
+    infinite timeout. Blocks warehouse operations for affected agents.
+    
+  blast_radius:
+    site: hlcksg001
+    total_amrs: 20
+    stuck_amrs: 2
+    percentage_affected: "10%"
+    
+  recovery_method: "Full reboot + manual recovery (as reported in ticket)"
+  
+  recurrence_risk: HIGH
+  recurrence_justification: >
+    Any future site update that changes map IDs will trigger the same issue.
+    The hardcoded map_id=0 default and infinite timeout are still in the codebase.
+    This will affect any site running 3.6.0-rc10 or later with map migrations.

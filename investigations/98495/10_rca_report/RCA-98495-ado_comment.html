@@ -1,0 +1,75 @@
+<h2>RCA — Ticket 98495: AMR05 Delocalized at Loading/Unloading Area</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-03-30 13:34 JST (04:34 UTC)</td></tr>
+<tr><td><b>Site</b></td><td>Alcon Baraki (alcbrk001)</td></tr>
+<tr><td><b>Robot</b></td><td>AMR05 (Gen3.1, SW 3.5.1)</td></tr>
+<tr><td><b>Error</b></td><td><code>Odometry jumped 3.3825 (m)</code> — AMCL delocalization</td></tr>
+<tr><td><b>Confidence</b></td><td>HIGH</td></tr>
+<tr><td><b>Priority</b></td><td>P2 (Medium)</td></tr>
+<tr><td><b>Recovery</b></td><td>Second AR marker re-localization succeeded 16s later</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p>Lidar sensor dropout in the loading/unloading area (grey/fuzzy zone with poor lidar features) caused the AMCL particle filter to receive no valid scan data (<code>total_weight == 0</code>). With <code>delocalize_on_no_sensor_update = false</code>, AMCL fell back to odom-only tracking. Accumulated odometry error (3.3825m) exceeded the <code>thresh_localization_max_jump</code> threshold (1.0m), triggering delocalization.</p>
+
+<p><b>This is a known cross-site pattern.</b> AMR04 and AMR09 also delocalized at alcbrk001 on the same day. The same issue has been observed at Macnica (mncyok001), Komatsu-kanazawa, and Kao sites.</p>
+
+<h3>Causal Chain</h3>
+<ol>
+<li>AMR05 operating in loading/unloading area (~coords 3.5, 10.7)</li>
+<li>Lidar returned no valid data → <code>No sensor update</code> at 04:33:51 UTC</li>
+<li>AMCL fell back to odom-only: <code>Updating only odom</code></li>
+<li><b><code>Odometry jumped 3.3825 (m)</code></b> — 3.4× the 1.0m threshold → delocalization</li>
+<li>First AR marker re-localization failed (invalidated within 2ms by odom jump check)</li>
+<li>Second AR marker re-localization at 04:34:07 <b>SUCCEEDED</b> — robot recovered</li>
+<li>Post-recovery: DWA planner failures, Agent 5 immobile ×4, route cancelled</li>
+</ol>
+
+<h3>Fleet-Wide Impact</h3>
+<table>
+<tr><th>Robot</th><th>Time (UTC)</th><th>Event</th></tr>
+<tr><td>AMR04</td><td>04:32:14–15</td><td><code>Max jump detection reached</code> ×2</td></tr>
+<tr><td><b>AMR05</b></td><td><b>04:33:51</b></td><td><b><code>Odometry jumped 3.3825 (m)</code></b></td></tr>
+<tr><td>AMR04</td><td>04:42:32–39</td><td><code>Max jump detection reached</code> ×7</td></tr>
+<tr><td>AMR09</td><td>05:59:36–39</td><td><code>Max jump detection reached</code> ×10+</td></tr>
+</table>
+
+<h3>Five Whys</h3>
+<ol>
+<li><b>Why delocalization?</b> Odom jumped 3.38m, exceeding 1.0m threshold</li>
+<li><b>Why odom error?</b> AMCL tracking odom-only — lidar provided no valid scan data</li>
+<li><b>Why no lidar data?</b> Loading/unloading area has poor features (grey/fuzzy zones, dynamic obstacles)</li>
+<li><b>Why can't AMCL tolerate this?</b> Default <code>resample_position_std_dev</code> (0.21) / <code>resample_angular_std_dev</code> (0.16) give too little odom confidence</li>
+<li><b>Why not fixed?</b> Known param fix validated at Macnica/Komatsu <b>not yet applied to alcbrk001</b> (awaiting customer approval)</li>
+</ol>
+
+<h3>Code Trace</h3>
+<p>Source: <code>rr_amcl/src/ros/amcl_ros_interface.cpp</code> in <code>rapyuta-robotics/rr_localization</code></p>
+<ul>
+<li><code>publish()</code>: <code>odom_diff.translation().squaredNorm() > _max_jump_threshold_sqr</code> → "Odometry jumped" → <code>QUALITY_INVALID</code></li>
+<li><code>loop()</code>: <code>total_weight == 0</code> + <code>delocalize_on_no_sensor_update = false</code> → "Updating only odom"</li>
+</ul>
+
+<h3>Recommendations</h3>
+<h4>Immediate</h4>
+<ul>
+<li><b>Apply param override to alcbrk001:</b> <code>resample_position_std_dev: 0.1</code>, <code>resample_angular_std_dev: 0.05</code></li>
+<li>Contact Aniket Pokale (has taken over localization tasks) to apply</li>
+<li>Start with 1-2 robots, test with 15-20 adhoc Move commands in loading area, then fleet-wide</li>
+</ul>
+<h4>Structural</h4>
+<ul>
+<li>Include tuned resample params in default configs for Gen3.1 sites (Gen3 odom quality superior to Gen2 defaults)</li>
+<li>Investigate 2ms race between applyInitialPose() and odom jump check — first re-localization shouldn't be immediately invalidated</li>
+</ul>
+
+<h3>Evidence Sources</h3>
+<ul>
+<li>Loki: 5 query sets (AMR05 AMCL, errors, GBC Agent 5, pre-incident, fleet-wide)</li>
+<li>Slack: 2 threads — param override discussion + Kao delocalization analysis</li>
+<li>GitHub: <code>amcl_ros_interface.cpp</code> source code + <code>default.yaml</code> config</li>
+<li>ADO: 26 similar tickets searched</li>
+</ul>
+
+<p><i>Full RCA report: <code>investigations/98495/10_rca_report/RCA-98495-alcbrk001-amr05.md</code></i></p>

@@ -1,0 +1,22 @@
+# Locked Findings — Ticket #92604
+
+## Log-Based Findings
+status: PARTIAL — Loki data expired, no telemetry from incident window
+
+## Evidence Available
+1. ADO ticket metadata + linked bugs + fix PRs (strong)
+2. Slack thread engineer discussion (pending Phase 6)
+3. GitHub code trace (pending Phase 7)
+
+## Locked Facts (from ticket data, not Loki)
+- Incident: 2026-01-30 08:12 JST, amr07 at htskob001
+- SW: 3.6.0-rc15, Gen3 v3
+- Symptom: PGS displays only "follow this robot", no further pick instructions
+- Scope: Initially amr07, later confirmed ALL robots at htskob001
+- Recovery: Rolled back to 3.5.2-rc2
+- Bug filed: #92759 "PGS is getting empty response"
+
+## Evidence Gaps
+- No Loki logs from incident window (retention expired)
+- No Tempo traces from incident window
+- No rosbag data referenced or available
