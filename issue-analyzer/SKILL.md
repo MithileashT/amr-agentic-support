@@ -122,10 +122,36 @@ Analyze ticket 95672 --full --auto       # deep mode + posts to ADO without aski
 2. Extract structured metadata: title, description, timeline, robot number, site, area path, devices
 3. Read comments for Slack links, Grafana URLs, PR references (context only, NOT findings)
 4. Download text artifacts: `links.txt` → Grafana params; `versions.txt` → SW versions
-5. Parse attachment URLs: distinguish `gaapiserver` shared URLs (downloadable via `rapyuta_download.py`) from `console.rapyuta.io/devices/<id>/uploads/<logId>` URLs (Rapyuta console device uploads — **not supported** by current download tooling)
-6. Classify domain: robot | backend | fleet | frontend | mixed
+5. Parse attachment URLs: distinguish `gaapiserver` shared URLs (downloadable via `rapyuta_download.py`) from `console.rapyuta.io/devices/<id>/uploads/<logId>` URLs (downloadable via `rapyuta_download.py --console-url`)
+6. **Slack thread rosbag URL scan** — harvest download URLs from the auto-posted engineering support thread (URLs only — NO reading of analysis text or engineer opinions):
+   1. Search Slack: `search_messages(query="<ticket_id> in:#sootballs_engineering_support")` to find the Azure Boards bot auto-post
+   2. If thread found → `get_thread_replies(channel_id, thread_ts)` to read all replies
+   3. Scan every reply for URLs matching: `https://console.rapyuta.io/devices/<device_id>/manage?...logId=fileupload-*`
+   4. For each URL found, extract: `device_id`, `logId`, `org`, `project` from URL query params, and `filename` from link text
+   5. **Validate relevance:** filename must contain the robot name from the ticket AND the time range in the filename must cover the incident timestamp (format: `YYYY_MM_DD_HH_MM_SS` start/end)
+   6. Store validated URLs as `rosbag_links[]` in `ticket_packet.yaml`
+   7. **⚠️ HALT GATE 1 PROTECTION:** Extract ONLY URLs from the thread. Do NOT read, store, or reason about any analysis text, engineer opinions, or diagnostic conclusions in the thread replies. This preserves independent log investigation in Phase 4.
+   8. If no thread found or no matching URLs → `rosbag_links: []` (empty is fine — Phase 4 activates from ADO attachments OR rosbag_links)
+7. Classify domain: robot | backend | fleet | frontend | mixed
 
 **Output:** `ticket_packet.yaml` → saved to `investigations/<ticket_id>/ticket/`
+
+### ticket_packet.yaml — rosbag_links schema
+
+```yaml
+rosbag_links:
+  - source: slack_engineering_support
+    thread_ts: "1774856881.613789"
+    url: "https://console.rapyuta.io/devices/92dd415e-.../manage?org=...&logId=fileupload-..."
+    device_id: "92dd415e-cc8a-4321-be97-ee48995fa57e"
+    log_id: "fileupload-d752cdj32upc73b6cco0"
+    org_id: "org-gphdqpaoluvkxqehdnzrhjpb"
+    project_id: "project-d32fc7qa26lc738voacg"
+    filename: "amr05-alc-brk-001-2026_03_30_13_15_00-2026_03_30_14_00_00.tar.xz"
+    robot_match: true          # filename contains ticket robot name
+    time_coverage: true        # filename time range covers incident timestamp
+    validated: true            # both checks passed
+```
 
 ### Domain Classification
 
@@ -174,7 +200,7 @@ Analyze ticket 95672 --full --auto       # deep mode + posts to ADO without aski
 
 **Agents:** Dispatched by domain routing (parallel)
 - `log-system` — ALWAYS dispatched (Grafana Loki + Tempo)
-- `log-rosbag` — IF rosbags in artifact inventory
+- `log-rosbag` — IF rosbags in ADO attachments OR `rosbag_links[]` in `ticket_packet.yaml` is non-empty. When activated via `rosbag_links[]`, download the files first using `rapyuta_download.py --console-url <url>` (see `scan_phases.md` — Rosbag Download from Console URLs)
 - `log-db` — IF PostgreSQL dumps in artifact inventory
 
 ### log-system Workflow (6-step Loki + 4-step Tempo)

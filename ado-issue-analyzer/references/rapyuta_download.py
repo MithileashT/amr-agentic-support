@@ -5,8 +5,13 @@ from __future__ import annotations
 Usage:
     python rapyuta_download.py <url> [<url> ...] [--out DIR]
     python rapyuta_download.py --file links.txt [--out DIR]
+    python rapyuta_download.py --console-url <console_url> [--out DIR]
 
-Downloads files from gaapiserver shared URLs.
+Downloads files from gaapiserver shared URLs or console.rapyuta.io device upload URLs.
+
+Console URL format:
+    https://console.rapyuta.io/devices/<device_id>/manage?org=<org>&p=<project>&logId=<file_id>
+
 Token resolution order:
   1. RAPYUTA_TOKEN env var
   2. ~/.config/rio-cli/config.json (auth_token field from rio CLI)
@@ -20,7 +25,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError
 
@@ -107,7 +112,109 @@ def extract_shared_urls(text: str) -> list[str]:
     return re.findall(r'https://gaapiserver[^\s]+/sharedurl/[^\s]+', text)
 
 
-def download_from_links_file(links_file: Path, rio_config: dict, out_dir: Path) -> list[Path]:
+def extract_console_urls(text: str) -> list[str]:
+    """Extract console.rapyuta.io device upload URLs from text."""
+    return re.findall(
+        r'https://console\.rapyuta\.io/devices/[0-9a-f-]+/manage\?[^\s<>"]+logId=fileupload-[^\s<>"]+',
+        text,
+    )
+
+
+def parse_console_url(url: str) -> dict:
+    """Parse a console.rapyuta.io device upload URL into components.
+
+    Returns dict with keys: device_id, log_id, org_id, project_id.
+    Raises ValueError if the URL doesn't match the expected format.
+    """
+    parsed = urlparse(url)
+    if parsed.hostname != "console.rapyuta.io":
+        raise ValueError(f"Not a console.rapyuta.io URL: {url}")
+
+    # Path: /devices/<device_id>/manage
+    path_match = re.match(r'/devices/([0-9a-f-]+)/manage', parsed.path)
+    if not path_match:
+        raise ValueError(f"Cannot extract device_id from URL path: {parsed.path}")
+
+    device_id = path_match.group(1)
+    params = parse_qs(parsed.query)
+
+    log_id = params.get("logId", [None])[0]
+    if not log_id:
+        raise ValueError(f"No logId parameter in URL: {url}")
+
+    org_id = params.get("org", [None])[0] or ""
+    project_id = params.get("p", [None])[0] or ""
+
+    return {
+        "device_id": device_id,
+        "log_id": log_id,
+        "org_id": org_id,
+        "project_id": project_id,
+    }
+
+
+def download_console_url(url: str, token: str, dest_dir: Path,
+                          org_override: str = "", project_override: str = "") -> Path:
+    """Download a file from a console.rapyuta.io device upload URL.
+
+    Uses the Rapyuta device manager API:
+      GET /api/device-manager/v0/devices/<device_id>/uploads/<log_id>/download
+    """
+    parts = parse_console_url(url)
+    device_id = parts["device_id"]
+    log_id = parts["log_id"]
+    org_id = org_override or parts["org_id"]
+    project_id = project_override or parts["project_id"]
+
+    api_url = (
+        f"https://gaapiserver.apps.rapyuta.io"
+        f"/api/device-manager/v0/devices/{device_id}"
+        f"/uploads/{log_id}/download"
+    )
+
+    req = Request(api_url)
+    req.add_header("Authorization", f"Bearer {token}")
+    if org_id:
+        req.add_header("organization", org_id)
+    if project_id:
+        req.add_header("project", project_id)
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+
+    with _opener.open(req) as resp:
+        # Try to get filename from Content-Disposition header
+        cd = resp.headers.get("Content-Disposition", "")
+        fname = log_id  # fallback
+        if "filename=" in cd:
+            match = re.search(r'filename="?([^";]+)"?', cd)
+            if match:
+                fname = match.group(1)
+
+        dest = dest_dir / fname
+        dest.write_bytes(resp.read())
+
+    size = dest.stat().st_size
+    print(f"  Downloaded: {dest.name} ({size:,} bytes) -> {dest}")
+    return dest
+
+
+def download_console_urls(urls: list[str], rio_config: dict, out_dir: Path) -> list[Path]:
+    """Download multiple console.rapyuta.io device upload URLs."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    downloaded = []
+
+    for url in urls:
+        try:
+            saved = download_console_url(
+                url, rio_config["auth_token"], out_dir,
+                org_override=rio_config.get("organization_id", ""),
+                project_override=rio_config.get("project_id", ""),
+            )
+            downloaded.append(saved)
+        except (HTTPError, ValueError) as e:
+            print(f"  Failed: {url} - {e}", file=sys.stderr)
+
+    return downloaded
     """Parse a links.txt attachment and download all shared URLs."""
     content = links_file.read_text()
     urls = extract_shared_urls(content)
@@ -162,26 +269,34 @@ def download_urls(urls: list[str], rio_config: dict, out_dir: Path) -> list[Path
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Download files from Rapyuta shared URLs")
+    parser = argparse.ArgumentParser(description="Download files from Rapyuta shared URLs or console device uploads")
     parser.add_argument("urls", nargs="*", help="Shared URLs to download")
     parser.add_argument("--file", type=Path, help="A links.txt file to parse for shared URLs")
+    parser.add_argument("--console-url", dest="console_urls", action="append", default=[],
+                        help="Console.rapyuta.io device upload URL(s) to download (repeatable)")
     parser.add_argument("--out", type=Path, default=Path("downloads"), help="Output directory (default: ./downloads)")
     args = parser.parse_args()
 
-    if not args.urls and not args.file:
+    if not args.urls and not args.file and not args.console_urls:
         parser.print_help()
         sys.exit(1)
 
     rio_config = get_rio_config()
+    total_downloaded = []
+
+    if args.console_urls:
+        print(f"Downloading {len(args.console_urls)} console device upload(s)...")
+        total_downloaded.extend(download_console_urls(args.console_urls, rio_config, args.out))
 
     if args.file:
         print(f"Parsing {args.file} for shared URLs...")
-        downloaded = download_from_links_file(args.file, rio_config, args.out)
-    else:
-        print(f"Downloading {len(args.urls)} URL(s)...")
-        downloaded = download_urls(args.urls, rio_config, args.out)
+        total_downloaded.extend(download_from_links_file(args.file, rio_config, args.out))
 
-    print(f"\n{len(downloaded)} file(s) downloaded to {args.out}")
+    if args.urls:
+        print(f"Downloading {len(args.urls)} shared URL(s)...")
+        total_downloaded.extend(download_urls(args.urls, rio_config, args.out))
+
+    print(f"\n{len(total_downloaded)} file(s) downloaded to {args.out}")
 
 
 if __name__ == "__main__":

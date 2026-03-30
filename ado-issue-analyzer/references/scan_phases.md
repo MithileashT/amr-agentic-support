@@ -64,7 +64,51 @@ python3 references/slack_thread_fetcher.py \
   --url "<url_from_ticket>" \
   --out attachments/<id>/slack_thread.txt
 ```
+
+## Rosbag Download from Console URLs
+
+**When `ticket_packet.yaml` contains `rosbag_links[]`** (populated in Phase 1 from the Slack engineering support thread scan), download the files before entering Phase 4 rosbag analysis.
+
+### Download via rapyuta_download.py
+
+```bash
+# Single console URL
+python3 references/rapyuta_download.py \
+  --console-url "https://console.rapyuta.io/devices/<device_id>/manage?org=<org>&p=<project>&logId=<log_id>" \
+  --out attachments/<id>/downloads/
+
+# Multiple console URLs (repeat --console-url for each)
+python3 references/rapyuta_download.py \
+  --console-url "<url1>" \
+  --console-url "<url2>" \
+  --out attachments/<id>/downloads/
+```
+
+### Extract .bag from .tar.xz
+
+```bash
+cd attachments/<id>/downloads/
+tar xf <filename>.tar.xz --wildcards '*.bag' \
+  2>&1 | tee ../../extract_errors.log
+EXIT=$?; echo "Exit: $EXIT" >> ../../extract_errors.log
+```
+
+### Validation before download
+
+For each `rosbag_links[]` entry, verify:
+1. `validated: true` — both robot name and time coverage checks passed in Phase 1
+2. `robot_match: true` — filename contains the ticket's robot name
+3. `time_coverage: true` — filename time range covers the incident timestamp
+
+Skip entries where `validated: false` — log the skip reason to `ERRORS.md`.
+
+### After download → Phase 4 log-rosbag activates
+
+Once `.bag` files are extracted, the `log-rosbag` agent runs the full rosbag-rca 9-step pipeline (see `rosbag-rca/SKILL.md`).
+
 ## After fetching Slack thread — parse artifact links
+
+**Note:** Phase 1 already scans the engineering support thread for console URLs (stored as `rosbag_links[]` in `ticket_packet.yaml`). This section applies to Slack threads fetched in Phase 6 that may contain ADDITIONAL artifact links not found in Phase 1.
 
 Scan every message for rapyuta console download URLs matching:
   https://console.rapyuta.io/devices/*/manage?*logId=fileupload-*
@@ -75,7 +119,7 @@ For each URL found:
 2. Check if the filename contains the robot name from the ticket (e.g. `amr08`)
 3. Check if the time range in the filename covers the incident timestamp
    Format: `YYYY_MM_DD_HH_MM_SS` start/end in filename
-4. If both match → flag as HIGH PRIORITY artifact, log to DIAGNOSTIC_SUMMARY
+4. If both match AND not already in `rosbag_links[]` from Phase 1 → flag as HIGH PRIORITY artifact, log to DIAGNOSTIC_SUMMARY
 5. Do NOT silently skip — if found but not downloading, explicitly note:
    "Rosbag available but not fetched: <filename>"
 

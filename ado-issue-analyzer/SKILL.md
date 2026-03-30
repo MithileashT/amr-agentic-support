@@ -276,11 +276,29 @@ CHECKLIST — include ALL in every triage agent prompt:
   □ Parse version.txt → extract per-component versions, edge hostname
   □ If CSVs attached → note for analysis
 
-□ SLACK ARTIFACT HARVEST (after Slack fetch, before OUTPUT)
-  □ Parse slack_thread.txt for rapyuta console URLs:
+□ SLACK ROSBAG URL HARVEST (Phase 1 — after ticket fetch, before Loki/Tempo)
+  □ Search Slack: search_messages(query="<ticket_id> in:#sootballs_engineering_support")
+  □ If thread found → get_thread_replies(channel_id, thread_ts) to read all replies
+  □ Scan replies for rapyuta console URLs ONLY:
       https://console.rapyuta.io/devices/*/manage?*logId=fileupload-*
-  □ For each URL: check filename contains robot name + covers incident time
-  □ If match found → trigger Phase 4B (rosbag), flag in DIAGNOSTIC_SUMMARY
+  □ For each URL: extract device_id, logId, org, project from URL params; filename from link text
+  □ Validate: filename contains robot name from ticket + time range covers incident timestamp
+  □ Store validated URLs as rosbag_links[] in ticket_packet.yaml
+  □ ⚠️ Extract ONLY URLs — do NOT read analysis text or engineer opinions (Halt Gate 1 protection)
+  □ If no thread found or no matching URLs → rosbag_links: [] (empty is fine)
+
+□ ROSBAG DOWNLOAD FROM CONSOLE URLs (before Phase 4, if rosbag_links[] non-empty)
+  □ For each validated rosbag_links[] entry:
+      python3 references/rapyuta_download.py --console-url "<url>" --out attachments/<id>/downloads/
+  □ Extract .bag: tar xf <file>.tar.xz --wildcards '*.bag'
+  □ Log failures to attachments/<id>/ERRORS.md — never silently skip
+  □ This activates log-rosbag agent in Phase 4
+
+□ SLACK ARTIFACT HARVEST (Phase 6 — after Slack fetch, before OUTPUT)
+  □ Parse slack_thread.txt for rapyuta console URLs NOT already in rosbag_links[]:
+      https://console.rapyuta.io/devices/*/manage?*logId=fileupload-*
+  □ For each NEW URL: check filename contains robot name + covers incident time
+  □ If new match found → trigger Phase 4B (rosbag), flag in DIAGNOSTIC_SUMMARY
   □ If gbc Loki = 0 entries for robot → Phase 4B is MANDATORY regardless
 
 □ LOKI (Phase 3)
