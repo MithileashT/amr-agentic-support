@@ -157,31 +157,48 @@ def download_console_url(url: str, token: str, dest_dir: Path,
                           org_override: str = "", project_override: str = "") -> Path:
     """Download a file from a console.rapyuta.io device upload URL.
 
-    Uses the Rapyuta device manager API:
-      GET /api/device-manager/v0/devices/<device_id>/uploads/<log_id>/download
+    Uses the Rapyuta v2 API (matching rio CLI behavior):
+      1. GET https://api.rapyuta.io/v2/devices/<device_id>/fileuploads/<log_id>/download/
+         → returns JSON with a signed "url" field
+      2. Download the file from the signed URL
+
+    Project/org from the console URL are preferred over rio config defaults,
+    since devices belong to specific projects and the rio config may point
+    to a different project.
     """
     parts = parse_console_url(url)
     device_id = parts["device_id"]
     log_id = parts["log_id"]
-    org_id = org_override or parts["org_id"]
-    project_id = project_override or parts["project_id"]
+    # Prefer URL-embedded project/org (device-specific) over rio config defaults
+    org_id = parts["org_id"] or org_override
+    project_id = parts["project_id"] or project_override
 
+    # Step 1: Get signed download URL via v2 API
     api_url = (
-        f"https://gaapiserver.apps.rapyuta.io"
-        f"/api/device-manager/v0/devices/{device_id}"
-        f"/uploads/{log_id}/download"
+        f"https://api.rapyuta.io"
+        f"/v2/devices/{device_id}"
+        f"/fileuploads/{log_id}/download/"
     )
 
     req = Request(api_url)
     req.add_header("Authorization", f"Bearer {token}")
     if org_id:
-        req.add_header("organization", org_id)
+        req.add_header("organizationguid", org_id)
     if project_id:
         req.add_header("project", project_id)
 
+    with urlopen(req) as resp:
+        signed_resp = json.loads(resp.read())
+
+    signed_url = signed_resp.get("url")
+    if not signed_url:
+        raise ValueError(f"No download URL in API response for {log_id}")
+
+    # Step 2: Download file from signed URL (no auth needed — URL is pre-signed)
     dest_dir.mkdir(parents=True, exist_ok=True)
 
-    with _opener.open(req) as resp:
+    dl_req = Request(signed_url)
+    with _opener.open(dl_req) as resp:
         # Try to get filename from Content-Disposition header
         cd = resp.headers.get("Content-Disposition", "")
         fname = log_id  # fallback
