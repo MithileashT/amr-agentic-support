@@ -1,0 +1,55 @@
+ticket_id: 98502
+phase: 3_timeline
+
+# Incident time
+incident_time_local: "2026-03-30T15:41:00+09:00"
+incident_time_utc: "2026-03-30T06:41:00Z"
+incident_epoch_ms: 1774853660000
+
+# Investigation windows
+narrow_window:
+  description: "±10 min around incident"
+  start_utc: "2026-03-30T06:31:00Z"
+  end_utc: "2026-03-30T06:51:00Z"
+  start_epoch_ms: 1774853060000
+  end_epoch_ms: 1774854260000
+
+wide_window:
+  description: "±30 min around incident (slow-propagating issue detection)"
+  start_utc: "2026-03-30T06:11:00Z"
+  end_utc: "2026-03-30T07:11:00Z"
+  start_epoch_ms: 1774851860000
+  end_epoch_ms: 1774855460000
+
+# Rosbag coverage (from ticket_packet.yaml)
+rosbag_windows:
+  - filename: "amr06-alc-brk-001-2026_03_30_15_15_02-2026_03_30_16_00_02.tar.xz"
+    device_id: "ee406616-a14f-4c14-96cf-4ac835ceaf70"
+    start_local: "2026-03-30T15:15:02+09:00"
+    end_local: "2026-03-30T16:00:02+09:00"
+    start_utc: "2026-03-30T06:15:02Z"
+    end_utc: "2026-03-30T07:00:02Z"
+    covers_incident: true  # 15:15-16:00 fully covers incident at 15:41
+    robot_match: true       # amr06 matches AMR6
+  - filename: "edge01-alc-brk-001-2026_03_30_14_50_18-2026_03_30_16_25_22.tar.xz"
+    device_id: "d48c0584-14a7-483b-bc71-6fc55bd7369b"
+    start_local: "2026-03-30T14:50:18+09:00"
+    end_local: "2026-03-30T16:25:22+09:00"
+    start_utc: "2026-03-30T05:50:18Z"
+    end_utc: "2026-03-30T07:25:22Z"
+    covers_incident: true  # 14:50-16:25 fully covers incident at 15:41
+    robot_match: false      # edge01 logs, not robot rosbag
+
+# Grafana params
+grafana_link: null  # Not provided in ticket — must use label discovery
+loki_uid: yodxs7y4k
+site_label: alcbrk001
+robot_deployment_name: amr06  # inferred from ticket hostname
+
+# Notes
+notes:
+  - "No Grafana link provided — must discover labels via loki_discovery.py or list_loki_label_values"
+  - "Site alcbrk001 not in Known Sites table — new site, need label discovery"
+  - "Primary rosbag (amr06) covers 15:15-16:00 — full incident window"
+  - "Edge01 logs cover 14:50-16:25 — useful for GBC/GWM/IMS service context"
+  - "3D mapping not done at this site — localization quality may be structurally limited"

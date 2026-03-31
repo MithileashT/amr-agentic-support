@@ -1,0 +1,201 @@
+ticket_id: 98502
+phase: 7_code_trace
+status: COMPLETE
+
+# Code trace targets — mapping each locked finding to source code
+traces:
+
+  # ────────────────────────────────────────────────────
+  # TRACE 1: "Max jump detection reached" error
+  # ────────────────────────────────────────────────────
+  - id: CT-1
+    locked_finding: LF-1
+    log_message: "rr_amcl: Max jump detection reached"
+    repo: rapyuta-robotics/rr_localization
+    file: rr_amcl/src/ros/amcl_ros_interface.cpp
+    function: "AmclRosInterface::loop()"
+    code_block: |
+      // Inside the sensor update loop, when processing a GLOBAL sensor (AR markers):
+      if (_pose_msg.quality > LocPose::QUALITY_POOR &&
+              (global_pose.cov.diagonal().array() >= _max_jump_threshold_sqr).any()) {
+          ROS_ERROR("Max jump detection reached");
+          publishQualityMessage(LocPose::QUALITY_NOT_LOCALIZED);
+          return;
+      }
+    mechanism: |
+      When a GLOBAL sensor (Aruco Tags) reports a pose whose covariance diagonal exceeds
+      `_max_jump_threshold_sqr` AND the current pose quality is better than POOR, AMCL:
+      1. Logs "Max jump detection reached" at ERROR level
+      2. Publishes QUALITY_NOT_LOCALIZED (delocalization trigger)
+      3. Returns early, skipping the rest of the update loop
+      
+    parameter_source:
+      config_key: "thresh_localization_max_jump"
+      template_file: "template/version/3.5.1/config/param/amcl_sensors.yaml.j2"
+      repo: rapyuta-robotics/sootballs_sites
+      note: |
+        NOT present in the amcl_sensors.yaml.j2 template (only thresh_localization_jump is templated).
+        This parameter comes from rr_amcl_config base defaults, not from site configuration.
+        The template only exposes: thresh_localization_jump (default: 0.68), 
+        resample_position_std_dev (default: 0.1), resample_angular_std_dev (default: 0.05).
+    
+    secondary_jump_detection:
+      code_block: |
+        // Also in publish(), for odometry jump detection:
+        const Eigen::Affine3d odom_diff = T_odom_base.inverse() * _T_odom_base;
+        if (odom_diff.translation().squaredNorm() > _max_jump_threshold_sqr) {
+            ROS_ERROR_STREAM("Odometry jumped " << odom_diff.translation().norm() << " (m)");
+            _pose_msg.quality = LocPose::QUALITY_INVALID;
+        }
+
+        // And localization jump flag:
+        const Eigen::Affine3d loc_diff = T_global_base.inverse() * _T_global_base;
+        _pose_msg.jump_detected = loc_diff.translation().squaredNorm() > _jump_threshold_sqr;
+      note: |
+        Two thresholds exist:
+        - thresh_localization_jump (default 0.68m) → sets jump_detected flag
+        - thresh_localization_max_jump → triggers ERROR + delocalization
+        The 12 errors at alcbrk001 hit the max_jump threshold, not just the soft flag.
+
+  # ────────────────────────────────────────────────────
+  # TRACE 2: Resample parameters (recommended fix)
+  # ────────────────────────────────────────────────────
+  - id: CT-2
+    locked_finding: LF-1
+    topic: "resample_position_std_dev / resample_angular_std_dev tuning"
+    repo: rapyuta-robotics/rr_localization
+    file: rr_amcl/src/ros/amcl_ros_interface.cpp
+    function: "AmclRosInterface::AmclRosInterface() (constructor)"
+    code_block: |
+      double resample_pos_std_dev = getYamlParam<double>(rr_amcl_config, "resample_position_std_dev");
+      double resample_ang_std_dev = getYamlParam<double>(rr_amcl_config, "resample_angular_std_dev");
+      _resample_guess_pose.cov(0, 0) = resample_pos_std_dev * resample_pos_std_dev;
+      _resample_guess_pose.cov(1, 1) = _resample_guess_pose.cov(0, 0);
+      _resample_guess_pose.cov(2, 2) = resample_ang_std_dev * resample_ang_std_dev;
+    mechanism: |
+      These parameters define the covariance of the Gaussian sampling around the current 
+      best pose during particle resampling. Smaller values = tighter particle cloud = faster
+      convergence but less robust to large pose errors.
+      
+      Used at resample time:
+        _resample_guess_pose.mean = pose_hyp.mean;
+        pf::PoseArray resample_rand_poses = 
+            map.gaussianSampleFreeSpace(max_particles, _resample_guess_pose);
+        _pf->resample(resample_rand_poses);
+    
+    site_config:
+      template_defaults:
+        resample_position_std_dev: 0.1  # meters
+        resample_angular_std_dev: 0.05  # radians (~2.86°)
+      alcbrk001_override: NONE
+      engineer_recommendation: |
+        Same as template defaults. The Slack engineer recommended values that ARE the defaults.
+        This means the fix is NOT about changing these params — the real fix is completing 3D mapping.
+
+  # ────────────────────────────────────────────────────
+  # TRACE 3: AMCL sensor fusion weights (AR markers vs laser)
+  # ────────────────────────────────────────────────────
+  - id: CT-3
+    locked_finding: LF-1 (supporting)
+    topic: "AMCL sensor weights for alcbrk001"
+    repo: rapyuta-robotics/sootballs_sites
+    file: template/version/3.5.1/config/param/amcl_sensors.yaml.j2
+    config: |
+      sensors:
+        - name: PrimaryLaser
+          config: laser_2d
+          topic: scan_front
+          map: [default]
+          weight: {{ amcl.weight.primary_laser | default(0.4) }}
+        - name: Aruco Tags
+          config: global
+          topic: robot_pose
+          map: default
+          weight: {{ amcl.weight.aruco_tags | default(0.6) }}
+    mechanism: |
+      At alcbrk001 (no overrides), Aruco Tags (global sensor) has 60% weight vs 40% for laser.
+      When AR marker jumps are rejected (as happened in this incident), the global sensor 
+      effectively provides no update, leaving only the 40%-weighted laser. In areas with
+      incomplete 3D/LiDAR mapping ("white areas"), the laser sensor also gets poor matches,
+      cascading both sensors into instability.
+    
+    alcbrk001_overrides:
+      site_values_file: sites/alcbrk001/rio/values.yaml
+      amcl_overrides: NONE  # No amcl section in site values → all template defaults apply
+      mounts: ["amcl_sensors.yaml"]  # Only standard AMCL sensors mounted
+
+  # ────────────────────────────────────────────────────
+  # TRACE 4: PoseValidityTracker → localization recovery
+  # ────────────────────────────────────────────────────
+  - id: CT-4
+    locked_finding: LF-1 → LF-2 chain
+    log_message: "PoseValidityTracker triggers localization recovery"
+    repos:
+      - rapyuta-robotics/rr_lbc (header: lbc/include/lbc/behaviours/PoseValidityTracker.h)
+      - rapyuta-robotics/rr_lbc (source: lbc/src/behaviours/PoseValidityTracker.cpp)
+      - rapyuta-robotics/sootballs_startup (alica_base/src/pose_validity_tracker.cpp)
+    mechanism: |
+      PoseValidityTracker is a behavior in the robot's behavior tree (ALICA engine).
+      It monitors the AMCL pose quality published on rr_amcl_pose topic:
+      - When quality drops to QUALITY_NOT_LOCALIZED (set by max jump detection),
+        PoseValidityTracker detects the pose as invalid
+      - It triggers the localization recovery pipeline:
+        1. Cancel current route (HandleRoute terminate → WaitForJob)
+        2. Enter ManualLocalization state
+        3. AMCL resets to WAIT_FOR_MANUAL_INPUT
+        4. Wait for operator to set initial pose manually
+    causal_chain: |
+      Max jump detection → QUALITY_NOT_LOCALIZED published → PoseValidityTracker fires →
+      ManualLocalization → operator sets incorrect pose → navigation to wrong area → path failures
+
+  # ────────────────────────────────────────────────────
+  # TRACE 5: AMCL RESET_WAIT_FOR_MANUAL_INPUT
+  # ────────────────────────────────────────────────────
+  - id: CT-5
+    locked_finding: LF-2
+    log_message: "AMCL reset to WAIT_FOR_MANUAL_INPUT"
+    repo: rapyuta-robotics/rr_localization
+    file: rr_amcl/src/ros/amcl_ros_interface.cpp
+    function: "AmclRosInterface::changeLocalizationCb()"
+    code_block: |
+      case LocCtrl::RESET_WAIT_FOR_MANUAL_INPUT:
+          loc_ctrl_str = "RESET_WAIT_FOR_MANUAL_INPUT";
+          _initial_pose_hyp = {};
+          _disable_global_sensor_initial_pose = true;
+          break;
+    mechanism: |
+      When ManualLocalization behavior fires RESET_WAIT_FOR_MANUAL_INPUT:
+      1. _initial_pose_hyp is cleared (no pose hypothesis)
+      2. _disable_global_sensor_initial_pose = true → prevents AR markers from auto-setting pose
+      3. The loop() function then hits "Initial pose not set yet" warning (throttled every 5s)
+      4. Robot waits indefinitely for manual /initialpose message from operator
+      
+      After manual pose set via handleInitialPoseMessage():
+      - New pose applied to particle filter
+      - If operator selects wrong location on RViz, robots navigates to wrong area
+      - This is exactly what happened: pose went from (1.4, 12.2) to (5.3-5.7, 16.8-17.0)
+
+# ────────────────────────────────────────────────────
+# Summary: End-to-end code flow
+# ────────────────────────────────────────────────────
+code_flow_summary: |
+  1. Site alcbrk001 incomplete 3D mapping → "white areas" on 2D occupancy grid
+  2. Laser sensor (40% weight) gets poor matches in white areas
+  3. AR marker pipeline detects "Huge marker jump" (>1m) → rejects marker update
+  4. Global sensor covariance exceeds thresh_localization_max_jump²
+  5. AMCL loop() → "Max jump detection reached" → publishes QUALITY_NOT_LOCALIZED
+  6. PoseValidityTracker (rr_lbc) detects invalid quality → fires localization recovery
+  7. changeLocalizationCb(RESET_WAIT_FOR_MANUAL_INPUT) → clears pose, disables global sensor
+  8. "Initial pose not set yet" logged repeatedly during operator gap
+  9. Operator sets manual pose incorrectly → robot placed at (5.3-5.7, 16.8-17.0) instead of true (1.4, 12.2)
+  10. Navigation resumes with wrong pose → path planning failures → immobility detection
+
+# Not a software bug
+software_bug: false
+explanation: |
+  All code paths operated as designed. The AMCL max jump detection correctly identified
+  localization instability. PoseValidityTracker correctly triggered recovery. The system
+  handed control to the operator as intended. The failure was:
+  - Environmental: incomplete 3D mapping → poor localization reliability
+  - Operational: incorrect manual re-localization by operator
+  No code fix is needed. The remediation is completing 3D mapping at alcbrk001.

@@ -1,0 +1,59 @@
+<div>
+<h2>RCA — Ticket 97251: PLANNER_BLOCKED_GOAL at Charging Spot</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-03-17 17:16 JST (08:16 UTC)</td></tr>
+<tr><td><b>Site</b></td><td>Ishida Shiga (isdsig001)</td></tr>
+<tr><td><b>Robot</b></td><td>AMR21 (Gen3 v3, spare, SW 3.6.0)</td></tr>
+<tr><td><b>Error</b></td><td>PLANNER_BLOCKED_GOAL (Error 55) at charging spot_51</td></tr>
+<tr><td><b>Confidence</b></td><td>MEDIUM</td></tr>
+<tr><td><b>Priority</b></td><td>P3</td></tr>
+<tr><td><b>Recovery</b></td><td>Manual re-localization</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p><b>Localization drift (~0.2–0.5m) shifts goal cell projection onto occupied costmap cell at tight-clearance charging dock.</b> AMR21 is a spare robot — infrequent scan updates → stale AMCL particle set → drift below alarm threshold but sufficient to cause BLOCKED_GOAL at the precise docking position.</p>
+
+<h3>Causal Chain</h3>
+<ol>
+<li>AMR21 (spare) assigned to charge at spot_51 by GBC</li>
+<li>AMCL localization has accumulated ~0.2–0.5m drift (spare, infrequent scan updates)</li>
+<li><code>smac_planner</code> receives goal at (38.137, 19.36, 0)</li>
+<li><code>worldToMapContinuous()</code> converts goal using drifted tf → lands on cell overlapping dock structure</li>
+<li><code>_collision_checker->inCollision()</code> finds goal cell <code>LETHAL_OBSTACLE</code></li>
+<li>Returns BLOCKED_GOAL (Error 55) — A* never runs</li>
+<li>Recovery clears costmap but realsense immediately repopulates</li>
+<li><code>report_obstacle_recovery</code> checks <b>path</b>, not goal cell → "no obstacles found"</li>
+<li>GBC auto_error_action clears error → re-assigns spot_51 → same failure repeats (08:16–08:25)</li>
+</ol>
+
+<h3>Five Whys</h3>
+<table>
+<tr><th>#</th><th>Why?</th><th>Answer</th></tr>
+<tr><td>1</td><td>BLOCKED_GOAL reported?</td><td>smac_planner collision check found goal cell occupied</td></tr>
+<tr><td>2</td><td>Goal cell occupied?</td><td>Localization drift shifted goal projection onto dock structure</td></tr>
+<tr><td>3</td><td>Localization drift?</td><td>AMR21 is spare — stale AMCL particle set with insufficient recent scan-matching</td></tr>
+<tr><td>4</td><td>No self-correction?</td><td>Drift below alarm thresholds; recovery addresses costmap, not localization</td></tr>
+<tr><td>5</td><td>No margin?</td><td>Charging spots require precise docking — minimal clearance from dock structure</td></tr>
+</table>
+
+<h3>Evidence Summary</h3>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Confidence</th></tr>
+<tr><td>Loki: amr21</td><td>Error 55 at (38.106, 18.845), 0.515m from goal, 3 recovery attempts failed</td><td>High</td></tr>
+<tr><td>Loki: GBC</td><td>Repeated assign → fail → clear cycles from 08:16–08:25 UTC</td><td>High</td></tr>
+<tr><td>Code: smac_planner_hybrid.cpp</td><td><code>inCollision()</code> at goal cell → BLOCKED_GOAL before A* runs</td><td>High</td></tr>
+<tr><td>ReportObstacleRecovery</td><td>Checks path between robot and goal, not the goal cell itself → "no obstacles" paradox</td><td>Medium</td></tr>
+</table>
+
+<h3>Recommendations</h3>
+<ul>
+<li><b>Done:</b> Re-localization recovered amr21</li>
+<li><b>Structural:</b> Auto-relocalize before charging approach when BLOCKED_GOAL occurs at charging spot</li>
+<li><b>Structural:</b> Spare/idle robots should periodically run localization updates</li>
+<li><b>Monitoring:</b> Alert on repeated BLOCKED_GOAL at same spot (&gt;2 times within 5 min)</li>
+</ul>
+
+<h3>Squad</h3>
+<p><b>Primary:</b> Navigation (Path Planning) | <b>Classification:</b> Sensor/Localization drift at tight-clearance dock</p>
+</div>

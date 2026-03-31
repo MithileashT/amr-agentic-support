@@ -1,0 +1,68 @@
+# AMR06 Delocalization Timeline — alcbrk001 — 2026-03-30
+# All timestamps UTC (JST = UTC+9)
+# Incident: 2026-03-30 15:41 JST (06:41 UTC)
+# Window: 06:09 - 06:45 UTC (15:09 - 15:44 JST)
+
+## AMCL Max Jump Detection Cluster (15:09 - 15:14 JST)
+06:09:37 ERROR [rr_amcl] Max jump detection reached  ← FIRST
+06:09:40 ERROR [rr_amcl] Max jump detection reached
+06:12:46 ERROR [rr_amcl] Max jump detection reached
+06:13:26 ERROR [rr_amcl] Max jump detection reached
+06:13:55 ERROR [rr_amcl] Max jump detection reached (cluster of 5, ~15s burst at epoch 1774852835-1774852850)
+06:14:10 ERROR [rr_amcl] Max jump detection reached  ← 12th occurrence (est.)
+## Total: 12x max jump detections over ~5 minutes — particle filter completely unstable
+
+## Localization Recovery Trigger (15:14 JST)
+06:14:18 INFO  PoseValidityTracker: Movement detected, localization recovery needed
+06:14:18 INFO  Navigation cancelled — current_pose: (1.409, 12.215), goal: (1.325, 12.275)  ← only 0.1m from goal
+06:14:18 INFO  HandleRoute terminate → WaitForJob init  ← robot stops all navigation
+
+## GAP: 10 minutes — system waiting, no ManualLocalization yet
+
+## ManualLocalization Entered (15:24 JST)
+06:24:52 INFO  [Behaviors] ManualLocalization → ManualLocalization init → ManualLocalization run
+06:24:52 INFO  [rr_amcl] Received localize control request of type: RESET_WAIT_FOR_MANUAL_INPUT
+06:24:52 WARN  [rr_amcl] Initial pose not set yet
+06:25:37 WARN  [rr_amcl] Initial pose not set yet  ← still waiting 45s later
+
+## GAP: ~12 minutes — operator manually setting pose via RViz
+## No explicit "Applied initial pose" log captured in Loki query window
+## Evidence of incorrect pose: post-recovery coordinates show ~5m displacement
+
+## Post-Re-localization — Navigation to Wrong Area (~15:37 JST)
+~06:37:14 INFO  Navigation resumed — robot pose now at (5.292, 16.895)
+                PRE-delocalization position was (1.409, 12.215)
+                Displacement: ~5.6m horizontal shift — DIFFERENT warehouse area
+                Robot dispatched to goals: (4.175, 11.975), (4.425, 14.025), (6.575, 14.025), (7.675, 14.025)
+                Multiple nav cancels with angle errors 82-166° and distance errors 2.9-5.2m
+
+## Path Planning Failures Begin (15:40 JST)
+06:40:35 ERROR PathPlanner: Failed to find a valid path to any of the 3 checkpoints — Error 56 (No path found)
+06:40:35 INFO  Recovery behavior conservative_reset (1/5) for error code 56
+06:40:35 INFO  Recovery behavior aggressive_reset (2/5) for error code 56
+06:40:38 ERROR PathPlanner: Failed to find a valid path — still failing after recovery
+06:40:52 INFO  Recovery behavior conservative_reset (1/3) for error code 55 (Blocked goal)
+
+## DWA Planner Exhaustion (15:44 JST)
+06:44:10 WARN  Calculation needs too much time to stay in the moving frequency! (0.075s > 0.067s)
+06:44:11 ERROR [dwa_local_planner] No reachable goal could be found
+06:44:11 WARN  No velocity command received from controller!
+06:44:12 ERROR [dwa_local_planner] No reachable goal could be found (3x rapid succession)
+06:44:12 WARN  Invalid nav feedback (7x) — progress: ~0.06-0.10, robot stuck
+06:44:12 INFO  Recovery behaviors 1-3/3 executed for error code 55 — all failed
+06:44:13 WARN  report_obstacle: no obstacles found, code 150  ← NO physical obstacle
+06:44:13 WARN  Already executed all 3 recovery behaviors! Call reset() first.
+06:44:13 ERROR Navigation failed at (6.95, 12.73, -1.26); distance to goal: 0.79, angle: 2.83
+06:44:13 INFO  Navigate action done with state: ABORTED
+
+## GBC Fleet Response (15:44 JST)
+06:44:13 INFO  [gbc] cancel requested for agent 6
+06:44:13 INFO  [gbc] Agent 6 Immobile (4x consecutive detections)
+06:44:14 INFO  [gbc] Agent 6 re-routed — new route dispatched
+06:44:17 INFO  [gbc] Route SUCCESS — robot at (6.995, 12.576), navigating to spot 59
+
+## Summary
+# Root cause: Incomplete 3D mapping → white areas → AMCL instability → delocalization
+# Operator set incorrect manual pose (~5m off) → navigation to wrong area
+# All recovery behaviors failed → navigation ABORTED → GBC re-routed
+# Same root cause as AMR5 (ticket 98495) at same site, 2 hours earlier

@@ -1,0 +1,49 @@
+<div>
+<h2>RCA — Ticket 97294: BARCODE_TOPIC_CRITICAL on AMR01</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-03-18 10:46 JST</td></tr>
+<tr><td><b>Site</b></td><td>SBS Toshiba Logistics Niwatoko (stlnwt001)</td></tr>
+<tr><td><b>Robot</b></td><td>AMR01 (Gen3 v3)</td></tr>
+<tr><td><b>Error</b></td><td>BARCODE_TOPIC_CRITICAL — scanner cannot reconnect via industrial USB-HUB</td></tr>
+<tr><td><b>Confidence</b></td><td>HIGH</td></tr>
+<tr><td><b>Priority</b></td><td>P3</td></tr>
+<tr><td><b>Recovery</b></td><td>Reverted USB routing from industrial USB-HUB to direct scanner cable</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p><b>Industrial USB-HUB incompatible with barcode scanner.</b> Scanner loses USB enumeration through the hub and cannot reconnect even after power cycling. <code>autosuspend: -1</code> kernel parameter may interact with hub, causing port power-down.</p>
+
+<h3>Key Events</h3>
+<ol>
+<li>10:44 — <code>rr_pa_amr_barcode_scanner</code> enters 5s reconnect loop (container 685784e)</li>
+<li>10:45 — Power cycle performed (new container db0e379 starts)</li>
+<li>10:46 — Scanner STILL disconnected post-reboot — same 5s reconnect loop</li>
+<li>10:46 — BARCODE_TOPIC_CRITICAL reported on SUI</li>
+<li>10:46+ — GBC: "Agent 1 Immobile" → "multiple errors, no auto error action possible"</li>
+<li>10:49+ — 5 SSH support sessions opened for troubleshooting</li>
+<li>Recovery: Routing changed from industrial USB-HUB back to direct scanner cable</li>
+</ol>
+
+<h3>Evidence Summary</h3>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Confidence</th></tr>
+<tr><td>Loki: amr01</td><td>"Barcode Reader Disconnected, attempting reconnection" every 5s, 720/hour</td><td>High</td></tr>
+<tr><td>Loki: GBC</td><td>Agent 1 Immobile, no auto error action possible</td><td>High</td></tr>
+<tr><td>ADO #97294</td><td>Recovery by reverting to direct cable; <code>autosuspend: -1</code> noted</td><td>High</td></tr>
+<tr><td>Similar: #94472, #95469, #89981</td><td>Recurring fleet-wide BARCODE_TOPIC_CRITICAL pattern</td><td>High</td></tr>
+<tr><td>Loki: baseline (Mar 17)</td><td>0 barcode disconnect messages from AMR01 pre-incident</td><td>High</td></tr>
+</table>
+
+<h3>Recommendations</h3>
+<ul>
+<li><b>✅ Done:</b> Reverted to direct scanner cable connection</li>
+<li><b>Create USB-HUB compatibility matrix</b> for Gen3 v3 robots</li>
+<li><b>Document <code>autosuspend=-1</code></b> as mandatory kernel parameter when using USB hubs</li>
+<li><b>Add scanner pre-check</b> to USB-HUB replacement SOP</li>
+<li><b>Software:</b> Add timeout/escalation in <code>rr_pa_amr_barcode_scanner</code> after N failed reconnects</li>
+</ul>
+
+<h3>Squad</h3>
+<p><b>Primary:</b> Hardware / Onsite Support | <b>Classification:</b> Hardware compatibility issue (USB-HUB)</p>
+</div>

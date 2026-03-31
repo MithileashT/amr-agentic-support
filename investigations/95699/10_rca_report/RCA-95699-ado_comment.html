@@ -1,0 +1,58 @@
+<div>
+<h2>RCA — Ticket 95699: AMCL Localization Jump → Grey Area Entry</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-03-03 ~13:20 JST (04:20 UTC)</td></tr>
+<tr><td><b>Site</b></td><td>Makunika Yokohama (mncyok001)</td></tr>
+<tr><td><b>Robot</b></td><td>AMR01 (Gen3 v3, SW 3.5.0)</td></tr>
+<tr><td><b>Error</b></td><td><code>[ERROR] rr_amcl: Max jump detection reached</code> → Lost localization → grey area entry</td></tr>
+<tr><td><b>Confidence</b></td><td>HIGH</td></tr>
+<tr><td><b>Priority</b></td><td>P2 (High)</td></tr>
+<tr><td><b>Recovery</b></td><td>Manual intervention required (robot physically in grey area)</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p><b>AMCL particle filter resampling std_dev too wide for open-space area with few static lidar features.</b> Particles spread too far → localization jump → recovery converges to wrong position (~30m off) → navigation continues into grey area.</p>
+
+<h3>Causal Chain</h3>
+<ol>
+<li>AMR01 navigates near loading spot in open warehouse area</li>
+<li>AMCL encounters area with few static lidar features</li>
+<li>Particle resampling with wide std_dev (0.21 position, 0.16 angular) spreads particles too far</li>
+<li><code>[ERROR] rr_amcl: Max jump detection reached</code> at 04:21:22 UTC</li>
+<li><code>[WARN] Lost localization</code> → recovered in 1 second (likely <b>wrong position</b>)</li>
+<li>Navigation continues with incorrect position estimate (~30m off route)</li>
+<li>Robot physically moves into grey area — DWA "No valid command" (code 102)</li>
+</ol>
+
+<h3>Five Whys</h3>
+<table>
+<tr><th>#</th><th>Why?</th><th>Answer</th></tr>
+<tr><td>1</td><td>Grey area entry?</td><td>Position estimate ~30m off after localization recovery</td></tr>
+<tr><td>2</td><td>Wrong position?</td><td>AMCL recovered in 1s but converged to incorrect pose</td></tr>
+<tr><td>3</td><td>Incorrect convergence?</td><td>Particle resampling spread too wide (0.21/0.16) in sparse-feature area</td></tr>
+<tr><td>4</td><td>Sparse features?</td><td>Open warehouse space near loading spot — few static obstacles for lidar</td></tr>
+<tr><td>5</td><td>Params not tuned?</td><td><b>Default params (0.21/0.16) not validated against large open spaces</b></td></tr>
+</table>
+
+<h3>Evidence Summary</h3>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Confidence</th></tr>
+<tr><td>Loki: amr01</td><td>Max jump detection → Lost → Recovered → collision cascade at grey area coords</td><td>High</td></tr>
+<tr><td>ADO #96113 (Parent Bug)</td><td>Engineering (Aniket Pokale) tested 9 bag files — localization jumps every time in that area</td><td>High</td></tr>
+<tr><td>ADO #96113 fix</td><td><code>resample_position_std_dev: 0.21→0.1</code>, <code>resample_angular_std_dev: 0.16→0.05</code></td><td>High</td></tr>
+<tr><td>PRs #403/#404</td><td>Fix merged to devel and release/2.1 in rr_localization</td><td>High</td></tr>
+<tr><td>Marker 59 experiment</td><td>Masking worsened localization (5 delocalizations/hour) → ruled out</td><td>High</td></tr>
+</table>
+
+<h3>Recommendations</h3>
+<ul>
+<li><b>✅ Fix developed:</b> <code>resample_position_std_dev: 0.1</code>, <code>resample_angular_std_dev: 0.05</code></li>
+<li><b>✅ PRs merged:</b> rr_localization #403 (devel), #404 (release/2.1)</li>
+<li><b>Pending:</b> Deploy SB Build 3.5.2-rc4 to mncyok001</li>
+<li><b>Structural:</b> Add navigation safety gate — position confidence check after localization recovery before resuming</li>
+</ul>
+
+<h3>Squad</h3>
+<p><b>Primary:</b> Navigation (Localization) | <b>Classification:</b> Software parameter tuning for environment</p>
+</div>

@@ -1,0 +1,63 @@
+<div>
+<h2>RCA — Ticket 92604: PGS Null Pointer on Robot Traces → Empty Pick Guidance</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-01-30 08:12 JST (2026-01-29T23:12Z)</td></tr>
+<tr><td><b>Site</b></td><td>LOGISTEED Kobe (htskob001)</td></tr>
+<tr><td><b>Robot</b></td><td>AMR07 → ALL robots (Gen3 v3, SW 3.6.0-rc15)</td></tr>
+<tr><td><b>Error</b></td><td>PGS returns empty response — only "follow this robot" guidance, no pick instructions</td></tr>
+<tr><td><b>Confidence</b></td><td>HIGH</td></tr>
+<tr><td><b>Priority</b></td><td>P1 — site-wide PGS failure</td></tr>
+<tr><td><b>Recovery</b></td><td>Rolled back to 3.5.2-rc2 with L3 support</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p><b>Premature trace deletion on PGS request cancel/timeout → null pointer dereference in trace linking code → empty PGS response.</b> Amplified by <code>prioritize_top_priority:true</code> config forcing solver to pair pickers with affected robots.</p>
+
+<h3>Causal Chain</h3>
+<ol>
+<li>Robot receives picking task → PGS request created</li>
+<li>PGS request cancelled or times out (normal operational event)</li>
+<li><code>pgsRequestCallback()</code> calls <code>onReservationRequestRemoved(agent_id)</code> (BUG)</li>
+<li><code>PgsRobot::onReservationRequestRemoved()</code> calls <code>_robot_trace.reset()</code> → trace pointer destroyed</li>
+<li>Next PGS <code>run()</code> cycle → <code>getRobotTrace()->setTag()</code> → <b>null pointer dereference</b></li>
+<li>PGS returns empty response → only "follow this robot" guidance remains</li>
+<li><code>prioritize_top_priority:true</code> → solver always pairs pickers with affected robots</li>
+<li>Scope escalates: cancelled requests accumulate → <b>ALL robots affected</b></li>
+</ol>
+
+<h3>Five Whys</h3>
+<table>
+<tr><th>#</th><th>Why?</th><th>Answer</th></tr>
+<tr><td>1</td><td>PGS showed only "follow me"?</td><td>PGS returned empty response — no pick location data</td></tr>
+<tr><td>2</td><td>Empty response?</td><td>Null pointer dereference when accessing <code>getRobotTrace()</code></td></tr>
+<tr><td>3</td><td>Null pointer?</td><td><code>_robot_trace.reset()</code> called prematurely in <code>onReservationRequestRemoved()</code></td></tr>
+<tr><td>4</td><td>Premature call?</td><td>PGS cancel/timeout handler in <code>pgs_node.cpp</code> incorrectly called it (BUG)</td></tr>
+<tr><td>5</td><td>Fix not in release?</td><td>PR #5817 merged to devel (Dec 2025) but <b>not cherry-picked to 3.6.0-rc15</b></td></tr>
+</table>
+
+<h3>Evidence Summary</h3>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Confidence</th></tr>
+<tr><td>ADO #92604, #92694, #92759, #92892</td><td>4 tickets confirming same PGS empty response pattern</td><td>High</td></tr>
+<tr><td>Code: pgs_robot.cpp:170</td><td><code>_robot_trace.reset()</code> — destroys trace pointer</td><td>High</td></tr>
+<tr><td>Code: pgs_node.cpp:151</td><td>Cancel/timeout handler calls <code>onReservationRequestRemoved()</code></td><td>High</td></tr>
+<tr><td>Code: pgs.cpp:310-330</td><td>No null checks on <code>getRobotTrace()</code> calls</td><td>High</td></tr>
+<tr><td>Git: PR #5817, #5853, #5859</td><td>3 fix PRs — root fix + null check defense</td><td>High</td></tr>
+<tr><td>Loki</td><td>EXPIRED — incident 59 days old, ~30 day retention</td><td>N/A</td></tr>
+</table>
+
+<h3>Recommendations</h3>
+<ul>
+<li><b>✅ Done:</b> Rolled back to 3.5.2-rc2; set <code>prioritize_top_priority: false</code></li>
+<li><b>✅ Fixed:</b> PR #5817 (don't delete trace on cancel), PR #5853 (null check defense), PR #5859 (additional protection)</li>
+<li><b>Pending:</b> Upgrade to 3.6.0-rc16 which includes all fixes</li>
+<li><b>Recommended:</b> Add unit tests for PGS with cancelled/timed-out requests</li>
+</ul>
+
+<h3>Squad</h3>
+<p><b>Primary:</b> Sootballs Development | <b>Classification:</b> Software Bug (PGS null pointer + config interaction)</p>
+
+<h3>Limitations</h3>
+<p>Loki/Tempo data expired (incident 59 days old). Analysis based on ADO tickets (4), source code trace (3 files), and git history (3 PRs). Slack thread unavailable.</p>
+</div>

@@ -1,0 +1,399 @@
+ticket_id: 98502
+phase: 4_loki
+source: grafana_loki
+datasource_uid: yodxs7y4k
+
+# Label discovery
+site_label: alcbrk001
+deployment_names_queried:
+  - amr06        # 9,395 entries (1.9 MB) in ±10min window — robot logs via OTel
+  - gbc          # 59,952 entries (13 MB) — fleet controller
+  - gwm          # 1,627 entries (340 KB) — warehouse manager
+
+# Event timeline (all times in UTC / JST)
+event_timeline:
+  - time_utc: "2026-03-30T06:09:37Z"
+    time_jst: "15:09:37"
+    epoch: 1774852537
+    source: amr06
+    level: ERROR
+    event: "rr_amcl: Max jump detection reached"
+    detail: "First AMCL jump detection in window — AMCL particle filter detecting large pose jumps"
+  
+  - time_utc: "2026-03-30T06:09:40Z"
+    time_jst: "15:09:40"
+    epoch: 1774852540
+    source: amr06
+    level: ERROR
+    event: "rr_amcl: Max jump detection reached"
+    detail: "Second jump detection, 3 seconds after first"
+
+  - time_utc: "2026-03-30T06:12:46Z"
+    time_jst: "15:12:46"
+    epoch: 1774852766
+    source: amr06
+    level: ERROR
+    event: "rr_amcl: Max jump detection reached"
+    detail: "Continued jump detections — indicates persistent localization instability"
+
+  - time_utc: "2026-03-30T06:13:26Z"
+    time_jst: "15:13:26"
+    epoch: 1774852806
+    source: amr06
+    level: ERROR
+    event: "rr_amcl: Max jump detection reached"
+    detail: "Jump detections continuing"
+
+  - time_utc: "2026-03-30T06:13:55Z"
+    time_jst: "15:13:55"
+    epoch: 1774852835
+    source: amr06
+    level: ERROR
+    event: "rr_amcl: Max jump detection reached (cluster of 5)"
+    detail: "5 consecutive jump detections at 1774852835-1774852850 over ~15 seconds — AMCL completely unstable"
+
+  - time_utc: "2026-03-30T06:14:18Z"
+    time_jst: "15:14:18"
+    epoch: 1774852858
+    source: amr06
+    level: INFO
+    event: "PoseValidityTracker: Movement detected, localization recovery needed"
+    detail: "LBC detected invalid localization state — triggers localization recovery sequence"
+
+  - time_utc: "2026-03-30T06:14:18Z"
+    time_jst: "15:14:18"
+    epoch: 1774852858
+    source: amr06
+    level: INFO
+    event: "Navigation cancelled — current_pose: (1.409, 12.215), goal: (1.325, 12.275)"
+    detail: "Navigation terminated due to localization recovery. Robot was near its goal (0.1m away)."
+
+  - time_utc: "2026-03-30T06:14:18Z"
+    time_jst: "15:14:18"
+    epoch: 1774852858
+    source: amr06
+    level: INFO
+    event: "HandleRoute terminate → WaitForJob init"
+    detail: "Robot stopped all active navigation, entered idle state"
+
+  - time_utc: "2026-03-30T06:24:52Z"
+    time_jst: "15:24:52"
+    epoch: 1774853092
+    source: amr06
+    level: INFO
+    event: "ManualLocalization behavior entered"
+    detail: "Alica state machine transitions: [Behaviors] ManualLocalization → ManualLocalization init → ManualLocalization run"
+
+  - time_utc: "2026-03-30T06:24:52Z"
+    time_jst: "15:24:52"
+    epoch: 1774853092
+    source: amr06
+    level: INFO
+    event: "rr_amcl: Received localize control request of type: RESET_WAIT_FOR_MANUAL_INPUT"
+    detail: "AMCL reset to wait for operator to manually set the robot's position"
+
+  - time_utc: "2026-03-30T06:24:52Z"
+    time_jst: "15:24:52"
+    epoch: 1774853092
+    source: amr06
+    level: WARN
+    event: "rr_amcl: Initial pose not set yet"
+    detail: "AMCL waiting for manual pose — operator hasn't provided initial_pose yet"
+
+  - time_utc: "2026-03-30T06:25:37Z"
+    time_jst: "15:25:37"
+    epoch: 1774853097
+    source: amr06
+    level: WARN
+    event: "rr_amcl: Initial pose not set yet"
+    detail: "Still waiting for manual pose 45 seconds later"
+
+  # GAP: Between 15:25:37 and ~15:37:00 — manual pose was set by operator
+  # Robot resumed navigation in a different area of the warehouse
+
+  - time_utc: "~2026-03-30T06:37:14Z"
+    time_jst: "~15:37:14"
+    epoch: ~1774853234
+    source: amr06
+    level: INFO
+    event: "Navigation resumed — robot navigating between spots near (5.3-5.7, 16.8-17.0)"
+    detail: >
+      After manual re-localization, robot was dispatched to various spots. 
+      Logged poses: (5.292, 16.895), (5.401, 16.973), (5.416, 16.975), (5.463, 16.833), (5.668, 16.525).
+      These positions are in a DIFFERENT area from pre-delocalization position (1.4, 12.2).
+      Robot was navigating toward goals at (4.175, 11.975), (4.425, 14.025), (6.575, 14.025), (7.675, 14.025).
+      Multiple navigation cancel events with large angle/distance errors suggest the robot's
+      believed position was incorrect relative to its actual physical position.
+
+  - time_utc: "2026-03-30T06:40:35Z"
+    time_jst: "15:40:35"
+    epoch: 1774853235
+    source: amr06
+    level: ERROR
+    event: "PathPlanner: Failed to find a valid path to any of the 3 checkpoints"
+    detail: "Error code 56 (No path found). Recovery behavior conservative_reset (1/5) executed."
+
+  - time_utc: "2026-03-30T06:40:35Z"
+    time_jst: "15:40:35"
+    epoch: 1774853235
+    source: amr06
+    level: INFO
+    event: "Recovery behavior aggressive_reset (2/5) for error code 56 (No path found)"
+    detail: "Costmap clearing attempted"
+
+  - time_utc: "2026-03-30T06:40:38Z"
+    time_jst: "15:40:38"
+    epoch: 1774853238
+    source: amr06
+    level: ERROR
+    event: "PathPlanner: Failed to find a valid path to any of the 3 checkpoints"
+    detail: "Path planning still failing after recovery behaviors"
+
+  - time_utc: "2026-03-30T06:40:52Z"
+    time_jst: "15:40:52"
+    epoch: 1774853252
+    source: amr06
+    level: INFO
+    event: "Recovery behavior conservative_reset (1/3) for error code 55 (Blocked goal)"
+    detail: "Started blocked goal recovery sequence"
+
+  - time_utc: "2026-03-30T06:44:10Z"
+    time_jst: "15:44:10"
+    epoch: 1774853450
+    source: amr06
+    level: WARN
+    event: "Calculation needs too much time to stay in the moving frequency! (0.0750s > 0.0667s)"
+    detail: "Controller loop overrun — DWA planner struggling with costmap"
+
+  - time_utc: "2026-03-30T06:44:11Z"
+    time_jst: "15:44:11"
+    epoch: 1774853451
+    source: amr06
+    level: ERROR
+    event: "dwa_local_planner: No reachable goal could be found"
+    detail: "DWA planner cannot find trajectory to goal"
+
+  - time_utc: "2026-03-30T06:44:11Z"
+    time_jst: "15:44:11"
+    epoch: 1774853451
+    source: amr06
+    level: WARN
+    event: "No velocity command received from controller! No reachable goal could be found"
+    detail: "Robot stopped — no valid velocity commands"
+
+  - time_utc: "2026-03-30T06:44:12Z"
+    time_jst: "15:44:12"
+    epoch: 1774853452
+    source: amr06
+    level: ERROR
+    event: "dwa_local_planner: No reachable goal could be found (3x)"
+    detail: "Repeated 3 times in rapid succession"
+
+  - time_utc: "2026-03-30T06:44:12Z"
+    time_jst: "15:44:12"
+    epoch: 1774853452
+    source: amr06
+    level: WARN
+    event: "Invalid nav feedback (7x) — Invalid progress/targetIndex, progress: ~0.06-0.10"
+    detail: "LBC receiving invalid navigation progress — robot is stuck, making no forward progress"
+
+  - time_utc: "2026-03-30T06:44:12Z"
+    time_jst: "15:44:12"
+    epoch: 1774853452
+    source: amr06
+    level: INFO
+    event: "Recovery behaviors 1-3/3 executed for error code 55 (Blocked goal)"
+    detail: "conservative_reset → aggressive_reset → report_obstacle, all failed"
+
+  - time_utc: "2026-03-30T06:44:13Z"
+    time_jst: "15:44:13"
+    epoch: 1774853453
+    source: amr06
+    level: WARN
+    event: "Recovery behavior failed: no obstacles found, code 150"
+    detail: "report_obstacle found no actual obstacles — the 'blocking' is from incorrect pose belief"
+
+  - time_utc: "2026-03-30T06:44:13Z"
+    time_jst: "15:44:13"
+    epoch: 1774853453
+    source: amr06
+    level: WARN
+    event: "Already executed all 3 recovery behaviors! Call reset() first."
+    detail: "All recovery behaviors exhausted"
+
+  - time_utc: "2026-03-30T06:44:13Z"
+    time_jst: "15:44:13"
+    epoch: 1774853453
+    source: amr06
+    level: ERROR
+    event: "Navigation failed at 6.95, 12.73, -1.26; distance to goal: 0.79, angle to goal: 2.83"
+    detail: "Final navigation failure — Error 55 (Blocked goal)"
+
+  - time_utc: "2026-03-30T06:44:13Z"
+    time_jst: "15:44:13"
+    epoch: 1774853453
+    source: amr06
+    level: INFO
+    event: "Navigate action is done with state: ABORTED"
+    detail: "Navigation ultimately gave up"
+
+  - time_utc: "2026-03-30T06:44:13Z"
+    time_jst: "15:44:13"
+    epoch: 1774853453
+    source: amr06
+    level: WARN
+    event: "Navigation failed. Attempts 1/3"
+    detail: "LBC counting navigation failure attempts"
+
+  # GBC (fleet controller) perspective
+  - time_utc: "2026-03-30T06:44:13Z"
+    time_jst: "15:44:13"
+    epoch: 1774853453
+    source: gbc
+    level: INFO
+    event: "cancel requested for agent 6"
+    detail: "GBC cancels route for agent 6 after detecting immobility"
+
+  - time_utc: "2026-03-30T06:44:13-14Z"
+    time_jst: "15:44:13-14"
+    epoch: 1774853453-1774853454
+    source: gbc
+    level: INFO
+    event: "Agent 6 Immobile (4x)"
+    detail: "GBC detects agent 6 as immobile — 4 consecutive immobile states over ~1 second"
+
+  - time_utc: "2026-03-30T06:44:16Z"
+    time_jst: "15:44:16"
+    epoch: 1774853456
+    source: amr06
+    level: INFO
+    event: "PrepareForAction sending goal of type NAVIGATE for {spot_id: 59, nav_pose: [7.175, 11.975, 1.57]}"
+    detail: "Robot re-dispatched after failure — new route attempt"
+
+  - time_utc: "2026-03-30T06:44:17Z"
+    time_jst: "15:44:17"
+    epoch: 1774853457
+    source: amr06
+    level: INFO
+    event: "Robot pose: 6.995, 12.576 — EN_ROUTE CtxId: 167"
+    detail: "Robot resumes navigation from new position"
+
+  - time_utc: "2026-03-30T06:44:17Z"
+    time_jst: "15:44:17"
+    epoch: 1774853457
+    source: gbc
+    level: INFO
+    event: "Agent 6 route status SUCCESS with 2 route points"
+    detail: "GBC successfully computed new route for agent 6"
+
+# Key findings
+findings:
+  - id: F1
+    category: AMCL_INSTABILITY
+    severity: CRITICAL
+    summary: "AMCL particle filter repeatedly hit max jump detection (12 occurrences over 5 minutes: 15:09-15:14 JST)"
+    evidence: "12x 'rr_amcl: Max jump detection reached' errors between epoch 1774852537-1774852850"
+    implication: "AMCL was unable to maintain stable localization — particles were jumping beyond the max allowed threshold"
+
+  - id: F2
+    category: DELOCALIZATION
+    severity: CRITICAL
+    summary: "PoseValidityTracker triggered localization recovery at 15:14:18 JST"
+    evidence: "'Movement detected, localization recovery needed' at epoch 1774852858"
+    implication: "System detected the robot's pose estimate was invalid and suspended navigation"
+
+  - id: F3  
+    category: MANUAL_INTERVENTION
+    severity: HIGH
+    summary: "ManualLocalization entered at 15:24:52 JST — AMCL reset to WAIT_FOR_MANUAL_INPUT"
+    evidence: "'RESET_WAIT_FOR_MANUAL_INPUT' at epoch 1774853092, 'Initial pose not set yet' warnings"
+    implication: "Operator had to manually set the robot position — automated recovery insufficient"
+
+  - id: F4
+    category: INCORRECT_LOCALIZATION
+    severity: CRITICAL
+    summary: "After manual re-localization, robot believed it was in a different area but likely had incorrect pose"
+    evidence: >
+      Pre-delocalization pose: (1.409, 12.215) — navigating near nodes 184, 23.
+      Post-re-localization pose: (5.3-5.7, 16.8-17.0) — navigating near nodes 15, 31.
+      Navigation goals to nodes 23, 25 (at 4.175-4.725, 11.975-12.975) were repeatedly cancelled with large errors:
+      - Angle error: 166.5°, distance: 4.79m (at 15:44:02)
+      - Angle error: -82.5°, distance: 3.1m (at 15:37:05)
+      - Angle error: 119.5°, distance: 5.15m (at 15:37:17)
+    implication: >
+      The manual re-localization set a pose that was significantly different from reality.
+      The robot thought it was near (5.4, 16.9) but the map data around that believed position
+      didn't match the physical environment, causing persistent path planning failures.
+      This is consistent with the ticket description: "AMR6 moved toward the grey area instead of
+      Idle, Loading & Unloading area."
+
+  - id: F5
+    category: PATH_PLANNING_FAILURE
+    severity: HIGH
+    summary: "Repeated path planning failures and blocked goals from 15:40:35 to 15:44:13 JST"
+    evidence: >
+      Error 55 (Blocked goal): multiple occurrences
+      Error 56 (No path found): multiple occurrences
+      DWA planner: "No reachable goal could be found" (3x)
+      All 3 recovery behaviors (conservative_reset, aggressive_reset, report_obstacle) exhausted
+      report_obstacle returned "no obstacles found, code 150" — confirming the issue is localization, not actual obstacles
+    implication: "Robot's costmap was inconsistent with physical reality due to incorrect pose estimate"
+
+  - id: F6
+    category: FLEET_IMPACT
+    severity: MEDIUM
+    summary: "GBC marked Agent 6 as Immobile (4x), then cancelled and re-routed"
+    evidence: "'Agent 6 Immobile' 4 consecutive times at epoch 1774853453-1774853454, then 'cancel requested for agent 6'"
+    implication: "Fleet controller detected the stuck state and attempted recovery via re-routing"
+
+  - id: F7
+    category: SITE_CONDITION
+    severity: HIGH
+    summary: "Site has NOT completed 3D mapping — structural localization quality issue"
+    evidence: "Ticket description: 'this site is not yet done the 3D mapping'"
+    implication: "Without proper 3D mapping, the 2D map has 'white areas' (unmapped open spaces) where AMCL particle filter gets false high-confidence matches, leading to pose jumps/drift"
+
+# Error volume (incident window ±10 min)
+error_volume:
+  amr06:
+    total_entries: 9395
+    amcl_max_jump: 12
+    path_planning_failed: ~8
+    blocked_goal_error55: ~5
+    dwa_no_reachable_goal: 3
+    nav_failed_aborted: 1
+    invalid_nav_feedback_warn: ~10
+    recovery_behavior_failed: 1
+  gbc:
+    agent_6_immobile: 4
+    cancel_requested: 1
+
+# Causal chain (preliminary)
+causal_chain:
+  - step: 1
+    what: "Incomplete 3D mapping at alcbrk001 creates 'white areas' in the map"
+    source: ticket_description (F7)
+  - step: 2
+    what: "AMCL particle filter gets false high-confidence matches in white areas"
+    source: L2 issue cause + AMCL jump detections (F1)
+  - step: 3
+    what: "Particles jump beyond max threshold — 12 'Max jump detection reached' errors in 5 minutes"
+    source: Loki amr06 logs (F1)
+  - step: 4
+    what: "PoseValidityTracker triggers localization recovery, navigation suspended"
+    source: Loki amr06 logs (F2)
+  - step: 5
+    what: "ManualLocalization entered — operator must manually set pose"
+    source: Loki amr06 logs (F3)
+  - step: 6
+    what: "Manual pose set incorrectly — robot resumes in wrong area of warehouse"
+    source: Loki pose data comparison (F4)
+  - step: 7
+    what: "Path planning fails repeatedly because believed position doesn't match physical reality"
+    source: Loki error logs (F5)
+  - step: 8
+    what: "AMR6 moves toward grey area instead of designated Loading/Unloading spots"
+    source: Ticket description + Loki pose data
+  - step: 9
+    what: "GBC detects immobility, cancels and re-routes"
+    source: Loki gbc logs (F6)

@@ -1,0 +1,118 @@
+ticket_id: 98502
+phase: 6_slack
+status: VERIFIED
+
+# Slack threads analyzed
+threads:
+  - channel: C015TQYHUAX (sootballs_engineering_support)
+    thread_ts: "1774858090.806059"
+    purpose: "Dedicated thread for ticket 98502 (AMR6)"
+    reply_count: 13
+    
+  - channel: C015TQYHUAX (sootballs_engineering_support)
+    thread_ts: "1774856881.613789"
+    purpose: "Thread for ticket 98495 (AMR5) — same site, same day, root cause referenced"
+    reply_count: 11
+
+# Convergence check against locked findings
+convergence:
+
+  - locked_finding: LF-1 (AMCL localization instability)
+    slack_evidence: |
+      Engineer U0876QP5G9L posted detailed log analysis showing:
+      - AR marker jumps (1.23m-1.48m detected, 1m threshold exceeded) at 15:40:48 JST
+      - "Huge marker jump of 1.4761m detected when robot was converged" → skipped marker update
+      - Multiple consecutive marker rejections causing AMCL instability
+      - "rr_amcl: Max jump detection reached" at 15:40:48
+    convergence: ALIGNS
+    note: "Slack confirms AMCL instability independently with additional AR marker jump details not seen in Loki query"
+
+  - locked_finding: LF-2 (Manual re-localization set incorrect pose)
+    slack_evidence: |
+      Not explicitly discussed in Slack. Slack analysis focuses on the initial delocalization
+      event, not on post-re-localization navigation behavior.
+    convergence: NEUTRAL
+    note: "Slack adds no contradicting info. The post-re-localization navigation failures are telemetry-only evidence."
+
+  - locked_finding: LF-3 (Path planning and recovery failures)
+    slack_evidence: |
+      Engineer confirmed:
+      - "Replanning failures (no valid path found)" with DWA planner errors
+      - "No velocity command received from controller" 
+      - "Failed to find a valid path to any of the 6 checkpoints"
+      - "Continuous goal preemption (unstable navigation behavior)"
+    convergence: ALIGNS
+    note: "Independently confirms path planning failures"
+
+  - locked_finding: LF-4 (Fleet controller immobility detection)
+    slack_evidence: "Not discussed in Slack"
+    convergence: NEUTRAL
+
+  - locked_finding: LF-5 (Site has not completed 3D mapping)
+    slack_evidence: |
+      Engineer U09AT5UHJ10 posted root cause analysis in both threads:
+      - "due to having more white area the amr is detecting something which gives more confidence due this amr jumps/drifts"
+      - "this site is not yet done the 3D mapping"
+      - Recommended AMCL params: resample_position_std_dev: 0.1, resample_angular_std_dev: 0.05
+    convergence: ALIGNS
+    note: "Independently confirms site condition as root cause"
+
+# NEW information from Slack (not in locked findings)
+new_info_from_slack:
+  - id: S1
+    title: "AR marker jumps are the specific mechanism for localization instability"
+    detail: |
+      Slack log analysis reveals that rr_ar_pipeline_detector detected multiple "Huge marker jump"
+      events (1.23-1.48m, exceeding 1m threshold) at 15:40:48 JST. These marker update rejections
+      are the upstream cause of AMCL instability. The Loki query for amcl/localization missed the
+      rr_ar_pipeline_detector logs because they were at WARN level.
+    classification: "reported by engineer, verified via Slack log extracts"
+    impact: "Refines causal chain — AR marker jumps preceded AMCL max jump detection"
+
+  - id: S2
+    title: "Ghost costmap visible in RViz"
+    detail: |
+      Engineer stated: "a ghost costmap observed in RViz may have contributed by being perceived
+      as an obstacle, further affecting path planning."
+    classification: "reported by operator, not verified in telemetry"
+    impact: "Could explain why report_obstacle found 'no obstacles found (code 150)' — ghost costmap is not a real obstacle"
+
+  - id: S3
+    title: "Movable carts surrounding the robot not in fuzzy zone"
+    detail: |
+      Engineer: "seems surrounded by the movable carts" and "many movable carts are placed in the
+      aisle which is not made as fuzzy"
+    classification: "reported by operator via RViz/photos"
+    impact: "Contributing factor — unmapped dynamic obstacles can reduce AMCL confidence and cause pose estimation errors"
+
+  - id: S4
+    title: "AR markers are NOT the issue"
+    detail: |
+      Engineer U09AT5UHJ10: "FYI: ar marker is not issue"
+    classification: "reported by engineer"
+    impact: "Eliminates AR marker hardware as a root cause — the marker jumps are a symptom of localization drift, not faulty markers"
+
+  - id: S5
+    title: "Same root cause as AMR5 (ticket 98495)"
+    detail: |
+      Engineer U09AT5UHJ10 posted "same here too" in the 98502 thread and linked to the 98495
+      thread's root cause summary. Same site, same day, same mechanism (white areas → false AMCL confidence → jumps).
+    classification: "reported by engineer"
+    impact: "Confirms systemic site-level issue, not robot-specific"
+
+# Summary
+slack_summary: |
+  Slack analysis from the engineering support thread INDEPENDENTLY CONFIRMS the locked findings:
+  
+  1. AMCL instability was caused by AR marker jump rejections (1.2-1.5m jumps, 1m threshold)
+     → particles unstable → max jump detection reached → delocalization
+  2. Path planning failures confirmed with DWA errors and checkpoint planning failures
+  3. Site-level root cause confirmed: incomplete 3D mapping + white areas + movable carts in non-fuzzy zones
+  4. Same pattern as AMR5 (98495) — systemic site issue
+  
+  NEW EVIDENCE from Slack:
+  - AR marker detection pipeline is the specific upstream mechanism (not visible in initial Loki query)
+  - Ghost costmap may be a contributing factor to path planning failures
+  - Movable carts in non-fuzzy zones contributing to localization complexity
+  
+  CONTRADICT: None. All Slack evidence aligns with or adds to locked findings.

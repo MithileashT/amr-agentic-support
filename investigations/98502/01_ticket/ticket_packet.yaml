@@ -1,0 +1,92 @@
+ticket_id: 98502
+project: sootballs-rops
+product: sootballs_amr
+mode: full  # --full (deep mode)
+
+# Ticket metadata
+title: "Incident Ticket (after hypercare)-Alcon Baraki alcbrk001-Medium-AMR6 move toward to Idle, Loading & Unloading area"
+type: "Incident Ticket (after hypercare)"
+state: "Wait for Customer/CS Responce"
+priority: Medium
+sla: "B (Performance Down)"
+escalation: true
+tags: ["engineering_support", "primary_support", "SB_L2_Support"]
+
+# Site and robot
+site: alcbrk001
+site_name: "Alcon Baraki"
+robot_name: AMR6
+robot_hostname: amr06
+hw_version: "Gen3 v3"
+sw_version: "3.5.1"
+
+# Timeline
+incident_datetime: "2026-03-30T15:41:00+09:00"
+incident_datetime_utc: "2026-03-30T06:41:00Z"
+incident_epoch_ms: 1774853660000
+created_date: "2026-03-30T08:06:24Z"
+
+# People
+created_by: "Vaseekaran SL"
+assigned_to: "Takahiro Harumoto"
+l1_pic: "Hikaru Saito"
+l2_pic: "Sunil Kumar"
+author: "Hikaru Saito"
+
+# Problem description
+subject: "AMR6 move toward to Idle, Loading & Unloading area"
+expected_behavior: "AMR6 moved to Idle, Loading & Unloading area"
+current_behavior: "AMR6 moved toward to the grey area instead of Idle, Loading & Unloading area"
+location: "Waiting, Loading & Unloading spot"
+background: "this site is not yet done the 3D mapping"
+
+# L2 preliminary cause (context only, NOT findings)
+l2_issue_cause: "due to having more white area the amr is detecting the something which gives more confidence due this amr jumps/drifts"
+
+# L2 recovery recommendation (context only)
+recovery_actions:
+  - "make the movable cart parking area in proper fuzzy area"
+  - "Better to add the ar markers in the marked area also"
+  - "for better localization as Aniket Pokale san suggested rr_amcl_config: resample_position_std_dev: 0.1, resample_angular_std_dev: 0.05"
+
+# Grafana
+grafana_link: null  # Not provided in ticket
+
+# Slack
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1774918249993349?thread_ts=1774856881.613789&cid=C015TQYHUAX"
+slack_channel: C015TQYHUAX  # sootballs_engineering_support
+slack_thread_ts: "1774856881.613789"
+
+# Attachments (from ADO)
+attachments: []
+
+# Rosbag URLs (from ticket description — console.rapyuta.io URLs)
+rosbag_links:
+  - source: ticket_description
+    url: "https://console.rapyuta.io/devices/ee406616-a14f-4c14-96cf-4ac835ceaf70/manage?org=org-gphdqpaoluvkxqehdnzrhjpb&p=project-d32fc7qa26lc738voacg&size=10&page=1&sort=-createdAt&search=&status=&logId=fileupload-d752dgj32upc73b6cd9g"
+    device_id: "ee406616-a14f-4c14-96cf-4ac835ceaf70"
+    log_id: "fileupload-d752dgj32upc73b6cd9g"
+    org_id: "org-gphdqpaoluvkxqehdnzrhjpb"
+    project_id: "project-d32fc7qa26lc738voacg"
+    filename: "amr06-alc-brk-001-2026_03_30_15_15_02-2026_03_30_16_00_02.tar.xz"
+    robot_match: true   # filename contains amr06 → matches AMR6
+    time_coverage: true  # 15:15-16:00 covers incident at 15:41
+    validated: true
+  - source: ticket_description
+    url: "https://console.rapyuta.io/devices/d48c0584-14a7-483b-bc71-6fc55bd7369b/manage?org=org-gphdqpaoluvkxqehdnzrhjpb&p=project-d32fc7qa26lc738voacg&size=10&page=1&sort=-createdAt&search=&status=&logId=fileupload-d752dmj32upc73b6cdb0"
+    device_id: "d48c0584-14a7-483b-bc71-6fc55bd7369b"
+    log_id: "fileupload-d752dmj32upc73b6cdb0"
+    org_id: "org-gphdqpaoluvkxqehdnzrhjpb"
+    project_id: "project-d32fc7qa26lc738voacg"
+    filename: "edge01-alc-brk-001-2026_03_30_14_50_18-2026_03_30_16_25_22.tar.xz"
+    robot_match: false   # edge01, not amr06
+    time_coverage: true  # 14:50-16:25 covers incident at 15:41
+    validated: false      # edge logs, not rosbag — useful for context
+
+# Domain classification
+domain: robot
+primary_log_agents: ["log-system", "log-rosbag"]
+reason: "AMR navigation/localization issue — robot moved to wrong area, AMCL jump/drift suspected"
+
+# Relations
+relations: []  # None found in ticket

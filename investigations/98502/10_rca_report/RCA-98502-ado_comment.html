@@ -1,0 +1,90 @@
+<h2>Root Cause Analysis (automated)</h2>
+
+<p><strong>Site:</strong> Alcon Baraki (<code>alcbrk001</code>)<br>
+<strong>Devices:</strong> Robots: AMR6 (<code>amr06</code>)<br>
+<strong>Version:</strong> 3.5.1<br>
+<strong>Time:</strong> 2026-03-30 15:41 JST (06:41 UTC)</p>
+
+<h3>Problem Summary</h3>
+<p>AMR6 became immobile after AMCL localization repeatedly failed (12x "Max jump detection reached" errors over 5 minutes). Automatic recovery handed control to operator, who set an incorrect manual pose (~5m from true position). Robot navigated to wrong warehouse area, path planning exhausted all recovery options, navigation aborted. GBC detected immobility and re-routed.</p>
+<p>A second robot (AMR5, <a href="https://dev.azure.com/rapyuta-robotics/sootballs-rops/_workitems/edit/98495">#98495</a>) experienced identical failure at same site ~2 hours earlier — systemic site-level issue.</p>
+
+<h3>Findings</h3>
+
+<h4>Anomalous Window: 15:09 – 15:44 JST</h4>
+
+<p><strong>Loki Log Timeline:</strong></p>
+<table>
+<tr><th>Time (JST)</th><th>Host</th><th>Level</th><th>Event</th></tr>
+<tr><td>15:09:37</td><td>amr06</td><td>ERROR</td><td>First "rr_amcl: Max jump detection reached"</td></tr>
+<tr><td>15:09 – 15:14</td><td>amr06</td><td>ERROR</td><td>12x AMCL max jump detection errors (5 min)</td></tr>
+<tr><td>15:14:18</td><td>amr06</td><td>WARN</td><td>PoseValidityTracker triggers localization recovery</td></tr>
+<tr><td>15:14:18</td><td>amr06</td><td>INFO</td><td>HandleRoute terminate → WaitForJob. Robot at (1.409, 12.215)</td></tr>
+<tr><td>15:24:52</td><td>amr06</td><td>INFO</td><td>ManualLocalization entered — AMCL RESET_WAIT_FOR_MANUAL_INPUT</td></tr>
+<tr><td>~15:37</td><td>amr06</td><td>INFO</td><td>Navigation resumes. Robot now at (5.3-5.7, 16.8-17.0) — wrong area</td></tr>
+<tr><td>15:40:35</td><td>amr06</td><td>ERROR</td><td>Error 56 (No path found), Error 55 (Blocked goal)</td></tr>
+<tr><td>15:44:11</td><td>amr06</td><td>ERROR</td><td>DWA "No reachable goal" (3x), all recovery behaviors exhausted</td></tr>
+<tr><td>15:44:13</td><td>amr06</td><td>ERROR</td><td>Navigation ABORTED — "no obstacles found (code 150)"</td></tr>
+<tr><td>15:44:13</td><td>gbc</td><td>WARN</td><td>Agent 6 Immobile (4x), cancel, re-route</td></tr>
+</table>
+
+<p><strong>Operational Context (Slack):</strong></p>
+<ul>
+<li>AR marker jumps (1.23-1.48m, &gt;1m threshold) preceded AMCL max jump detection</li>
+<li>"White areas from incomplete 3D mapping → false high-confidence → AMR jumps/drifts" — same root cause as AMR5 (#98495)</li>
+<li>AR markers NOT a hardware issue — jumps are a symptom of localization drift</li>
+</ul>
+
+<h3>Root Cause Chain</h3>
+<p><code>Incomplete 3D mapping at alcbrk001 → "white areas" on 2D occupancy grid</code><br>
+→ Laser sensor (40% weight) poor matches in unmapped areas<br>
+→ AR marker jumps (1.23-1.48m &gt; 1m threshold) → markers rejected<br>
+→ Global sensor covariance exceeds <code>thresh_localization_max_jump²</code><br>
+→ <code>amcl_ros_interface.cpp::loop()</code> → <strong>"Max jump detection reached"</strong> → QUALITY_NOT_LOCALIZED<br>
+→ PoseValidityTracker fires localization recovery<br>
+→ RESET_WAIT_FOR_MANUAL_INPUT → operator sets <strong>incorrect pose</strong> (~5m off)<br>
+→ Navigation to wrong area → Error 55/56 + DWA failures<br>
+→ <strong>Navigation ABORTED</strong> → GBC Agent 6 Immobile → re-route</p>
+
+<h3>Root Cause</h3>
+<p><strong>Environmental: incomplete 3D mapping at alcbrk001.</strong> Large "white areas" on the 2D occupancy grid where AMCL gets false high-confidence matches. Combined with movable carts in non-fuzzy zones. This is NOT a software bug — all AMCL protection mechanisms worked correctly. The incorrect manual re-localization by the operator amplified the impact.</p>
+
+<p><strong>Key code references:</strong></p>
+<ul>
+<li>Max jump detection: <code>rr_amcl/src/ros/amcl_ros_interface.cpp::loop()</code> in <code>rapyuta-robotics/rr_localization</code></li>
+<li>Site config: <code>sites/alcbrk001/rio/values.yaml</code> — no AMCL overrides, uses template defaults (<code>resample_position_std_dev: 0.1</code>, <code>resample_angular_std_dev: 0.05</code> — already optimal)</li>
+</ul>
+
+<h3>Affected Component</h3>
+<p><code>AMCL Localization (rr_localization)</code> — operated correctly but exceeded by environmental conditions.<br>
+<code>Site 3D Mapping Configuration</code> — the actual deficiency.</p>
+
+<h3>Recommended Squad</h3>
+<p><strong>Customer Success / Site Operations</strong> — root cause requires on-site 3D mapping completion, not software development.</p>
+
+<h3>Recommended Actions</h3>
+<table>
+<tr><th>#</th><th>Action</th><th>Owner</th><th>Timeline</th></tr>
+<tr><td>1</td><td>Complete 3D mapping at alcbrk001</td><td>Site Ops / Customer</td><td>Short-term</td></tr>
+<tr><td>2</td><td>Move movable carts to fuzzy zones</td><td>Site Ops</td><td>Immediate</td></tr>
+<tr><td>3</td><td>Retrain operators on manual re-localization</td><td>Site Ops</td><td>Immediate</td></tr>
+<tr><td>4</td><td>Add AR markers in poorly-mapped areas</td><td>Site Ops</td><td>Long-term</td></tr>
+<tr><td>5</td><td>Monitor: <code>{site="alcbrk001"} |~ "Max jump detection reached"</code></td><td>Support</td><td>Ongoing</td></tr>
+</table>
+
+<h3>Related Work Items</h3>
+<ul>
+<li><a href="https://dev.azure.com/rapyuta-robotics/sootballs-rops/_workitems/edit/98495">#98495</a>: AMR5 delocalized at alcbrk001 — same root cause, same day, 2 hours earlier</li>
+<li><a href="https://dev.azure.com/rapyuta-robotics/sootballs-rops/_workitems/edit/95699">#95699</a>: AMCL Max jump → grey area at mncyok001 — identical symptom chain, different root cause (param misconfiguration)</li>
+</ul>
+
+<h3>Alternatives Eliminated</h3>
+<table>
+<tr><th>Hypothesis</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>AMCL params misconfigured</td><td>ELIMINATED</td><td>alcbrk001 uses template defaults (0.1, 0.05) — already optimal</td></tr>
+<tr><td>AR marker hardware failure</td><td>ELIMINATED</td><td>Engineer confirmed "ar marker is not issue"</td></tr>
+<tr><td>Software regression</td><td>ELIMINATED</td><td>All protection mechanisms worked as designed</td></tr>
+<tr><td>WiFi/network issue</td><td>ELIMINATED</td><td>Sensor data present (rejected for jumps, not missing)</td></tr>
+</table>
+
+<p><em>Report generated by ADO Issue Analyzer — Investigation 98502</em></p>

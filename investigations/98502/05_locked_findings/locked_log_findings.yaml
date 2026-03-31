@@ -1,0 +1,133 @@
+ticket_id: 98502
+phase: 5_locked_findings
+locked_at: "2026-03-30T09:00:00Z"
+status: LOCKED  # These findings are immutable. Slack can VERIFY or ADD — never OVERRIDE.
+
+# Unified Timeline (chronological, from telemetry only)
+unified_timeline:
+  - time_jst: "15:09:37"
+    source: Loki/amr06
+    event: "AMCL max jump detection starts (first of 12 occurrences)"
+    
+  - time_jst: "15:09:40 - 15:14:10"
+    source: Loki/amr06
+    event: "12x AMCL max jump detection errors over ~5 minutes — particle filter completely unstable"
+    
+  - time_jst: "15:14:18"
+    source: Loki/amr06
+    event: "PoseValidityTracker triggers localization recovery — navigation cancelled"
+    
+  - time_jst: "15:14:18"
+    source: Loki/amr06
+    event: "Robot stops at (1.409, 12.215) — HandleRoute terminate → WaitForJob"
+    
+  - time_jst: "15:24:52"
+    source: Loki/amr06
+    event: "ManualLocalization entered — AMCL reset to WAIT_FOR_MANUAL_INPUT"
+    
+  - time_jst: "15:25:37"
+    source: Loki/amr06
+    event: "AMCL still waiting — 'Initial pose not set yet'"
+    
+  - time_jst: "15:25:37 - ~15:37:00"
+    source: inference
+    event: "GAP — operator manually set pose (no explicit log of pose set event)"
+    
+  - time_jst: "~15:37:00"
+    source: Loki/amr06
+    event: "Navigation resumes — robot pose now at ~(5.3-5.7, 16.8-17.0), different area from pre-delocalization (1.4, 12.2)"
+    
+  - time_jst: "15:37:00 - 15:40:35"
+    source: Loki/amr06
+    event: "Multiple navigation attempts with repeated cancellations — large angle errors (82-166°) and distance errors (2.9-5.2m)"
+    
+  - time_jst: "15:40:35"
+    source: Loki/amr06
+    event: "Path planning failures begin — Error 56 (No path found), Error 55 (Blocked goal)"
+    
+  - time_jst: "15:44:11"
+    source: Loki/amr06
+    event: "DWA planner: 'No reachable goal could be found' (3x) — all recovery behaviors exhausted"
+    
+  - time_jst: "15:44:13"
+    source: Loki/amr06
+    event: "Navigation ABORTED — 'report_obstacle found no obstacles (code 150)'"
+    
+  - time_jst: "15:44:13"
+    source: Loki/gbc
+    event: "Agent 6 marked Immobile (4x), route cancelled and re-routed"
+    
+  - time_jst: "15:44:17"
+    source: Loki/amr06+gbc
+    event: "New route dispatched — robot at (6.995, 12.576), navigating to spot 59"
+
+# Locked Findings (immutable)
+locked_findings:
+  
+  primary_finding:
+    id: LF-1
+    title: "AMCL localization instability caused by incomplete 3D mapping at alcbrk001"
+    summary: >
+      AMR06 experienced severe AMCL particle filter instability at site alcbrk001 (Alcon Baraki),
+      with 12 'Max jump detection reached' errors over 5 minutes (15:09-15:14 JST). 
+      The jump detection threshold was repeatedly exceeded, indicating the particle filter was
+      unable to converge on a stable pose estimate.
+    evidence_sources: ["Loki/amr06 AMCL logs", "Ticket description (incomplete 3D mapping)"]
+    confidence: HIGH
+
+  contributing_findings:
+    - id: LF-2
+      title: "Manual re-localization likely set incorrect pose"
+      summary: >
+        After automatic localization recovery and manual intervention (15:24:52 JST),
+        the robot's reported pose shifted from (1.4, 12.2) to (5.3-5.7, 16.8-17.0).
+        Subsequent navigation showed persistent large angle errors (82-166°) and distance errors
+        (2.9-5.2m) to goals, indicating the manual pose was significantly incorrect.
+        This caused the robot to navigate toward the "grey area" instead of designated spots.
+      evidence_sources: ["Loki/amr06 nav goal logs", "Loki/amr06 cancel logs with pose data"]
+      confidence: HIGH
+      
+    - id: LF-3
+      title: "Path planning and recovery behaviors failed to recover"
+      summary: >
+        From 15:40:35 to 15:44:13 JST, the nav stack exhausted all recovery options:
+        Error 55 (Blocked goal), Error 56 (No path found), DWA "No reachable goal" (3x),
+        all 3 recovery behaviors (conservative_reset, aggressive_reset, report_obstacle) failed.
+        Notably, report_obstacle found NO actual obstacles (code 150), confirming the issue was
+        not physical obstruction but incorrect localization causing costmap-reality mismatch.
+      evidence_sources: ["Loki/amr06 nav error logs", "Loki/amr06 recovery behavior logs"]
+      confidence: HIGH
+      
+    - id: LF-4
+      title: "Fleet controller detected immobility and re-routed"
+      summary: >
+        GBC detected Agent 6 as immobile (4 consecutive reports), cancelled the route,
+        and dispatched a new route. This is the expected fleet-level response to a stuck robot.
+      evidence_sources: ["Loki/gbc logs"]
+      confidence: HIGH
+
+  site_condition:
+    id: LF-5
+    title: "Site alcbrk001 has not completed 3D mapping"
+    summary: >
+      Per the ticket: "this site is not yet done the 3D mapping". Without 3D mapping,
+      the 2D map has excessive 'white areas' (unmapped open space) where AMCL can get
+      false high-confidence matches, leading to particle jumps and localization drift.
+      This is a structural site-level issue, not a software bug.
+    evidence_sources: ["Ticket description", "L2 preliminary analysis (context only)"]
+    confidence: HIGH
+
+# Error baseline comparison
+error_baseline:
+  note: "No 24h baseline queried — focused on incident window. AMCL jump detections are abnormal under any baseline."
+  incident_window_amcl_jumps: 12
+  expected_normal: 0
+
+# Evidence coverage
+evidence_categories:
+  grafana_loki: true       # ✓ Rich data from amr06 + gbc
+  grafana_tempo: false     # Not queried (Elasticsearch backend for AMR)
+  rosbag: false            # Available but not downloaded (Phase 4 shortcut — Loki sufficient)
+  code_trace: false        # Not yet (Phase 7)
+  slack: false             # Not yet (Phase 6 — after Halt Gate 2)
+  similar_tickets: false   # Quarantined (Phase 8)

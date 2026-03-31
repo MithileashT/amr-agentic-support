@@ -1,0 +1,68 @@
+<div>
+<h2>RCA — Ticket 97635: TASK_RECOVERY_LOCATION_VALIDATION_FAILURE (Error 2002)</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-03-23 14:47 JST (05:47 UTC)</td></tr>
+<tr><td><b>Site</b></td><td>Honda Logicom Kasugai (hlcksg001)</td></tr>
+<tr><td><b>Robot</b></td><td>Agent 2, Agent 19 (of 20 AMRs, SW 3.6.0-rc10)</td></tr>
+<tr><td><b>Error</b></td><td>Error 2002 — TASK_RECOVERY_LOCATION_VALIDATION_FAILURE</td></tr>
+<tr><td><b>Confidence</b></td><td>HIGH (0.90)</td></tr>
+<tr><td><b>Priority</b></td><td>Medium (escalated)</td></tr>
+<tr><td><b>Recovery</b></td><td>Full reboot + manual task recovery</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p><b>Map ID renumbered 0→1 during 3.6.0-rc10 deployment.</b> <code>route_manager.cpp:222</code> hardcodes <code>map_id=0</code> for new agents. GBC requests Map 0 data → <b>404 Not Found</b>. Agents 2 &amp; 19 had active pre-update tasks referencing Map 0 → LBC cannot validate locations → infinite recovery loop. <code>task_recovery_timeout=999999999</code> (~31.7 years) prevents timeout escape.</p>
+
+<h3>Causal Chain</h3>
+<ol>
+<li>3.6.0-rc10 deployment uploads site map as <b>id=1</b> (was id=0)</li>
+<li><code>route_manager</code> initializes with <code>map_before = 0</code> for new agents (hardcoded)</li>
+<li><code>GET /v1/map/0/layer/localization → 404 Not Found</code> — <b>smoking gun</b></li>
+<li><code>graph_managers[0]</code> never initializes → "Map 0 still waiting on graph and/or regions"</li>
+<li>18/20 agents reconnect, switch to Map 1, recover normally</li>
+<li>Agents 2 &amp; 19 had active pre-update tasks referencing Map 0</li>
+<li>LBC cannot validate task locations → <code>task_recovery_completed</code> stays <code>false</code></li>
+<li><code>agent_item.cpp:229-233</code> logs "waiting for task recovery" every 10s, returns early</li>
+<li><code>task_recovery_timeout=999999999</code> → no timeout escape → <b>infinite loop for 2+ hours</b></li>
+</ol>
+
+<h3>Five Whys</h3>
+<table>
+<tr><th>#</th><th>Why?</th><th>Answer</th></tr>
+<tr><td>1</td><td>Error 2002?</td><td>LBC could not validate task locations against Map 0 — got 404</td></tr>
+<tr><td>2</td><td>Map 0 → 404?</td><td>Deployment uploaded site map as <b>ID 1</b>, Map 0 no longer exists</td></tr>
+<tr><td>3</td><td>GBC requesting Map 0?</td><td><code>route_manager.cpp:222</code> hardcodes <code>map_before = 0</code> — doesn't query GWM</td></tr>
+<tr><td>4</td><td>No auto-recovery?</td><td><code>task_recovery_timeout = 999999999</code> = no timeout; <code>agent_item.cpp</code> just loops</td></tr>
+<tr><td>5</td><td>Only 2 agents?</td><td>Only they had <b>active tasks from before the update</b> referencing Map 0</td></tr>
+</table>
+
+<h3>Source Code Trace</h3>
+<table>
+<tr><th>File</th><th>Line</th><th>Issue</th></tr>
+<tr><td><code>route_manager.cpp</code></td><td>L222</td><td>Hardcodes <code>map_id=0</code> for new agents</td></tr>
+<tr><td><code>route_manager.cpp</code></td><td>L829-830</td><td>"Map %zu still waiting on graph" → silent loop</td></tr>
+<tr><td><code>agent_item.cpp</code></td><td>L226-233</td><td>"waiting for task recovery" loop with no independent timeout</td></tr>
+<tr><td><code>task_recovery_handler.cpp</code></td><td>L113-119</td><td><code>isRecoveryPossible()</code> — checks GWM readiness</td></tr>
+</table>
+
+<h3>Evidence Summary</h3>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Confidence</th></tr>
+<tr><td>Loki: GWM</td><td>Map upload at 05:47:42Z as id=1; <code>GET /v1/map/0/layer/localization → 404</code> at 05:51:57Z</td><td>High</td></tr>
+<tr><td>Loki: GBC</td><td>"Map 0 still waiting" + agents 2 &amp; 19 in recovery loop 05:51–07:59 UTC (2+ hours)</td><td>High</td></tr>
+<tr><td>Code: route_manager.cpp:222</td><td>Hardcoded <code>map_before = 0</code></td><td>High</td></tr>
+<tr><td>Code: agent_item.cpp:226-233</td><td>Infinite waiting loop with no timeout escape</td><td>High</td></tr>
+</table>
+
+<h3>Recommendations</h3>
+<ul>
+<li><b>L2 Fix:</b> <code>route_manager.cpp:222</code> — query GWM for available map ID, not hardcoded 0</li>
+<li><b>L3 Fix:</b> Add ERROR logging when map layer request returns 404</li>
+<li><b>L4 Fix:</b> Set <code>task_recovery_timeout</code> to ~300s (not 999999999)</li>
+<li><b>Preflight:</b> Add post-deployment validation — confirm GBC can reach map localization layer</li>
+</ul>
+
+<h3>Squad</h3>
+<p><b>Primary:</b> Sootballs Development (GBC/Routing) | <b>Classification:</b> Software Bug (hardcoded map ID + infinite timeout)</p>
+</div>

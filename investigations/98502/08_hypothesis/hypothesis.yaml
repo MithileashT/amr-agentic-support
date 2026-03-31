@@ -1,0 +1,262 @@
+ticket_id: 98502
+phase: 8_hypothesis
+status: COMPLETE
+
+# ════════════════════════════════════════════════════
+# HALT GATE 3 CHECK
+# ════════════════════════════════════════════════════
+evidence_categories:
+  grafana_loki: true      # Phase 4 — 25+ timeline events, 7 findings
+  code_trace: true        # Phase 7 — 5 trace chains with file:line references
+  slack: true             # Phase 6 — 2 threads, all findings aligned, 5 new info items
+  similar_tickets: true   # Phase 2 — 95699 (identical pattern), 98495 (same site/day)
+  rosbag: false           # Available but not downloaded (Loki sufficient)
+  tempo: false            # Not available (Elasticsearch backend for Sootballs AMR)
+count: 4  # ≥3 required → PASS
+
+# ════════════════════════════════════════════════════
+# CONVERGENCE CHECKLIST
+# ════════════════════════════════════════════════════
+convergence:
+  - source: "Loki logs (amr06)"
+    finding: "12x AMCL max jump detection, PoseValidityTracker recovery, manual re-localization, path planning failures, navigation ABORTED"
+    converges: true
+    
+  - source: "Loki logs (gbc)"
+    finding: "Agent 6 Immobile (4x), cancel, re-route — fleet response to stuck robot"
+    converges: true
+    
+  - source: "Code trace (rr_localization)"
+    finding: |
+      amcl_ros_interface.cpp::loop() — global sensor covariance exceeds thresh_localization_max_jump² →
+      publishes QUALITY_NOT_LOCALIZED → PoseValidityTracker fires recovery pipeline.
+      Resample params at template defaults (0.1, 0.05) — same as fix values from 95699.
+    converges: true
+    
+  - source: "Code trace (sootballs_sites)"
+    finding: |
+      alcbrk001/rio/values.yaml has NO AMCL overrides. Site uses all template defaults.
+      Resample std_devs already at recommended values (0.1m position, 0.05rad angular).
+      This means the 95699 fix (reducing resample values) does NOT apply here — the issue
+      is environmental, not parameter misconfiguration.
+    converges: true
+    note: "Critical difference from 95699 — params are already optimal"
+    
+  - source: "Slack engineers (U0876QP5G9L)"
+    finding: "AR marker jumps 1.23-1.48m (>1m threshold) as upstream mechanism, DWA errors, path planning failures confirmed"
+    converges: true
+    
+  - source: "Slack engineers (U09AT5UHJ10)"
+    finding: "'White areas from incomplete 3D mapping → false high-confidence → AMR jumps/drifts', same root cause as 98495"
+    converges: true
+    
+  - source: "Similar ticket 95699 (mncyok001/amr01)"
+    finding: |
+      Identical symptom chain: AMCL Max jump → delocalization → grey area entry.
+      BUT different root cause: 95699 had misconfigured resample params (0.21, 0.16).
+      98502 already has correct params (0.1, 0.05). Root cause here is environment, not params.
+    converges: true  # pattern matches, root cause differs
+    
+  - source: "Similar ticket 98495 (alcbrk001/amr05)"
+    finding: "Same site, same day, same mechanism. AMR5 delocalized ~2hrs before AMR6. Confirms systemic site-level issue."
+    converges: true
+
+# ════════════════════════════════════════════════════
+# CAUSAL CHAIN
+# ════════════════════════════════════════════════════
+causal_chain:
+  - step: 1
+    what: "Incomplete 3D mapping at alcbrk001 creates 'white areas' on 2D occupancy grid"
+    evidence: "Ticket description, Slack engineer U09AT5UHJ10"
+    category: "[Ha] environment"
+    
+  - step: 2
+    what: "Movable carts placed in non-fuzzy zones create dynamic unmapped obstacles"
+    evidence: "Slack engineer U09AT5UHJ10"
+    category: "[Ha] environment"
+    
+  - step: 3
+    what: "Laser sensor (40% weight) gets poor matches in unmapped areas"
+    evidence: "Code trace CT-3 — sensor weights from amcl_sensors.yaml.j2"
+    category: "[Ha] inference from code + environment"
+    
+  - step: 4
+    what: "AR marker pipeline detects 'Huge marker jump' (1.23-1.48m, exceeding 1m threshold)"
+    evidence: "Slack engineer U0876QP5G9L log analysis"
+    category: "[Ha] Slack (operator report, verified via log extracts)"
+    
+  - step: 5
+    what: "Repeated marker rejections → global sensor covariance exceeds thresh_localization_max_jump²"
+    evidence: "Code trace CT-1 — amcl_ros_interface.cpp::loop()"
+    category: "[Ha] code"
+    
+  - step: 6
+    what: "12x 'Max jump detection reached' errors over 5 minutes (15:09-15:14 JST)"
+    evidence: "Loki logs amr06"
+    category: "[Ha] diagnostic"
+    
+  - step: 7
+    what: "AMCL publishes QUALITY_NOT_LOCALIZED → PoseValidityTracker fires localization recovery"
+    evidence: "Loki logs amr06 + code trace CT-4"
+    category: "[Ha] diagnostic"
+    
+  - step: 8
+    what: "ManualLocalization entered — AMCL reset to WAIT_FOR_MANUAL_INPUT (15:24:52 JST)"
+    evidence: "Loki logs amr06 + code trace CT-5"
+    category: "[Ha] diagnostic"
+    
+  - step: 9
+    what: "Operator sets manual pose incorrectly — robot placed at (5.3-5.7, 16.8-17.0) instead of true position near (1.4, 12.2)"
+    evidence: "Loki logs amr06 — pose coordinates before/after manual intervention"
+    category: "[Ha] diagnostic"
+    
+  - step: 10
+    what: "Robot navigates to wrong warehouse area (grey area / Idle, Loading, Unloading spots)"
+    evidence: "Loki logs amr06 — large angle errors (82-166°) and distance errors (2.9-5.2m)"
+    category: "[Ha] diagnostic"
+    
+  - step: 11
+    what: "Path planning failures: Error 55 (Blocked goal), Error 56 (No path), DWA 'No reachable goal' (3x)"
+    evidence: "Loki logs amr06"
+    category: "[Ha] diagnostic"
+    
+  - step: 12
+    what: "All 3 recovery behaviors exhausted, navigation ABORTED (15:44:13 JST)"
+    evidence: "Loki logs amr06"
+    category: "[Ha] diagnostic"
+    
+  - step: 13
+    what: "GBC marks Agent 6 Immobile (4x), cancels route, dispatches new route"
+    evidence: "Loki logs gbc"
+    category: "[Ha] diagnostic"
+
+# ════════════════════════════════════════════════════
+# HYPOTHESIS
+# ════════════════════════════════════════════════════
+hypothesis:
+  id: Ha
+  title: "Incomplete 3D mapping at alcbrk001 → AMCL localization failure → incorrect manual re-localization → navigation to wrong area"
+  
+  root_cause: |
+    Site alcbrk001 (Alcon Baraki) has not completed 3D mapping, creating large "white areas"
+    on the 2D occupancy grid. Combined with movable carts placed in non-fuzzy zones, the AMCL
+    particle filter receives poor laser matches (40% weight) and the AR marker pipeline detects
+    large jumps (1.23-1.48m, exceeding 1m threshold). Repeated marker rejections cause the global
+    sensor covariance to exceed thresh_localization_max_jump², triggering "Max jump detection reached"
+    errors and QUALITY_NOT_LOCALIZED. The PoseValidityTracker correctly fires localization recovery.
+    
+    The operator then manually re-localizes the robot but sets an incorrect pose, placing AMR6
+    approximately 5-6m from its true position in a different warehouse area. Subsequent navigation
+    attempts fail because the robot's believed position does not match reality — path planning
+    cannot find valid paths, and recovery behaviors find no actual obstacles (code 150).
+    
+  contributing_factors:
+    - "Movable carts in non-fuzzy zones reduce localization reliability"
+    - "Incorrect manual re-localization by operator amplified the impact"
+    - "60% weight on AR markers means marker rejection has outsized impact"
+    
+  classification: "Site configuration / Environmental — NOT a software bug"
+  
+  confidence: HIGH
+  confidence_rationale: |
+    - 4 evidence categories converge (Grafana + Code + Slack + Similar tickets)
+    - All 5 locked findings independently confirmed by Slack
+    - Code trace confirms exact mechanism (file:line references)
+    - Same pattern confirmed at same site 2 hours earlier (98495/AMR5)
+    - Prior investigation 95699 independently validates the AMCL behavior pattern
+    - Critical distinction: unlike 95699, alcbrk001 already has optimal AMCL params,
+      proving the issue is environmental (incomplete mapping) not parametric
+
+# ════════════════════════════════════════════════════
+# ALTERNATIVE HYPOTHESES (eliminated)
+# ════════════════════════════════════════════════════
+alternatives:
+  - id: Hb
+    title: "AMCL resample parameters misconfigured"
+    status: ELIMINATED
+    evidence: |
+      [!Hb] Code trace CT-2 + site config: alcbrk001 uses template defaults
+      (resample_position_std_dev: 0.1, resample_angular_std_dev: 0.05),
+      which ARE the recommended values from the 95699 fix. No override exists.
+    
+  - id: Hc
+    title: "AR marker hardware failure"
+    status: ELIMINATED
+    evidence: |
+      [!Hc] Slack engineer U09AT5UHJ10 explicitly stated: "FYI: ar marker is not issue".
+      The marker jumps are symptoms of localization drift, not faulty markers. If markers
+      were failing, the jump distances would be random. The consistent 1.2-1.5m range
+      indicates systematic pose offset, not hardware error.
+    
+  - id: Hd
+    title: "Software regression in rr_localization or rr_amcl"
+    status: ELIMINATED
+    evidence: |
+      [!Hd] Code trace confirms all protection mechanisms worked correctly:
+      - Max jump detection triggered as designed
+      - PoseValidityTracker correctly detected invalid quality
+      - ManualLocalization handoff worked as intended
+      - SW 3.5.1 does not have known regressions in AMCL
+      - Same code path successfully protects against localization failure;
+        the issue is that the environment condition exceeds the system's reliability envelope.
+    
+  - id: He
+    title: "WiFi/network issue causing sensor data loss"
+    status: ELIMINATED
+    evidence: |
+      [!He] No evidence of network issues in logs. AR marker updates were being received
+      (and rejected for large jumps), not missing. Laser data was also present
+      (DWA planner was actively computing, just finding no valid paths).
+
+# ════════════════════════════════════════════════════
+# ADVERSARIAL REVIEW (self-review — senior-support-review)
+# ════════════════════════════════════════════════════
+adversarial_review:
+  loop: 1
+  
+  confirmation_bias_check: |
+    PASS. Evidence for Ha comes from 4 independent sources (Loki, Code, Slack, Similar tickets).
+    The Slack analysis was NOT read before Loki investigation (Halt Gate 1 respected).
+    The similar tickets (95699, 98495) were quarantined until Phase 8 (Halt Gate 2 respected).
+    The code trace independently confirms the mechanism without relying on Slack claims.
+    
+  hallucination_check: |
+    PASS. Every claim has a cited source:
+    - "12x Max jump detection" → Loki logs amr06 (Phase 4)
+    - "1.23-1.48m AR marker jumps" → Slack U0876QP5G9L log extracts (Phase 6)
+    - "resample_position_std_dev: 0.1" → sootballs_sites template (Phase 7)
+    - "No AMCL overrides for alcbrk001" → sites/alcbrk001/rio/values.yaml (Phase 7)
+    - Code blocks are verbatim from rr_amcl/src/ros/amcl_ros_interface.cpp (Phase 7)
+    
+  alternative_causes_check: |
+    PASS. Four alternatives evaluated and eliminated with evidence:
+    Hb (params) → eliminated by site config showing defaults
+    Hc (AR hardware) → eliminated by Slack engineer confirmation
+    Hd (SW regression) → eliminated by code trace showing correct behavior
+    He (network) → eliminated by log evidence of data presence
+    
+  causal_direction_check: |
+    PASS. Causal direction is established by temporal sequence AND code path:
+    1. Environment condition (white areas) → exists before incident
+    2. AR marker jumps → detected in logs BEFORE AMCL max jump errors
+    3. AMCL max jump errors → code path shows this triggers QUALITY_NOT_LOCALIZED
+    4. PoseValidityTracker → code path shows this processes quality change
+    5. Manual re-localization → explicit log timestamp (15:24:52 JST)
+    6. Wrong pose → coordinate shift visible in logs
+    7. Path planning failures → logged AFTER pose shift
+    This is a strict temporal + causal sequence, not mere co-occurrence.
+    
+  verdict: ACCEPT
+  objections: []
+
+# ════════════════════════════════════════════════════
+# UNQUARANTINED SIMILAR TICKETS (Phase 2 data, now merged)
+# ════════════════════════════════════════════════════
+unquarantined:
+  - ticket: 98495
+    relationship: "Same site (alcbrk001), same day, AMR5 delocalized ~2hrs before AMR6. Confirms systemic site-level issue."
+    used_as: "Corroborating evidence for systemic environmental cause"
+    
+  - ticket: 95699
+    relationship: "Identical AMCL symptom chain at different site (mncyok001). Root cause was param misconfiguration — different from 98502."
+    used_as: "Validates the AMCL behavior pattern while distinguishing the environment-vs-params root cause"

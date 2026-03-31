@@ -1,0 +1,57 @@
+<div>
+<h2>RCA — Ticket 93839: PGS Premature Assignment — Pickers Arrive Before AMRs</h2>
+
+<table>
+<tr><td><b>Incident Date</b></td><td>2026-02-13 ~11:00 JST</td></tr>
+<tr><td><b>Site</b></td><td>LOGISTEED Kobe (htskob001)</td></tr>
+<tr><td><b>Robot</b></td><td>All AMRs (41 active, SW 3.5.2-rc2)</td></tr>
+<tr><td><b>Error</b></td><td>Pickers assigned to AMRs still traveling — arrive before robots</td></tr>
+<tr><td><b>Confidence</b></td><td>HIGH (0.85)</td></tr>
+<tr><td><b>Priority</b></td><td>Medium</td></tr>
+<tr><td><b>Recovery</b></td><td>Issue stopped occurring by 2/24; ticket closed 3/5</td></tr>
+</table>
+
+<h3>Root Cause</h3>
+<p><b>Duplicate PGS guide display bug in <code>servicing_tracker.cpp</code></b> (Bug 94072 / PR #5705). When picker taps "Proceed", <code>markGuideReceived()</code> does NOT set <code>_is_navigating = true</code> → system re-displays guide → PGS solver may assign to a different, still-traveling AMR.</p>
+
+<h3>Causal Chain</h3>
+<ol>
+<li>Picker finishes pick → AMR transitions to next task</li>
+<li>PGS solver assigns picker to AMR-B at pick spot</li>
+<li>"Proceed" displayed → picker taps → <code>markGuideReceived()</code> called</li>
+<li><code>_is_navigating</code> stays <code>false</code> (BUG — missing assignment)</li>
+<li>System re-displays guide → new solver result may point to AMR-C (different, still-traveling robot)</li>
+<li>Picker follows duplicate "Proceed" for AMR-C → arrives before the robot</li>
+</ol>
+
+<h3>Five Whys</h3>
+<table>
+<tr><th>#</th><th>Why?</th><th>Answer</th></tr>
+<tr><td>1</td><td>Picker arrived before AMR?</td><td>Duplicate PGS guide reassigned picker to a still-traveling robot</td></tr>
+<tr><td>2</td><td>Why duplicate guide?</td><td><code>_is_navigating</code> not set → system re-checks and re-displays</td></tr>
+<tr><td>3</td><td>Why not set?</td><td><code>markGuideReceived()</code> missing <code>_is_navigating = true</code> (bug)</td></tr>
+<tr><td>4</td><td>Why not caught earlier?</td><td>Race condition — only manifests at scale with 41 robots + high pick volume</td></tr>
+<tr><td>5</td><td>Why not fixed?</td><td>PR #5705 merged to devel (Oct 2025) but <b>not in 3.5.2-rc2</b> release</td></tr>
+</table>
+
+<h3>Evidence Summary</h3>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Confidence</th></tr>
+<tr><td>ADO #93839</td><td>Picker assigned to traveling AMR, ~11:00 JST</td><td>High</td></tr>
+<tr><td>ADO #94072 (Bug)</td><td>Same day: AMR08+AMR09 double Proceed display</td><td>High</td></tr>
+<tr><td>Code: servicing_tracker.cpp</td><td><code>markGuideReceived()</code> missing <code>_is_navigating = true</code></td><td>High</td></tr>
+<tr><td>PR #5705</td><td>Fix: adds <code>_is_navigating = true</code> — in 3.6.0, not 3.5.2-rc2</td><td>High</td></tr>
+<tr><td>Loki (current)</td><td>"serviced without reservation" events still occurring on 3.5.2-rc2</td><td>High</td></tr>
+<tr><td>ADO #97433</td><td>SW update to 3.6.0 planned April 7-10 (includes fix)</td><td>High</td></tr>
+</table>
+
+<h3>Recommendations</h3>
+<ul>
+<li><b>Long-term fix:</b> SW Update 3.6.0 (Ticket 97433, April 7-10) includes PR #5705</li>
+<li><b>Additional:</b> Add hard cutoff in <code>getCost()</code> — reject assignments where picker_wait_time > 45s</li>
+<li><b>Monitoring:</b> Track "serviced without reservation" rate after 3.6.0 deployment</li>
+</ul>
+
+<h3>Squad</h3>
+<p><b>Primary:</b> Sootball Solution | <b>Classification:</b> Software Bug (PGS state management)</p>
+</div>

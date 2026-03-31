@@ -1,0 +1,18 @@
+ticket_id: 98502
+
+similar_tickets:
+  - ticket_id: 98495
+    title: "Incident Ticket (after hypercare)-Alcon Baraki alcbrk001-Medium-AMR5 was delocalized."
+    state: "Wait for Customer/CS Responce"
+    site: alcbrk001
+    robot: AMR5
+    sw_version: "3.5.1"
+    incident_time: "2026-03-30 13:34 JST"
+    similarity: HIGH
+    reason: "Same site (alcbrk001), same day (2026-03-30), same SW (3.5.1), related localization issue (delocalized vs wrong navigation). Both share the same Slack engineering support thread (ts: 1774856881.613789)."
+    relation_type: none  # Not linked in ADO, but should be
+    notes: "98495 = AMR5 delocalized at 13:34 JST. 98502 = AMR6 wrong area at 15:41 JST. Two different robots, same site, ~2 hours apart. Likely same root cause (localization quality at alcbrk001)."
+
+# QUARANTINE: These results are stored but NOT used until Phase 8.
+# Similar tickets must not bias the independent log investigation.
+quarantined: true

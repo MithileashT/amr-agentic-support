@@ -1,0 +1,114 @@
+ticket_id: 98502
+phase: 9_impact
+status: COMPLETE
+
+# Impact Assessment — PM-Robot evaluation
+domain: robot (Navigation/Localization)
+
+# ════════════════════════════════════════════════════
+# SEVERITY × REACH × FREQUENCY → PRIORITY
+# ════════════════════════════════════════════════════
+
+severity:
+  score: 3  # out of 4
+  rationale: |
+    Robot became immobile for ~30 minutes (15:14 to ~15:44 JST). Navigation fully blocked.
+    Required manual operator intervention (manual re-localization via RViz).
+    GBC auto-recovery (re-route) eventually restored fleet operation.
+    No safety incident, no physical damage, no data loss.
+    Severity 3: service interruption requiring human intervention, but not site-wide outage.
+
+reach:
+  score: 2  # out of 4
+  rationale: |
+    Affected 1 robot (AMR6) out of 14 at alcbrk001. Fleet continued operating.
+    However, a second robot (AMR5, ticket 98495) was affected the same day by the
+    same root cause, making it 2/14 = 14% of fleet affected.
+    Even so, site operations not halted — warehouse work continued with remaining 12 AMRs.
+
+frequency:
+  score: 3  # out of 4
+  rationale: |
+    Two incidents at alcbrk001 in the same day (AMR5 at 13:34 JST, AMR6 at 15:41 JST).
+    This indicates the issue is actively recurring, not a one-off.
+    Root cause (incomplete 3D mapping) is persistent — will continue affecting robots
+    operating in unmapped areas until 3D mapping is completed.
+    Score 3: recurring, multiple occurrences per day at this site.
+
+# Overall Priority Calculation
+# Severity(3) × Reach(2) × Frequency(3) = 18/64
+# Mapped to: P3 (3 business days SLA)
+priority: P3
+priority_rationale: |
+  The issue is site-specific (alcbrk001 only) and environmental (incomplete 3D mapping).
+  It causes individual robot downtime of ~30 min per incident, not a fleet-wide outage.
+  However, the recurring nature (2x same day) and need for operator intervention elevate
+  it above P4. It does not warrant P2 because:
+  - Only 2 of 14 robots affected
+  - Fleet operations continued
+  - GBC auto-recovery partially mitigated the impact
+  - Root cause is known (site mapping) with a clear remediation path
+
+# ════════════════════════════════════════════════════
+# AFFECTED COMPONENT
+# ════════════════════════════════════════════════════
+affected_component:
+  primary: "AMCL Localization (rr_localization)"
+  secondary: "AR Marker Pipeline (rr_ar_pipeline_detector)"
+  tertiary: "Site 3D Mapping Configuration"
+  note: |
+    The software components (AMCL, AR pipeline) operated correctly — they detected
+    and responded to the environmental condition as designed. The actual fix is
+    operational (completing 3D mapping at alcbrk001), not a code change.
+
+# ════════════════════════════════════════════════════
+# RECOMMENDED SQUAD
+# ════════════════════════════════════════════════════
+recommended_squad:
+  primary: "Customer Success / Site Operations"
+  rationale: |
+    Root cause is environmental: incomplete 3D mapping at customer site alcbrk001.
+    Remediation requires on-site work (3D scanning, cart relocation, zone configuration),
+    not software development. The squad registry does not have a Sootballs-specific mapping,
+    so this should be routed to the team responsible for site operations and customer support.
+  secondary: "Navigation (Localization)"
+  secondary_rationale: |
+    If AMCL parameter tuning is needed as a short-term mitigation (e.g., adjusting
+    thresh_localization_max_jump or sensor weights for this site), the Localization team
+    would own that change in sootballs_sites/sites/alcbrk001/ config.
+
+# ════════════════════════════════════════════════════
+# REMEDIATION
+# ════════════════════════════════════════════════════
+remediation:
+  immediate:
+    - action: "Retrain operators on manual re-localization procedure"
+      rationale: "Incorrect manual pose amplified the incident. Operators should verify pose accuracy in RViz after setting."
+    - action: "Move movable carts to fuzzy zones at alcbrk001"
+      rationale: "Slack engineer recommendation. Reduces dynamic obstacle interference with localization."
+      
+  short_term:
+    - action: "Complete 3D mapping at alcbrk001"
+      rationale: "Root cause. Eliminates the 'white areas' that cause AMCL instability."
+      owner: "Site operations / Customer"
+      
+  long_term:
+    - action: "Consider adding AR markers in poorly-mapped areas"
+      rationale: "Would provide additional global sensor evidence in areas where laser matching is poor."
+    - action: "Monitor for recurrence with Loki query"
+      query: '{site="alcbrk001", deployment_name=~"amr.*"} |~ "Max jump detection reached"'
+      rationale: "Track if incidents continue after 3D mapping completion."
+
+# ════════════════════════════════════════════════════
+# RELATED TICKETS
+# ════════════════════════════════════════════════════
+related_tickets:
+  - id: 98495
+    site: alcbrk001
+    robot: AMR5
+    relationship: "Same root cause, same day, 2 hours earlier"
+    
+  - id: 95699
+    site: mncyok001
+    robot: amr01
+    relationship: "Identical AMCL symptom chain, different root cause (param misconfiguration vs environment)"
