@@ -1,0 +1,44 @@
+investigation_id: 98746
+phase: 6
+
+slack_thread:
+  channel: "C015TQYHUAX"
+  thread_ts: "1774941555.334999"
+  url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1774941555334999"
+
+engineer_observations:
+  - user: "U07F404FKUY"
+    timestamp: "1774942214"
+    observation: "there are lidar points present almost inside the robot footprint"
+    convergence: "ALIGNS with F2 (phantom obstacles persist after costmap clear) — independently confirms lidar noise inside footprint"
+
+  - user: "U07F404FKUY"
+    timestamp: "1774942686"
+    observation: "it appears to be that the rear lidar is detecting these red lidar points. Asked to check lidar position or dirt/debris."
+    convergence: "ALIGNS with F3 (issue moves with robot) — independently confirms REAR lidar as the source sensor. Engineer suspects physical contamination (dirt/debris)."
+
+  - user: "U07F404FKUY"
+    timestamp: "1774942894"
+    observation: "these noisy lidar points detected appears to be consistent throughout all the rosbags"
+    convergence: "ALIGNS with F5 (chronic pattern) — independently confirms the noise is persistent across the entire recording session, not intermittent."
+
+convergence_summary:
+  aligned: 3
+  contradicted: 0
+  new_info: 1
+  new_info_details:
+    - "Engineer specifically identified REAR lidar as the source sensor — Loki logs did not distinguish front vs rear lidar"
+    - "Engineer visually confirmed lidar points INSIDE robot footprint in rosbag visualization"
+
+verification_result: |
+  Slack engineer analysis INDEPENDENTLY CONFIRMS all locked log findings:
+  - F2 (phantom obstacles from continuous source) → Confirmed: lidar points inside footprint
+  - F3 (issue at multiple positions → onboard sensor) → Confirmed: rear lidar detected as source
+  - F5 (chronic pattern) → Confirmed: consistent across all rosbags
+  
+  Slack ADDS (not overrides):
+  - Specific sensor: REAR lidar (not identified from Loki alone)
+  - Visual confirmation: lidar scan points appear inside the robot's physical footprint
+  - Suspected cause: dirt, debris, or misalignment on rear lidar
+
+confidence_boost: "Locked findings F2, F3, F5 independently verified by engineer rosbag analysis"

@@ -1,0 +1,25 @@
+similar_tickets:
+  - id: 81412
+    title: "Incident - Skater Yamatokoriyama sktytk001 - many robots 'Navigation is not possible due to an obstacle'"
+    site: "sktytk001"
+    state: "Closed"
+    created: "2025-09-24"
+    related_ticket: 81080
+    sw_change_ticket: 81635
+    similarity: "Same error message - navigation impossible due to obstacle"
+    quarantine_status: "QUARANTINED - results not used until Phase 8"
+
+  - id: 53004
+    title: "ラピュタナビのAMRエラー一覧情報更新 (AMR error list update)"
+    site: "nhatkn001"
+    state: "Pending"
+    similarity: "Reference only — documents error code mapping: PLANNER_NO_PATH_FOUND, MOVE_BASE_OSCILLATION, CONTROLLER_OSCILLATION all map to the same Japanese error message"
+    quarantine_status: "QUARANTINED - reference only"
+
+error_code_mapping:
+  message: "障害物があるため、ナビゲートできません (Navigation is impossible due to an obstacle)"
+  possible_codes:
+    - "PLANNER_NO_PATH_FOUND"
+    - "MOVE_BASE_OSCILLATION"
+    - "CONTROLLER_OSCILLATION"
+  note: "Logs will confirm which specific error code applies to this incident"

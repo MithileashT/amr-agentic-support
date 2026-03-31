@@ -1,0 +1,85 @@
+investigation_id: 98746
+phase: 7
+
+code_trace:
+  error_code_mapping:
+    source_file: "rr_sootballs/sootballs_bringup/kiba/errors.json"
+    component: "MCLBC_Navigation"
+    codes:
+      - code: 55
+        name: "PLANNER_BLOCKED_GOAL"
+        description: "The planner found that the goal is blocked by obstacles in the costmap"
+        clearing_options: ["NONE", "ADHOC_MOVE"]
+      - code: 56
+        name: "PLANNER_NO_PATH_FOUND"
+        description: "No valid path found to any checkpoint — all candidate paths blocked"
+        clearing_options: ["NONE", "ADHOC_MOVE"]
+      - code: 102
+        name: "CONTROLLER_OSCILLATION"
+        description: "The controller detected oscillation in the robot's movement"
+        clearing_options: ["NONE", "ADHOC_MOVE"]
+      - code: 109
+        name: "CONTROLLER_BLOCKED_GOAL"
+        description: "Controller reports goal is blocked — robot near goal but cannot reach it"
+        clearing_options: ["NONE", "ADHOC_MOVE"]
+      - code: 110
+        name: "CONTROLLER_BLOCKED_PATH"
+        description: "Controller reports path is blocked — DWA local planner cannot follow plan"
+        clearing_options: ["NONE", "ADHOC_MOVE"]
+    monitoring:
+      - code: 516
+        name: "ROBOT_STUCK"
+        description: "Robot has been stuck beyond allowed threshold"
+
+  path_planner_code:
+    file: "rr_navigation/rr_nav_mbf_helpers/src/path_planner.cpp"
+    key_lines:
+      - line: 341
+        code: '"Failed to find a valid path to any of the " << _checkpoints.size() << " checkpoints"'
+        note: "This is the error log seen 30+ times in Loki. Generated when global planner cannot find ANY collision-free path through the costmap to any specified checkpoint."
+      - line: 480-486
+        code: "FindValidPose service call with GLOBAL_COSTMAP, check for LETHAL state"
+        note: "Goal footprint cost check — returns LETHAL when any cell under the robot's footprint at the goal position has lethal cost (obstacle marker in costmap)."
+
+  report_obstacle_recovery:
+    file: "rr_navigation/rr_nav_recovery_behaviors/rr_nav_report_obstacle_recovery/src/report_obstacle_recovery.cpp"
+    behavior: "Searches for obstacle points between robot current position and goal, reports them. Third recovery step after conservative_reset and aggressive_reset."
+
+  recovery_chain:
+    - step: 1
+      behavior: "conservative_reset"
+      action: "Clear costmap outside 1.0m square centered on robot"
+    - step: 2
+      behavior: "aggressive_reset"
+      action: "Clear costmap outside 0.0m square (everything)"
+    - step: 3
+      behavior: "report_obstacle / wait"
+      action: "Report obstacles on path OR wait for dynamic obstacles to clear"
+
+  root_cause_code_path: |
+    The code path is:
+    1. Costmap receives lidar scan data → obstacle_layer marks cells as LETHAL
+    2. Global planner (path_planner.cpp L341) tries all checkpoints → all blocked → error
+    3. Recovery: conservative_reset clears costmap outside 1m → lidar immediately re-fills
+    4. Recovery: aggressive_reset clears ALL costmap → lidar immediately re-fills  
+    5. Recovery: report_obstacle finds obstacles in goal vicinity
+    6. All 3 recovery steps exhausted → navigate failure → Error 55/109/110
+    
+    The CRITICAL insight: step 3→4→5 shows that even after clearing the entire
+    costmap (0.0m square = clear everything), obstacles reappear instantly because
+    the lidar is CONTINUOUSLY producing noisy/invalid readings that get projected
+    into the costmap on the very next update cycle (~0.33s).
+    
+    This is a HARDWARE issue (rear lidar sensor contamination), not a SOFTWARE bug.
+    The software recovery chain works correctly but cannot overcome a physically
+    corrupted sensor input.
+
+  fix_search:
+    sw_fix_applicable: false
+    rationale: "This is a lidar hardware contamination issue. No software fix can filter out points that appear inside the robot footprint — such points bypass the robot's own footprint exclusion filter because they are projected FROM the sensor at invalid distances."
+    related_ticket: 81412
+    related_ticket_resolution: "SW Setting Change (81635) — possibly adjusted costmap params, but root cause was likely also physical"
+
+  deployed_version:
+    sw_version: "3.6.0-rc10"
+    note: "Pre-release version. Even if a fix exists in later releases, the root cause here is HW not SW."

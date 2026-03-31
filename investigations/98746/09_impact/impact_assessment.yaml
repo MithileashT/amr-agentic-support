@@ -1,0 +1,49 @@
+investigation_id: 98746
+phase: 9
+
+impact_assessment:
+  severity: 3  # Single robot, non-permanent, self-recovered
+  reach: 1     # 1 AMR out of 20 at hlcksg001
+  frequency: 2  # Recurring during session, but not persistent after recovery
+
+  priority: P3
+  priority_rationale: "Single robot affected, no permanent damage, self-recovered after unspecified time. However, the root cause (physical contamination) may recur and affect operations."
+
+  operational_impact:
+    affected_robots: 1
+    total_robots_at_site: 20
+    downtime_minutes: ~45  # 04:02-04:47 UTC, intermittent navigation failures
+    task_impact: "AMR13 unable to complete navigation tasks during affected window. Tote printing also failed (unknown region error)."
+    customer_impact: "Glory customer reported issue, requested investigation by 4/1 deadline"
+    escalation: true
+
+  sla: "B (Performance Down)"
+  sla_met: "TBD — investigation within deadline"
+
+  recommended_actions:
+    immediate:
+      - action: "Physical inspection and cleaning of AMR13 rear LiDAR sensor lens"
+        owner: "Field Engineer at hlcksg001"
+        priority: L1
+      - action: "Check rear LiDAR mounting/alignment after cleaning"
+        owner: "Field Engineer at hlcksg001"
+        priority: L1
+
+    short_term:
+      - action: "Add rear LiDAR to preventive maintenance checklist for Honda Logicom Kasugai"
+        owner: "FE Team"
+        priority: L2
+      - action: "Verify AMR13 navigation is normal after cleaning"
+        owner: "L2 Support"
+        priority: L2
+
+    long_term:
+      - action: "Consider adding LiDAR self-diagnostics — detect when scan points consistently appear inside robot footprint and alert before navigation failure"
+        owner: "Navigation Squad"
+        priority: L4
+      - action: "Investigate if costmap can filter out scan points that project inside robot footprint (currently these bypass exclusion)"
+        owner: "Navigation Squad"
+        priority: L3
+
+  squad_recommendation: "Field Engineers"
+  squad_rationale: "Root cause is hardware contamination requiring physical intervention. No software fix applicable."

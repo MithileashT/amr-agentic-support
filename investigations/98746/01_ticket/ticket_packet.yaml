@@ -1,0 +1,74 @@
+ticket_id: 98746
+title: "Incident - Honda Logicom Kasugai - AMR13 / エラー表示が出て動かない事があった"
+type: "Incident/インシデント"
+state: "Investigating Bug or Spec"
+priority: "High"
+sla: "B (Performance Down)"
+area_path: "sootballs-rops\\3rd Party - Glory\\①GLORY Incident インシデント"
+created_date: "2026-03-31T04:54:47.657Z"
+assigned_to: "Takahiro Harumoto"
+l2_support: "shreenidhi balaji"
+
+site:
+  name: "Honda Logicom Kasugai"
+  code: "hlcksg001"
+  loki_site_label: "hlcksg001"
+
+robot:
+  name: "AMR13"
+  hostname: "amr13"
+  amr_number: 13
+  hw_version: "Gen3 v3"
+  sw_version: "3.6.0-rc10"
+  product_type: "Gen3 v3"
+
+incident:
+  description: "Navigation is impossible due to an obstacle. Please remove the obstacle — but no physical obstacle present (phantom obstacle)"
+  description_jp: "AMR移動時に「障害物がある為ナビゲート出来ません。障害物を取り除いて下さい」と表示。AMR周りに障害物なし。"
+  date_time_local: "2026-03-31 13:37 JST"
+  date_time_utc: "2026-03-31T04:37:00Z"
+  recovery: "Continued use without issue afterward"
+  recovery_jp: "その後は問題なく継続使用中"
+
+domain: "robot"
+domain_rationale: "Navigation/costmap error — PLANNER_NO_PATH_FOUND or CONTROLLER_OSCILLATION or MOVE_BASE_OSCILLATION"
+
+slack_url: "https://rapyuta-robotics.slack.com/archives/C015TQYHUAX/p1774941555334999"
+slack_channel: "C015TQYHUAX"
+slack_thread_ts: "1774941555.334999"
+
+rosbag_links:
+  - source: "ticket_description + slack_engineering_support"
+    thread_ts: "1774941573.085449"
+    url: "https://console.rapyuta.io/devices/a1723579-61e6-4a45-819a-7a7529ad8004/manage?org=org-gphdqpaoluvkxqehdnzrhjpb&p=project-vjeapbqqgaatyubtwbfkjtyt&size=10&page=1&sort=-createdAt&search=&status=&logId=fileupload-d75l8ab32upc73b6ge8g"
+    device_id: "a1723579-61e6-4a45-819a-7a7529ad8004"
+    log_id: "fileupload-d75l8ab32upc73b6ge8g"
+    org_id: "org-gphdqpaoluvkxqehdnzrhjpb"
+    project_id: "project-vjeapbqqgaatyubtwbfkjtyt"
+    filename: "amr13-hlc-ksg-001-2026_03_31_13_06_39-2026_03_31_13_56_02.tar.xz"
+    robot_match: true
+    time_coverage: true
+    validated: true
+  - source: "ticket_description + slack_engineering_support"
+    thread_ts: "1774941573.085449"
+    url: "https://console.rapyuta.io/devices/fd492a93-ad03-46ea-87f9-b3dbbf1ce5aa/manage?org=org-gphdqpaoluvkxqehdnzrhjpb&p=project-vjeapbqqgaatyubtwbfkjtyt&size=10&page=1&sort=-createdAt&search=&status=&logId=fileupload-d75l8ib32upc73b6ge90"
+    device_id: "fd492a93-ad03-46ea-87f9-b3dbbf1ce5aa"
+    log_id: "fileupload-d75l8ib32upc73b6ge90"
+    org_id: "org-gphdqpaoluvkxqehdnzrhjpb"
+    project_id: "project-vjeapbqqgaatyubtwbfkjtyt"
+    filename: "edge01-hlc-ksg-001-2026_03_31_12_59_06-2026_03_31_13_57_25.tar.xz"
+    robot_match: false  # edge server log, not AMR13
+    time_coverage: true
+    validated: true
+
+similar_tickets_quarantined:
+  - id: 81412
+    title: "Incident - Skater Yamatokoriyama sktytk001 - many robots 'Navigation is not possible due to an obstacle'"
+    state: "Closed"
+    note: "QUARANTINED - do not use until Phase 8"
+
+tags:
+  - engineering_support
+  - glory_incidents
+  - primary_support
+  - SB_L2_Support

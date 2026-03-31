@@ -1,0 +1,1304 @@
+{
+  "data": [
+    {
+      "timestamp": "\"1774932409908191553\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932409.908013244] [ERROR] [ros.rr_nav_server.navigate]: Error 55: Blocked goal\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409908076641\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932409.907936283] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 69.764, 31.746, 0.931; distance to goal: 0.062, angle to goal: -0.931\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394293476755\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932394.293387937] [ERROR] [ros.rr_nav_server.navigate]: Error 109: Blocked Goal\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394293435886\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932394.293312563] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 69.766, 31.683, 2.049; distance to goal: 0.009, angle to goal: -2.049\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932416552573690\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932416.552498585] [ INFO] [ros.lbc.onTerminate]: Navigation terminated\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932416223931156\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932416.223864744] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932416223460931\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932416.223387897] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932416222180140\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932416.222110705] [ INFO] [ros.sootballs_alica_base.ServicingTracker]: Robot requested navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932416221229529\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932416.221131610] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932416220864282\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932416.220749142] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932415930819769\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932415.930695843] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: NavigationRecovery, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932415930780661\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932415.930609954] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Behaviour: NavigationRecovery, result: Success\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409924374978\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932409.924306745] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: NavigationRecovery, status: run\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409924260707\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932409.924181451] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: NavigationRecovery, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409923971407\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932409.923916031] [ INFO] [ros.lbc.onTerminate]: Navigation terminated\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409923620005\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932409.923580174] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409923561687\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932409.923498748] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Behaviour: DoNavigation, result: Failure\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409609439514\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932409.609342061] [ INFO] [ros.rr_nav_report_obstacle_recovery]: Obstacle request successfully received.\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932408609171349\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932408.609130244] [ INFO] [ros.rr_nav_report_obstacle_recovery.ReportObstacleRecovery]: trying to find obstacles between [69.764140, 31.745570] and [69.775002, 31.684999]\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932408609100653\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932408.609031829] [ INFO] [ros.rr_nav_report_obstacle_recovery.ReportObstacleRecovery]: seems that the last path planning was successful...\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932408608011247\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932408.607920860] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior report_obstacle (3/3) for error code 55 (Blocked goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932408208043196\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932408.207961333] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior aggressive_reset (2/3) for error code 55 (Blocked goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932407508141302\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932407.507995285] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior conservative_reset (1/3) for error code 55 (Blocked goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932406606177468\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932406.606046097] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932405406153988\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932405.406084062] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior wait (3/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932404406219743\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932404.406124018] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior aggressive_reset (2/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932401806213229\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932401.806117891] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior conservative_reset (1/4) for error code 110 (Blocked path)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932400236422442\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932400.236368101] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior aggressive_reset (2/3) for error code 55 (Blocked goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932399791643999\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932399.791597378] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior conservative_reset (1/3) for error code 55 (Blocked goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932399306352810\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932399.306170359] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior conservative_reset (1/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932398503336950\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932398.503285941] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: run\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932398503256592\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932398.503197048] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397412266447\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.412191238] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397411166181\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.410981815] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397408896264\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.408790185] [ INFO] [ros.sootballs_alica_base.ServicingTracker]: Robot requested navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397407459960\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.407314717] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397407088564\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.406957822] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397312530050\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.312378584] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: NavigationRecovery, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932397312407402\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932397.312285835] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Behaviour: NavigationRecovery, result: Success\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394309081482\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932394.309037909] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: NavigationRecovery, status: run\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394308971270\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932394.308909695] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: NavigationRecovery, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394308677784\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932394.308603391] [ INFO] [ros.lbc.onTerminate]: Navigation terminated\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394308237168\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932394.308078017] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394308119560\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932394.307948548] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Behaviour: DoNavigation, result: Failure\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932392991492124\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932392.991379385] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932391691614057\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932391.691487419] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior wait (3/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932390591657743\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932390.591483305] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior aggressive_reset (2/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932389491580557\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932389.491483753] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior conservative_reset (1/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932388489997690\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932388.489869483] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932383987973284\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932383.987882612] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932383186831360\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932383.186741930] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932382685241093\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932382.685021737] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932381183462292\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932381.183345186] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932378181306866\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932378.181150548] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377771808106\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.771709158] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: run\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377771706908\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.771610874] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377633182446\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.633062466] [ INFO] [ros.sootballs_alica_base.InfoTracker]: navigation location changed: spot_id=11\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377595058755\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.595022897] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377594684151\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.594640883] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377593560292\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.593502434] [ INFO] [ros.sootballs_alica_base.ServicingTracker]: Robot requested navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377592723863\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.592637488] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377592217309\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.592093823] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377490598376\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.490516201] [ INFO] [ros.rr_nav_server.navigate]: Cancel requested, stopping current navigation; current_pose: (72.046, 30.944, 0.724), goal: (67.525, 33.385, 1.570); Angle error: 48.475 [deg]; y-offset: 4.823 [m]; distance to goal: 5.138 [m]\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377436585780\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.436505065] [ INFO] [ros.lbc.onTerminate]: Navigation terminated\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377436436196\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.436365339] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377436302390\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.436210381] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Behaviour: DoNavigation, result: Unknown\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932377389158200\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932377.389053586] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932376385847589\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932376.385689366] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932375483421307\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932375.483291275] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932374580877842\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932374.580760753] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932369879928166\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932369.879857611] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932366878954932\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932366.878885004] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932365478162258\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932365.478104403] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932363477264716\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932363.477186040] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932360576338348\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932360.576274890] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932359975505144\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932359.975445287] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932356471920752\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932356.471784463] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: run\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932356471737734\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932356.471636051] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354934710627\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.934619936] [ INFO] [ros.sootballs_alica_base.InfoTracker]: navigation location changed: spot_id=2\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354780204216\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.780131779] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354779074601\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.778992968] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354777617654\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.777543185] [ INFO] [ros.sootballs_alica_base.ServicingTracker]: Robot requested navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354776690597\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.776625794] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: PrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354776425274\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.776316393] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: ExecutePrepareNavigation, status: init\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354735643297\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.735548783] [ INFO] [ros.rr_nav_server.navigate]: Cancel requested, stopping current navigation; current_pose: (70.522, 14.882, 0.844), goal: (70.425, 27.635, 1.441); Angle error: 34.236 [deg]; y-offset: 8.551 [m]; distance to goal: 12.754 [m]\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354652272929\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.652100015] [ INFO] [ros.lbc.onTerminate]: Navigation terminated\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354651902698\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.651779049] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Runnable object: DoNavigation, status: terminate\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932354651623834\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932354.651511023] [ INFO] [ros.alica_ros_proxy.amr13]: [RunnableObject] Behaviour: DoNavigation, result: Unknown\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932348834633638\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932348.834556588] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932338833565205\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932338.833493133] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932337824111919\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932337.824006688] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932335322407917\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932335.322299571] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932334421122251\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932334.421038133] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932330219772521\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932330.219696119] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932328882838114\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932328.882698035] [ INFO] [ros.rr_nav_mbf_helpers.RecoveryBehaviorExecutor]: Executing recovery behavior conservative_reset (1/3) for error code 109 (Blocked Goal)\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932322281322336\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932322.281215839] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932314580120228\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774932314.580048094] [ INFO] [ros.rr_nav_server.navigate]: New goal available: preempting current navigation\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409923875825\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[33m[1774932409.923802107] [ WARN] [ros.lbc.DoNavigate2NavigationRecovery]: Navigation failed.  Attempts 2/3\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "warn",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394308552008\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[33m[1774932394.308383501] [ WARN] [ros.lbc.DoNavigate2NavigationRecovery]: Navigation failed.  Attempts 1/3\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "warn",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932366934939847\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[33m[1774932366.934869253] [ WARN] [ros.lbc.operator()]: Invalid nav feedback, details: Navigation Feedback moved backwards. current progress: 2| previous progress: 2.50931\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "warn",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    }
+  ]
+}

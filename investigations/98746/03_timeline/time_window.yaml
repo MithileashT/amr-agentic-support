@@ -1,0 +1,38 @@
+incident_time:
+  local: "2026-03-31 13:37:00 JST (UTC+9)"
+  utc: "2026-03-31T04:37:00Z"
+  epoch_ms: 1774947420000
+
+investigation_window:
+  start_utc: "2026-03-31T04:27:00Z"
+  end_utc: "2026-03-31T04:47:00Z"
+  start_rfc3339: "2026-03-31T04:27:00Z"
+  end_rfc3339: "2026-03-31T04:47:00Z"
+  duration: "±10 min around incident"
+
+extended_window:
+  start_utc: "2026-03-31T04:07:00Z"
+  end_utc: "2026-03-31T04:57:00Z"
+  start_rfc3339: "2026-03-31T04:07:00Z"
+  end_rfc3339: "2026-03-31T04:57:00Z"
+  duration: "±30 min for slow propagation"
+
+rosbag_coverage:
+  amr13:
+    start_local: "2026-03-31 13:06:39 JST"
+    end_local: "2026-03-31 13:56:02 JST"
+    start_utc: "2026-03-31T04:06:39Z"
+    end_utc: "2026-03-31T04:56:02Z"
+    covers_incident: true
+  edge01:
+    start_local: "2026-03-31 12:59:06 JST"
+    end_local: "2026-03-31 13:57:25 JST"
+    start_utc: "2026-03-31T03:59:06Z"
+    end_utc: "2026-03-31T04:57:25Z"
+    covers_incident: true
+
+loki_query_params:
+  site: "hlcksg001"
+  deployment_name: "amr13"
+  gbc_robot_id: "13"
+  gbc_note: "GBC uses 'agent 13' or 'robot 13' format, not 'amr13'"

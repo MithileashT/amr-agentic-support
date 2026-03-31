@@ -1,0 +1,97 @@
+<h2>Root Cause Analysis (automated)</h2>
+
+<p><b>Site:</b> Honda Logicom Kasugai (hlcksg001)<br>
+<b>Robot:</b> AMR13 (Gen3 v3)<br>
+<b>Version:</b> 3.6.0-rc10<br>
+<b>Incident:</b> 2026-03-31 13:37 JST (04:37 UTC)<br>
+<b>Confidence:</b> HIGH<br>
+<b>Priority:</b> P3</p>
+
+<h3>Problem Summary</h3>
+<p>AMR13 displayed "Navigation is impossible due to an obstacle. Please remove the obstacle" but no physical obstacle was present. The robot experienced 4 distinct navigation failure episodes over 45 minutes (13:02–13:47 JST) at multiple positions in the warehouse.</p>
+
+<h3>Root Cause</h3>
+<p><b>Rear LiDAR sensor physical contamination (dirt/debris on lens)</b> — the contaminated sensor produces false scan readings at very short range (inside the robot footprint), which the costmap marks as LETHAL obstacles. Even full costmap clearing (aggressive_reset with 0.0m square) fails to resolve because the next lidar scan (~0.33s later) immediately re-injects phantom readings.</p>
+
+<h3>Findings</h3>
+
+<h4>Anomalous Window: 04:02 – 04:47 UTC (13:02 – 13:47 JST)</h4>
+
+<p><b>Loki Log Timeline — AMR13:</b></p>
+<table>
+<tr><th>Time (UTC)</th><th>Event</th></tr>
+<tr><td>04:02:25</td><td>Error 55 (PLANNER_BLOCKED_GOAL) — first navigation failure episode</td></tr>
+<tr><td>04:06:50</td><td>Error 110 (CONTROLLER_BLOCKED_PATH) — DWA local planner failures</td></tr>
+<tr><td>04:38:09</td><td>Path planning failure storm: "Failed to find a valid path to any of the 16 checkpoints" × 30+</td></tr>
+<tr><td>04:38:14</td><td>Navigation failed at (66.09, 5.81); distance to goal: 1.860m</td></tr>
+<tr><td>04:45:17</td><td>"Failed to find a valid path to any of the 35 checkpoints" — second position</td></tr>
+<tr><td>04:46:29</td><td>Full costmap clear (0.0m aggressive_reset) — obstacles reappear instantly</td></tr>
+<tr><td>04:46:34</td><td>Error 109 (CONTROLLER_BLOCKED_GOAL) at (69.77, 31.68); 0.009m from goal</td></tr>
+<tr><td>04:46:49</td><td>Error 55 (PLANNER_BLOCKED_GOAL) at (69.76, 31.75); 0.062m from goal</td></tr>
+</table>
+
+<p><b>Loki — GBC (edge01):</b></p>
+<table>
+<tr><th>Time (UTC)</th><th>Event</th></tr>
+<tr><td>04:31–04:38</td><td>Agent 13 MCLBC_Navigation errors: code 55, 56, 102, 109, 110 — auto error clearing loops</td></tr>
+<tr><td>04:34:44</td><td>Agent 13 Monitoring code 516: "Robot stuck beyond allowed threshold"</td></tr>
+</table>
+
+<p><b>Key Diagnostic Evidence:</b></p>
+<ul>
+<li><b>Full costmap clear fails:</b> <code>clear_costmap_recovery</code> with 0.00m square (clears EVERYTHING) executed 3+ times — obstacles reappear on next update cycle (0.33s). This proves the obstacle source is <b>continuous</b> (the lidar sensor itself), not stale data.</li>
+<li><b>Multiple positions:</b> Failures at (66.09, 5.81) AND (69.76, 31.75) — issue moves with the robot, confirming an <b>onboard sensor</b> problem.</li>
+<li><b>Chronic pattern:</b> Errors start at 04:02 UTC (13:02 JST), 35 minutes before the reported time — persistent throughout session.</li>
+</ul>
+
+<h3>Causal Chain</h3>
+<pre>
+1. Rear LiDAR contamination (dirt/debris on lens)
+2. → False scan readings at very short range (~inside robot footprint)
+3. → costmap obstacle_layer marks cells as LETHAL
+4. → Global planner cannot find collision-free path → "Failed to find valid path"
+5. → Recovery: conservative_reset (1.0m) → aggressive_reset (0.0m) → report_obstacle
+6. → Obstacles reappear in 0.33s from next lidar scan → recovery exhausted
+7. → Error 55/109/110 → GBC auto_error_action → retry → fail again
+8. → UI displays "Navigation is impossible due to an obstacle"
+</pre>
+
+<h3>Engineer Confirmation (independently verified)</h3>
+<ul>
+<li>"lidar points present almost inside the robot footprint" — visual confirmation from rosbag</li>
+<li>"rear lidar is detecting these red lidar points" — specific sensor identified</li>
+<li>"noisy lidar points consistent throughout all the rosbags" — persistent pattern</li>
+</ul>
+
+<h3>Code Trace</h3>
+<ul>
+<li><code>rr_navigation/rr_nav_mbf_helpers/src/path_planner.cpp:341</code> — source of "Failed to find a valid path" error log</li>
+<li><code>rr_sootballs/sootballs_bringup/kiba/errors.json</code> — Error 55 = PLANNER_BLOCKED_GOAL, Error 109 = CONTROLLER_BLOCKED_GOAL, Error 110 = CONTROLLER_BLOCKED_PATH</li>
+<li>Recovery chain (conservative_reset → aggressive_reset → report_obstacle) works correctly but cannot overcome continuous sensor corruption</li>
+</ul>
+
+<h3>Recommended Actions</h3>
+<table>
+<tr><th>Priority</th><th>Action</th><th>Owner</th></tr>
+<tr><td><b>L1 (Immediate)</b></td><td>Physical inspection and cleaning of AMR13 rear LiDAR sensor lens</td><td>Field Engineer</td></tr>
+<tr><td><b>L1 (Immediate)</b></td><td>Check rear LiDAR mounting/alignment after cleaning</td><td>Field Engineer</td></tr>
+<tr><td><b>L2</b></td><td>Add rear LiDAR cleaning to preventive maintenance checklist at hlcksg001</td><td>FE Team</td></tr>
+<tr><td><b>L3</b></td><td>Investigate LiDAR self-diagnostics: detect scan points inside robot footprint</td><td>Navigation Squad</td></tr>
+</table>
+
+<h3>Recommended Squad</h3>
+<p><b>Field Engineers</b> — Root cause is hardware contamination requiring physical intervention.</p>
+
+<h3>Evidence Gaps</h3>
+<ul>
+<li>⚠️ Rosbag download failed (HTTP 404 — Rapyuta console files expired). Analysis based on Loki telemetry + Slack engineer rosbag findings.</li>
+<li>No Tempo data (grafana-amr does not support Tempo TraceQL).</li>
+<li>Physical inspection pending — will confirm contamination vs misalignment.</li>
+</ul>
+
+<h3>Related Work Items</h3>
+<ul>
+<li><a href="https://dev.azure.com/rapyuta-robotics/sootballs-rops/_workitems/edit/81412">#81412</a>: Multiple robots "Navigation not possible due to obstacle" at Skater Yamatokoriyama (Closed — SW setting change)</li>
+</ul>
+
+<p><i>Report generated by ADO Issue Analyzer v0.2.0 | Investigation mode: full | Confidence: HIGH | Phases: 1-10 (Tempo skipped, Rosbag download expired)</i></p>

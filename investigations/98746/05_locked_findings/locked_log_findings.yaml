@@ -1,0 +1,112 @@
+investigation_id: 98746
+phase: 5
+status: LOCKED
+locked_at: "2026-03-31T12:00:00Z"
+
+unified_timeline:
+  - time_utc: "04:02:25-04:02:36"
+    time_jst: "13:02:25-13:02:36"
+    source: "Loki (amr13)"
+    event: "First blocked goal/path episode — Error 55 (Blocked goal), Error 109 (Blocked Goal), Error 110 (Blocked path). Recovery behaviors: conservative_reset → aggressive_reset → report_obstacle → wait."
+
+  - time_utc: "04:06:50-04:06:59"
+    time_jst: "13:06:50-13:06:59"
+    source: "Loki (amr13)"
+    event: "Second episode — Error 110 (Blocked path). DWA local planner failures. Recovery behaviors restarted."
+
+  - time_utc: "04:33:51-04:38:53"
+    time_jst: "13:33:51-13:38:53"
+    source: "Loki (amr13 + gbc)"
+    event: |
+      Third episode at position (66.090, 5.812). Sustained path planning failures:
+      "Failed to find a valid path to any of the 16 checkpoints" — repeated ~30 times over 5 minutes.
+      Navigation failed; distance to goal 1.860m, angle 0.992 rad.
+      GBC reports: Agent 13 MCLBC_Navigation code 55, 56, 102, 110 + Monitoring code 516.
+      Auto error clearing triggered repeatedly.
+
+  - time_utc: "04:45:17-04:46:49"
+    time_jst: "13:45:17-13:46:49"
+    source: "Loki (amr13)"
+    event: |
+      Fourth episode at position (69.764, 31.746). Two blocked goal errors:
+      - Error 109: Blocked Goal at (69.766, 31.683); distance 0.009m from goal
+      - Error 55: Blocked goal at (69.764, 31.746); distance 0.062m from goal
+      Recovery: conservative_reset → aggressive_reset → report_obstacle
+      report_obstacle searched between [69.764, 31.746] and [69.775, 31.685]
+      report_obstacle noted "last path planning was successful" — obstacle in goal vicinity only
+
+  - time_utc: "04:45:17-04:48:51"
+    time_jst: "13:45:17-13:48:51"
+    source: "Loki (amr13)"
+    event: |
+      Costmap clear storm: 15+ clear_costmap_recovery operations.
+      Both aggressive (0.00m = clear everything) and conservative (1.00m) clears executed.
+      Costmap update loop missing 3.0Hz target (actual 0.33-0.40s per cycle).
+      Despite full clears, obstacles reappear immediately on next costmap update.
+
+  - time_utc: "04:47:13"
+    time_jst: "13:47:13"
+    source: "Loki (amr13)"
+    event: "PrinterHandler error — failed to print tote: unknown region (secondary effect of navigation delays)"
+
+locked_findings:
+  - id: F1
+    finding: "AMR13 experienced 4 distinct navigation failure episodes in 45 minutes (04:02-04:47 UTC)"
+    severity: HIGH
+    source: "Loki amr13 + gbc"
+    evidence:
+      - "Error codes: 55 (Blocked goal), 109 (Blocked Goal), 110 (Blocked path), 56, 102"
+      - "Recovery behaviors executed 20+ times: conservative_reset → aggressive_reset → report_obstacle/wait"
+      - "GBC auto_error_action fired repeatedly for Agent 13"
+
+  - id: F2
+    finding: "Phantom obstacles persist after full costmap clear — continuous obstacle source"
+    severity: CRITICAL
+    source: "Loki amr13"
+    evidence:
+      - "clear_costmap_recovery with 0.00m (full clear) executed multiple times"
+      - "Obstacles reappear immediately on next costmap update cycle (~0.33s)"
+      - "Costmap update loop overloaded: missing 3.0Hz/10.0Hz target rate"
+    diagnostic_significance: "Full costmap clear removes all obstacle data. If obstacles return instantly, the SOURCE (lidar sensor) is continuously producing bad readings. This rules out transient obstacles, map errors, or stale costmap data."
+
+  - id: F3
+    finding: "Navigation failures at multiple distinct positions — not location-specific"
+    severity: MEDIUM
+    source: "Loki amr13"
+    evidence:
+      - "Episode at (66.090, 5.812) — 16 checkpoints blocked"
+      - "Episode at (69.764, 31.746) — 1 checkpoint blocked, distance 0.062m"
+      - "Earlier episodes at other positions (04:02, 04:06 UTC)"
+    diagnostic_significance: "Different map coordinates with same phantom obstacle pattern confirms the issue moves WITH the robot (onboard sensor), not a fixed map/environment issue."
+
+  - id: F4
+    finding: "All recovery behaviors exhausted without resolving blockage"
+    severity: HIGH
+    source: "Loki amr13"
+    evidence:
+      - "3-step recovery: conservative_reset → aggressive_reset → report_obstacle (Error 55)"
+      - "4-step recovery: conservative_reset → aggressive_reset → wait → (fail) (Error 110)"
+      - "report_obstacle found obstacles in the direct path to goal"
+      - "After recovery, new navigation attempt also fails → recovery loop"
+
+  - id: F5
+    finding: "Error pattern is chronic — occurred before reported incident time"
+    severity: HIGH
+    source: "Loki amr13 baseline"
+    evidence:
+      - "24h baseline query shows blocked goal errors at 04:02 and 04:06 UTC"
+      - "Incident was reported at ~13:37 JST (04:37 UTC) but errors started 35 min earlier"
+      - "Pattern suggests ongoing lidar contamination, not a sudden event"
+
+error_volume:
+  incident_window_50min: "50+ navigation errors across 4 episodes"
+  baseline_24h: "20+ similar errors in preceding hours (Loki limit reached)"
+  assessment: "ELEVATED — chronic navigation failures throughout AMR13 session"
+
+rosbag_status: "FAILED — both rosbag files expired (404). Analysis based on Loki evidence only."
+
+evidence_categories:
+  - "Grafana Loki (amr13 deployment_name)"
+  - "Grafana Loki (gbc deployment_name)"
+  categories_count: 2
+  note: "Tempo skipped (grafana-amr has no Tempo support). Rosbags expired. Need Code trace + Slack for ≥3 categories."

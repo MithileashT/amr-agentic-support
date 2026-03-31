@@ -1,0 +1,11 @@
+rosbag_download_attempts:
+  - filename: "amr13-hlc-ksg-001-2026_03_31_13_06_39-2026_03_31_13_56_02.tar.xz"
+    url: "https://console.rapyuta.io/devices/a1723579-61e6-4a45-819a-7a7529ad8004/manage?...logId=fileupload-d75l8ab32upc73b6ge8g"
+    status: "FAILED - HTTP 404 Not Found"
+    reason: "Rapyuta console file retention expired"
+  - filename: "edge01-hlc-ksg-001-2026_03_31_12_59_06-2026_03_31_13_57_25.tar.xz"
+    url: "https://console.rapyuta.io/devices/fd492a93-ad03-46ea-87f9-b3dbbf1ce5aa/manage?...logId=fileupload-d75l8ib32upc73b6ge90"
+    status: "FAILED - HTTP 404 Not Found"
+    reason: "Rapyuta console file retention expired"
+
+note: "Both rosbag files expired. Analysis relies on Loki telemetry only. Engineer's rosbag analysis visible in Slack thread (quarantined until Phase 6)."

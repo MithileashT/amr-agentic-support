@@ -1,0 +1,654 @@
+{
+  "data": [
+    {
+      "timestamp": "\"1774932433235250213\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932433.235000207] [ERROR] [ros.sootballs_alica_base.PrinterHandler]: failed to print tote: unknown region: container_id=6386151877241465\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409908191553\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932409.908013244] [ERROR] [ros.rr_nav_server.navigate]: Error 55: Blocked goal\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409908076641\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932409.907936283] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 69.764, 31.746, 0.931; distance to goal: 0.062, angle to goal: -0.931\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932409713686401\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932409.713574006] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 1 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932408512674587\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932408.512598594] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 1 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932408112099615\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932408.111979862] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 1 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932407415119766\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932407.414960031] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 1 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932400236242330\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932400.236174590] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 1 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932399791439638\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932399.791330870] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 1 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394293476755\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932394.293387937] [ERROR] [ros.rr_nav_server.navigate]: Error 109: Blocked Goal\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932394293435886\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932394.293312563] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 69.766, 31.683, 2.049; distance to goal: 0.009, angle to goal: -2.049\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932330335644689\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932330.335571965] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 31 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932330181424372\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932330.181355277] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 34 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932329542325047\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932329.542252145] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 34 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774932317688124110\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774932317.687988451] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 35 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931933195732536\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931933.195567431] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 66.090, 5.812, -2.563; distance to goal: 1.860, angle to goal: 0.992\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931933097323438\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931933.097238452] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931931825724893\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931931.825665465] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931931215382492\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931931.215270834] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931929072040395\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931929.071881745] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931928800155441\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931928.800049885] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931928150217262\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931928.150141268] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931927533680874\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931927.533602702] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931923740628115\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931923.740493151] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 66.090, 5.812, -2.563; distance to goal: 1.860, angle to goal: 0.992\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931923549296123\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931923.549152066] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931922268149988\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931922.268083381] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931921708223656\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931921.708161631] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931919480570057\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931919.480484769] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931918898796699\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931918.898729320] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931918317825663\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931918.317732593] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931916145872710\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931916.145763937] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 66.090, 5.812, -2.563; distance to goal: 1.860, angle to goal: 0.992\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931915955415441\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931915.955329343] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931914690174565\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931914.690099401] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931914053790878\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931914.053694471] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931911816261215\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931911.816192133] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931911244745490\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931911.244684176] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931910619347066\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931910.619237989] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931903802645039\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931903.802518325] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 66.090, 5.812, -2.563; distance to goal: 1.860, angle to goal: 0.992\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931903659835842\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931903.659701278] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931902332211487\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931902.332141700] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931901802572203\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931901.802473830] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931899618462208\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931899.618398836] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931899064305660\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931899.064232047] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931898387635312\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931898.387554447] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931894619739554\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931894.619645025] [ERROR] [ros.rr_nav_server.navigate]: Navigation failed at 66.090, 5.812, -2.563; distance to goal: 1.860, angle to goal: 0.992\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931894518516624\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931894.518424242] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931893305449190\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931893.305385849] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931892430110146\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931892.430016000] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931890164018141\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931890.163952461] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931889573011747\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[31m[1774931889.572954252] [ERROR] [ros.rr_nav_mbf_helpers.PathPlanner]: Failed to find a valid path to any of the 16 checkpoints\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"amr13\"}}",
+      "labels": {
+        "deployment_name": "amr13",
+        "detected_level": "error",
+        "exporter": "OTLP",
+        "filename": "dc8e732342d79795bd84cceab6164aeaa960ccee1c8e7afa44d0f2c4600ac1de-json.log",
+        "hostname": "amr13",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+{
+  "data": [
+    {
+      "timestamp": "\"1774931917897075920\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931917.896819600] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931916496871382\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931916.496731503] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 56\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931888497086656\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931888.496843489] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931887096814945\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931887.096630046] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 56\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931859097058594\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931859.096904641] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931857696910350\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931857.696751597] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 55\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931778896894836\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931778.896755531] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931777497054194\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931777.496799365] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931744296980895\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931744.296711713] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931709497047016\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931709.496863444] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931708096927420\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931708.096703759] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 110\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931631697082473\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931631.696874905] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931630296940304\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931630.296716983] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931617696947320\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931617.696746101] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931576097133580\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931576.096864634] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931574697076989\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931574.696814107] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931563696830001\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931563.696713978] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931522296919872\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931522.296748584] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931520697075296\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931520.696809883] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931510296987129\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931510.296797692] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931468697006867\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931468.696831539] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931467296996574\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931467.296774974] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931456697044648\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931456.696751228] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931415096852547\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931415.096727394] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931413696881043\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931413.696749561] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931390697068778\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931390.696743494] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931356096803062\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931356.096690532] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931354696855397\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931354.696750816] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 102\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931338297069513\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931338.296782095] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931297096739482\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931297.096672565] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931295697129274\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931295.696826091] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 110\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931289696905118\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931289.696760675] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931248096851700\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931248.096731806] [ INFO] [ros.auto_error_action.auto_error_action]: Auto error clearing success for agent 13\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931246696961605\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931246.696760537] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component MCLBC_Navigation code 56\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    },
+    {
+      "timestamp": "\"1774931229696880601\"",
+      "line": "{\"body\":{\"log\":\"\\u001b[0m[1774931229.696710190] [ INFO] [ros.auto_error_action.auto_error_action]: Agent 13 new local error component Monitoring code 516\\u001b[0m\\n\"},\"resources\":{\"host.name\":\"edge01\"}}",
+      "labels": {
+        "deployment_name": "gbc",
+        "detected_level": "info",
+        "exporter": "OTLP",
+        "filename": "9037fdff16ed0bbcb9a0ff3f32eb7524396de7f233bb2217b0b0154a40d514bd-json.log",
+        "hostname": "edge01",
+        "service_name": "unknown_service",
+        "site": "hlcksg001"
+      }
+    }
+  ]
+}
