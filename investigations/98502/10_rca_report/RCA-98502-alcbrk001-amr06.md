@@ -13,7 +13,7 @@
 | **Confidence** | HIGH |
 | **Priority** | P3 |
 | **Classification** | Site Configuration / Environmental — NOT a software bug |
-| **Evidence Categories** | Grafana Loki ✓ Code Trace ✓ Slack ✓ Similar Tickets ✓ (4 of 6) |
+| **Evidence Categories** | Grafana Loki ✓ Rosbag ✓ Code Trace ✓ Slack ✓ Similar Tickets ✓ (5 of 6) |
 
 ## Problem Summary
 
@@ -49,6 +49,28 @@ A second robot (AMR5, ticket #98495) experienced the identical failure at the sa
 - Engineer U09AT5UHJ10: "FYI: ar marker is not issue" — marker jumps are a symptom of localization drift, not hardware failure
 
 ## Root Cause Chain
+
+### Rosbag Evidence (rosout — extracted by engineer before bag expiry)
+
+The original rosbag archive (`amr06-alc-brk-001-2026_03_30_15_15_02-2026_03_30_16_00_02.tar.xz`) is no longer available from Rapyuta console (file upload expired). Engineer U0876QP5G9L extracted rosout data before expiry. Key sub-second findings:
+
+| Time (JST) | Severity | Node | Event |
+|------------|----------|------|-------|
+| 15:40:48.112 | WARN | rr_ar_pipeline_detector | Marker jump 1.476m (threshold: 1m) — skipped |
+| 15:40:48.174 | WARN | rr_ar_pipeline_detector | Marker jump 1.304m — skipped |
+| 15:40:48.302 | WARN | rr_ar_pipeline_detector | Marker jumps 1.230m, 1.392m — skipped |
+| 15:40:48.312 | ERROR | rr_amcl | **Max jump detection reached** |
+| 15:40:48.501–638 | WARN | rr_ar_pipeline_detector | Further jumps: 1.242m, 1.310m — skipped |
+| 15:40:49.961 | WARN | lbc.syncUpdate | **Lost localization** |
+| 15:40:50.122 | INFO | lbc.syncUpdate | Recovered localization (brief — 161ms) |
+| 15:40:50.979 | WARN | lbc.syncUpdate | **Lost localization again** |
+| 15:40:50.994 | INFO | navigate | Cancel nav — pose: (1.639, 12.137), goal: (4.425, 14.025), distance: 3.37m, angle error: -156.8° |
+| 15:40:58.054 | ERROR | dwa_local_planner | No reachable goal found |
+| 15:40:58.205 | ERROR | PathPlanner | Failed to find valid path to any of 6 checkpoints |
+
+**Rosbag adds detail not available in Loki:** exact pose coordinates at navigation cancel `(1.639, 12.137)` vs goal `(4.425, 14.025)`, angle error `-156.8°`, and observation of ghost costmap artifacts in RViz.
+
+**Ghost costmap note:** Engineer U0876QP5G9L observed phantom obstacles in RViz costmap during incident, which may have compounded the path planning failures.
 
 `Incomplete 3D mapping at alcbrk001 → "white areas" on 2D occupancy grid`
 → Laser sensor (40% weight) gets poor matches in unmapped areas

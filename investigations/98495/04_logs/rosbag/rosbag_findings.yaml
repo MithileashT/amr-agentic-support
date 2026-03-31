@@ -1,0 +1,237 @@
+# Rosbag Findings — Ticket 98495 (AMR05, alcbrk001)
+# Source: Engineer-extracted rosout data from Slack thread
+#         (channel: C015TQYHUAX, thread_ts: 1774856881.613789)
+# Note:   Original rosbag archives expired on Rapyuta console (404).
+#         This data was extracted by engineer U07F404FKUY before expiry.
+# Bag:    amr05-alc-brk-001-2026_03_30_13_15_00-2026_03_30_14_00_00.tar.xz
+# Robot:  AMR05 | Site: alcbrk001 | Date: 2026-03-30
+
+source: slack_thread
+source_channel: C015TQYHUAX
+source_thread_ts: "1774856881.613789"
+extracted_by: U07F404FKUY
+original_bag: amr05-alc-brk-001-2026_03_30_13_15_00-2026_03_30_14_00_00.tar.xz
+bag_download_status: expired_404
+bag_device_id: 92dd415e-cc8a-4321-be97-ee48995fa57e
+bag_project_id: project-d32fc7qa26lc738voacg
+
+rosout_findings:
+  - id: RB-1
+    category: planner_execution_delay
+    title: "Planner execution delay exceeding control frequency"
+    severity: WARN
+    time_window: "13:31:17 - 13:31:19 JST"
+    node: move_base_flex
+    events:
+      - time: "13:31:17"
+        level: WARN
+        node: move_base_flex
+        message: "Calculation needs too much time (0.1438s > 0.0667s)"
+      - time: "13:31:18"
+        level: WARN
+        node: move_base_flex
+        message: "Calculation needs too much time (0.1370s > 0.0667s)"
+      - time: "13:31:19"
+        level: WARN
+        node: move_base_flex
+        message: "Calculation needs too much time (0.0853s > 0.0667s)"
+    analysis: |
+      Local planner (move_base_flex) unable to maintain 15Hz control frequency.
+      Calculation times: 143.8ms, 137.0ms, 85.3ms — all exceed 66.7ms budget.
+      This indicates computational or scheduling delays degrading control loop.
+
+  - id: RB-2
+    category: controller_failure
+    title: "DWA controller fails to generate velocity command"
+    severity: WARN
+    time_window: "13:31:24.333 JST"
+    node: move_base_flex
+    events:
+      - time: "13:31:24.333"
+        level: WARN
+        node: move_base_flex
+        message: "No velocity command received from controller (DWA: No valid command)"
+    analysis: |
+      Following the planner delays, the DWA controller could not compute a
+      valid velocity command. Deadlocked control loop.
+
+  - id: RB-3
+    category: recovery_behavior
+    title: "Recovery behavior triggered for blocked start"
+    severity: INFO/WARN
+    time_window: "13:31:24.488 - 13:31:24.588 JST"
+    node: nav_server / move_base_flex / base_app
+    events:
+      - time: "13:31:24.488"
+        level: INFO
+        node: nav_server
+        message: "Executing recovery behavior aggressive_reset (1/2) for error code 54 (Blocked start)"
+      - time: "13:31:24.489"
+        level: WARN
+        node: move_base_flex
+        message: "Controller defers handling cancel; force it and wait until the current control cycle finished"
+      - time: "13:31:24.498"
+        level: INFO
+        node: move_base_flex
+        message: "Clearing both costmaps outside a square (0.00m) large centered on the robot"
+      - time: "13:31:24.504"
+        level: WARN
+        node: base_app
+        message: "Invalid nav feedback (progress/targetIndex mismatch)"
+      - time: "13:31:24.530"
+        level: INFO
+        node: nav_server
+        message: "Execution has been canceled"
+      - time: "13:31:24.588"
+        level: INFO
+        node: nav_server
+        message: "Waiting for recovery behavior to complete"
+    analysis: |
+      Error code 54 = Blocked start. Recovery behavior aggressively clears
+      costmaps. Controller force-cancelled mid-cycle. Navigation feedback
+      reported progress/targetIndex mismatch — state inconsistency.
+
+  - id: RB-4
+    category: collision
+    title: "Collision during recovery maneuver"
+    severity: ERROR
+    time_window: "13:31:25.127 - 13:31:25.188 JST"
+    node: nav_server
+    events:
+      - time: "13:31:25.127"
+        level: ERROR
+        node: nav_server
+        message: "Executing plan failed: DWA planner error (Collision code: 104)"
+      - time: "13:31:25.188"
+        level: INFO
+        node: nav_server
+        message: "Executing recovery behavior aggressive_reset (1/2)"
+    analysis: |
+      During recovery spin/adjustment, robot collided with nearby AMR.
+      Collision code 104 from DWA planner. Second aggressive_reset triggered.
+
+  - id: RB-5
+    category: localization_instability
+    title: "AR marker jump rejection post-collision"
+    severity: WARN
+    time_window: "13:31:30.950 - 13:31:31.139 JST"
+    node: rr_ar_pipeline_detector
+    events:
+      - time: "13:31:30.950"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.34422m detected (threshold: 1m) – update skipped"
+      - time: "13:31:31.011"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.09079m detected – update skipped"
+      - time: "13:31:31.139"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.37292m detected – update skipped"
+    analysis: |
+      Post-collision, significant pose deviation observed.
+      Jump magnitudes: 1.34m, 1.09m, 1.37m — all exceed 1m threshold.
+      Collision physically displaced the robot, causing AMCL pose mismatch.
+
+  - id: RB-6
+    category: delocalization
+    title: "Lost localization — delocalization event"
+    severity: WARN/ERROR
+    time_window: "13:31:37.742 - 13:31:38.020 JST"
+    node: rr_amcl / base_app
+    events:
+      - time: "13:31:37.742"
+        level: ERROR
+        node: rr_amcl
+        message: "Max jump detection reached"
+      - time: "13:31:37.894"
+        level: ERROR
+        node: rr_amcl
+        message: "Max jump detection reached"
+      - time: "13:31:37.996"
+        level: WARN
+        node: base_app
+        message: "Lost localization"
+      - time: "13:31:38.020"
+        level: WARN
+        node: base_app
+        message: "Localization invalid – pose unavailable"
+    analysis: |
+      Two "Max jump detection reached" errors from rr_amcl within 152ms,
+      followed by "Lost localization" and "pose unavailable".
+      The robot is now fully delocalized — unable to determine its position.
+
+engineer_summary: |
+  Navigation failure occurred as planner delays led to a collision, which
+  in turn caused marker jumps that eventually caused the delocalization.
+
+  Causal cascade:
+  1. Planner execution delays degrade control loop performance
+  2. Controller fails to generate velocity commands
+  3. Recovery behavior triggered due to blocked start
+  4. Collision occurs during recovery phase
+  5. Large pose deviations (marker jumps) leads to delocalization
+
+  Root cause (from U09AT5UHJ10):
+  - "due to having more white area the amr is detecting something which gives
+    more confidence due this amr jumps/drifts"
+  - Many movable carts in the aisle NOT made as fuzzy → increases delocalization risk
+  - AR marker is NOT the issue (confirmed by U09AT5UHJ10)
+  - Site has NOT yet done 3D mapping
+
+recommended_actions:
+  - action: "Make movable cart parking area in proper fuzzy area"
+    source: U09AT5UHJ10
+  - action: "Add AR markers in the marked area"
+    source: U09AT5UHJ10
+  - action: "Tune rr_amcl_config: resample_position_std_dev=0.1, resample_angular_std_dev=0.05"
+    source: "Aniket Pokale (via U09AT5UHJ10)"
+  - action: "Complete 3D mapping for this site"
+    source: U09AT5UHJ10
+
+causal_chain_from_rosbag:
+  - step: 1
+    time: "13:31:17–19"
+    event: "Planner execution exceeds 66.7ms budget (85–144ms)"
+    meaning: "Control loop degraded — cannot maintain 15Hz"
+  - step: 2
+    time: "13:31:24.333"
+    event: "DWA: No valid velocity command"
+    meaning: "Controller deadlocked"
+  - step: 3
+    time: "13:31:24.488"
+    event: "Recovery behavior: aggressive_reset for Blocked start (error 54)"
+    meaning: "Robot attempts emergency recovery maneuver"
+  - step: 4
+    time: "13:31:25.127"
+    event: "Collision with nearby AMR (code 104)"
+    meaning: "Physical impact during recovery spin"
+  - step: 5
+    time: "13:31:30.950–31.139"
+    event: "AR marker jumps: 1.34m, 1.09m, 1.37m (threshold: 1m)"
+    meaning: "Collision displaced robot — AMCL pose mismatch"
+  - step: 6
+    time: "13:31:37.742–37.894"
+    event: "Max jump detection reached (2x)"
+    meaning: "AMCL declares irrecoverable uncertainty"
+  - step: 7
+    time: "13:31:37.996–38.020"
+    event: "Lost localization → pose unavailable"
+    meaning: "Full delocalization — robot cannot navigate"
+
+correlation_with_loki_findings: |
+  The rosbag rosout data provides sub-second detail not available in Loki:
+  - Planner timing violations (143ms for 67ms budget) — visible only in rosout
+  - Collision event (error code 104) — not logged to Loki
+  - Precise causal ordering: delay → controller failure → recovery → collision → jumps → deloc
+  Rosbag uniquely reveals the collision as the proximate physical cause,
+  while Loki captures the higher-level state transitions.
+
+comparison_with_98502:
+  similarity: "Both involve AR marker jumps → Max jump detection → Lost localization at same site (alcbrk001)"
+  difference: |
+    98495 (AMR05): planner delay → collision → marker jumps → delocalization
+    98502 (AMR06): incomplete mapping → AMCL drift → marker jumps → delocalization
+    98495 has a physical proximate cause (collision), 98502 is purely mapping/AMCL related.
+  common_root: "Incomplete 3D mapping at alcbrk001 (white areas) makes AMCL vulnerable"

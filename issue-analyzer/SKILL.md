@@ -132,6 +132,7 @@ Analyze ticket 95672 --full --auto       # deep mode + posts to ADO without aski
    6. Store validated URLs as `rosbag_links[]` in `ticket_packet.yaml`
    7. **⚠️ HALT GATE 1 PROTECTION:** Extract ONLY URLs from the thread. Do NOT read, store, or reason about any analysis text, engineer opinions, or diagnostic conclusions in the thread replies. This preserves independent log investigation in Phase 4.
    8. If no thread found or no matching URLs → `rosbag_links: []` (empty is fine — Phase 4 activates from ADO attachments OR rosbag_links)
+   9. **⚠️ RETENTION WARNING:** Rapyuta console file uploads have limited retention. URLs discovered here may return 404 if the investigation is delayed. Phase 4 must attempt download immediately when rosbag_links[] is non-empty.
 7. Classify domain: robot | backend | fleet | frontend | mixed
 
 **Output:** `ticket_packet.yaml` → saved to `investigations/<ticket_id>/ticket/`
@@ -200,7 +201,7 @@ rosbag_links:
 
 **Agents:** Dispatched by domain routing (parallel)
 - `log-system` — ALWAYS dispatched (Grafana Loki + Tempo)
-- `log-rosbag` — IF rosbags in ADO attachments OR `rosbag_links[]` in `ticket_packet.yaml` is non-empty. When activated via `rosbag_links[]`, download the files first using `rapyuta_download.py --console-url <url>` (see `scan_phases.md` — Rosbag Download from Console URLs)
+- `log-rosbag` — IF rosbags in ADO attachments OR `rosbag_links[]` in `ticket_packet.yaml` is non-empty. When activated via `rosbag_links[]`, download the files first using `rapyuta_download.py --console-url <url>` (see `scan_phases.md` — Rosbag Download from Console URLs). **⚠️ CRITICAL: Rapyuta console file uploads expire. Download IMMEDIATELY during Phase 4 — do NOT defer. If download returns 404, the files are permanently lost. Record the failure in `04_logs/rosbag/` and salvage any rosout data engineers may have posted in the Slack thread.**
 - `log-db` — IF PostgreSQL dumps in artifact inventory
 
 ### log-system Workflow (6-step Loki + 4-step Tempo)

@@ -41,9 +41,11 @@ rosbag-rca/
 ## Prerequisites
 
 ```bash
-pip install rosbag numpy pyyaml rospkg   # if not already available
+pip install rosbags numpy pyyaml rospkg   # standalone reader (no ROS install needed)
 export SCRIPTS=rosbag-rca/scripts  # used in all phase files as scripts/
 ```
+
+**Compatibility shim:** The scripts use `import rosbag` (ROS1 API). A compatibility shim at `scripts/rosbag.py` transparently wraps the standalone `rosbags` library to provide the `rosbag.Bag` API. No ROS1 apt package needed — the shim uses `rosbags.rosbag1.Reader` + `rosbags.typesys` for deserialization.
 
 **Script paths:** All phase files reference scripts as `scripts/script_name.py`. This means `rosbag-rca/scripts/script_name.py` (workspace-relative). Set `$SCRIPTS` and use `$SCRIPTS/script_name.py`, or substitute the full path.
 

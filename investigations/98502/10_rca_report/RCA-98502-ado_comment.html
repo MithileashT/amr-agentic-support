@@ -35,6 +35,21 @@
 <li>AR markers NOT a hardware issue — jumps are a symptom of localization drift</li>
 </ul>
 
+<h4>Rosbag Evidence (rosout — extracted by engineer before bag expiry)</h4>
+<p><em>Source:</em> <code>amr06-alc-brk-001-2026_03_30_15_15_02-2026_03_30_16_00_02.tar.xz</code> (original file expired on Rapyuta console)</p>
+<table>
+<tr><th>Time (JST)</th><th>Severity</th><th>Node</th><th>Event</th></tr>
+<tr><td>15:40:48.112</td><td>WARN</td><td>rr_ar_pipeline_detector</td><td>Marker jump 1.476m (threshold: 1m) — skipped</td></tr>
+<tr><td>15:40:48.174–302</td><td>WARN</td><td>rr_ar_pipeline_detector</td><td>Marker jumps 1.304m, 1.230m, 1.392m — skipped</td></tr>
+<tr><td>15:40:48.312</td><td>ERROR</td><td>rr_amcl</td><td><strong>Max jump detection reached</strong></td></tr>
+<tr><td>15:40:49.961</td><td>WARN</td><td>lbc.syncUpdate</td><td><strong>Lost localization</strong></td></tr>
+<tr><td>15:40:50.122</td><td>INFO</td><td>lbc.syncUpdate</td><td>Recovered localization (brief — 161ms)</td></tr>
+<tr><td>15:40:50.979</td><td>WARN</td><td>lbc.syncUpdate</td><td><strong>Lost localization again</strong></td></tr>
+<tr><td>15:40:50.994</td><td>INFO</td><td>navigate</td><td>Cancel nav — pose: (1.639, 12.137), goal: (4.425, 14.025), distance: 3.37m, angle: -156.8°</td></tr>
+<tr><td>15:40:58.054</td><td>ERROR</td><td>dwa_local_planner</td><td>No reachable goal, 0/6 checkpoints valid</td></tr>
+</table>
+<p><em>Additional rosbag observation:</em> Ghost costmap artifacts visible in RViz during incident — phantom obstacles compounding path planning failures.</p>
+
 <h3>Root Cause Chain</h3>
 <p><code>Incomplete 3D mapping at alcbrk001 → "white areas" on 2D occupancy grid</code><br>
 → Laser sensor (40% weight) poor matches in unmapped areas<br>

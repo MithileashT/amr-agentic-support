@@ -1,0 +1,228 @@
+# Rosbag Findings — Ticket 98502 (AMR06, alcbrk001)
+# Source: Engineer-extracted rosout data from Slack thread
+#         (channel: C015TQYHUAX, thread_ts: 1774858090.806059)
+# Note:   Original rosbag archives expired on Rapyuta console (404).
+#         This data was extracted by engineer U0876QP5G9L before expiry.
+# Bag:    amr06-alc-brk-001-2026_03_30_15_15_02-2026_03_30_16_00_02.tar.xz
+# Robot:  AMR06 | Site: alcbrk001 | Date: 2026-03-30
+
+source: slack_thread
+source_channel: C015TQYHUAX
+source_thread_ts: "1774858090.806059"
+extracted_by: U0876QP5G9L
+original_bag: amr06-alc-brk-001-2026_03_30_15_15_02-2026_03_30_16_00_02.tar.xz
+bag_download_status: expired_404
+bag_device_id: ee406616-a14f-4c14-96cf-4ac835ceaf70
+bag_project_id: project-d32fc7qa26lc738voacg
+
+rosout_findings:
+  - id: RB-1
+    category: localization_instability
+    title: "AR marker jumps → rejected updates"
+    severity: WARN/ERROR
+    time_window: "15:40:48.112 - 15:40:48.638 JST"
+    node: rr_ar_pipeline_detector / rr_amcl
+    events:
+      - time: "15:40:48.112"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.4761m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:48.174"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.30372m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:48.302"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.23024m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:48.302"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.39178m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:48.312"
+        level: ERROR
+        node: rr_amcl
+        message: "Max jump detection reached"
+      - time: "15:40:48.501"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.24178m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:48.638"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.3104m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+    analysis: |
+      6 consecutive marker updates rejected within 526ms (15:40:48.112–48.638).
+      Jump magnitudes: 1.48m, 1.30m, 1.23m, 1.39m, 1.24m, 1.31m — all exceed 1m threshold.
+      Triggered "Max jump detection reached" ERROR in rr_amcl at 15:40:48.312.
+      This indicates the robot's AMCL particle filter had drifted significantly
+      from the true pose, causing all AR marker corrections to appear as jumps.
+
+  - id: RB-2
+    category: localization_oscillation
+    title: "Localization Lost ↔ Recovered oscillation"
+    severity: WARN/INFO
+    time_window: "15:40:49.961 - 15:40:50.979 JST"
+    node: lbc.syncUpdate / rr_ar_pipeline_detector
+    events:
+      - time: "15:40:49.961"
+        level: WARN
+        node: lbc.syncUpdate
+        message: "Lost localization"
+      - time: "15:40:49.964"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.4764m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:49.964"
+        level: WARN
+        node: lbc.currentPose
+        message: "can't get current pose as localization is invalid"
+      - time: "15:40:50.113"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.35978m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+      - time: "15:40:50.121"
+        level: INFO
+        node: sootballs_alica_base.Sootball
+        message: "Actionless state changed: none"
+      - time: "15:40:50.122"
+        level: INFO
+        node: lbc.syncUpdate
+        message: "Recovered localization"
+      - time: "15:40:50.979"
+        level: WARN
+        node: lbc.syncUpdate
+        message: "Lost localization"
+    analysis: |
+      Localization oscillated: Lost at 15:40:49.961 → Recovered at 15:40:50.122
+      (161ms) → Lost again at 15:40:50.979 (857ms later).
+      Marker jumps continued during Lost state (1.48m, 1.36m).
+      Brief recovery was unstable — AMCL converged momentarily then diverged again.
+
+  - id: RB-3
+    category: navigation_cancellation
+    title: "Navigation cancel due to localization loss"
+    severity: INFO/WARN
+    time_window: "15:40:50.994 JST"
+    node: rr_nav_server.navigate / mbf_abstract_nav
+    events:
+      - time: "15:40:50.994"
+        level: INFO
+        node: rr_nav_server.navigate
+        message: "Cancel requested, stopping current navigation; current_pose: (1.639, 12.137, 1.444), goal: (4.425, 14.025, -1.292); Angle error: -156.793 [deg]; y-offset: 2.525 [m]; distance to goal: 3.366 [m]"
+      - time: "15:40:50.994"
+        level: WARN
+        node: mbf_abstract_nav
+        message: "Controller defers handling cancel; force it and wait until the current control cycle finished"
+      - time: "15:40:51.001"
+        level: INFO
+        node: rr_nav_mbf_helpers.PathExecutor
+        message: "Execution has been canceled."
+      - time: "15:40:51.034"
+        level: WARN
+        node: rr_ar_pipeline_detector
+        message: "Huge marker jump of 1.25761m detected when robot was converged with max allowed jump of 1m. Skipping marker update"
+    analysis: |
+      Navigation cancelled at 15:40:50.994 — robot was 3.37m from goal.
+      Pose at cancel: (1.639, 12.137) vs goal (4.425, 14.025).
+      Angle error of -156.8° indicates robot believed it was facing nearly
+      opposite direction from the goal — consistent with delocalized state.
+      Controller had to force-cancel mid-cycle.
+
+  - id: RB-4
+    category: path_planning_failure
+    title: "DWA planner unable to find valid path"
+    severity: ERROR
+    time_window: "15:40:57.573 - 15:40:58.205 JST"
+    node: dwa_local_planner / rr_nav_mbf_helpers
+    events:
+      - time: "15:40:57.573"
+        level: INFO
+        node: rr_nav_server.navigate
+        message: "New goal available: preempting current navigation"
+      - time: "15:40:58.054"
+        level: ERROR
+        node: dwa_local_planner
+        message: "No reachable goal could be found"
+      - time: "15:40:58.054"
+        level: WARN
+        node: mbf_abstract_nav.exe_path
+        message: "No velocity command received from controller! No reachable goal could be found"
+      - time: "15:40:58.112"
+        level: INFO
+        node: rr_nav_mbf_helpers.PathExecutor
+        message: "Arrived at goal"
+      - time: "15:40:58.205"
+        level: ERROR
+        node: rr_nav_mbf_helpers.PathPlanner
+        message: "Failed to find a valid path to any of the 6 checkpoints"
+    analysis: |
+      After re-localization attempt, navigation resumed but DWA planner
+      found no reachable goal. PathPlanner tried all 6 checkpoints — none viable.
+      This is consistent with robot being at a delocalized pose where the
+      costmap doesn't match reality. "Arrived at goal" at 15:40:58.112 is
+      spurious — the planner reported arrival despite being far from target.
+
+  - id: RB-5
+    category: environmental
+    title: "Ghost costmap observed in RViz"
+    severity: OBSERVATION
+    time_window: "post-incident"
+    node: n/a
+    events: []
+    analysis: |
+      Engineer U0876QP5G9L observed: "a ghost costmap observed in RViz may have
+      contributed by being perceived as an obstacle, further affecting path planning."
+      Engineer U09AT5UHJ10 noted: "seems surrounded by the movable carts"
+      This suggests phantom obstacles in the costmap — possibly from
+      incomplete 3D mapping causing AMCL to hallucinate obstacles.
+
+engineer_summary: |
+  The issue was caused by temporary instability in the robot's localization
+  system, where sudden shifts in detected position (AR marker jumps) led
+  the system to reject those updates for safety. As a result, the robot
+  briefly lost confidence in its exact position, causing navigation
+  interruptions and repeated attempts to recalculate a path. During this
+  time, it was unable to determine a reliable route to the intended zones.
+  Additionally, a ghost costmap observed in RViz may have contributed by
+  being perceived as an obstacle, further affecting path planning.
+
+causal_chain_from_rosbag:
+  - step: 1
+    time: "15:40:48.112"
+    event: "AR marker jumps (1.23–1.48m) exceed 1m threshold"
+    meaning: "AMCL pose has drifted — marker corrections rejected"
+  - step: 2
+    time: "15:40:48.312"
+    event: "Max jump detection reached"
+    meaning: "Too many consecutive rejected markers — AMCL declares uncertainty"
+  - step: 3
+    time: "15:40:49.961"
+    event: "Lost localization"
+    meaning: "Robot's pose confidence below usable threshold"
+  - step: 4
+    time: "15:40:50.122"
+    event: "Recovered localization (brief, 161ms)"
+    meaning: "Momentary re-convergence — unstable"
+  - step: 5
+    time: "15:40:50.979"
+    event: "Lost localization again"
+    meaning: "Recovery failed — persistent delocalization"
+  - step: 6
+    time: "15:40:50.994"
+    event: "Navigation cancelled at (1.639, 12.137), 3.37m from goal"
+    meaning: "Robot stops moving — cannot navigate while delocalized"
+  - step: 7
+    time: "15:40:58.054"
+    event: "DWA: No reachable goal; 0/6 checkpoints valid"
+    meaning: "After manual re-localization, costmap doesn't match reality"
+
+correlation_with_loki_findings: |
+  The rosbag rosout data fully corroborates the Loki log findings:
+  - Loki finding LF-1 (AR marker jumps) ↔ RB-1 (same events, same timestamps)
+  - Loki finding LF-2 (Max jump detection) ↔ RB-1 final event
+  - Loki finding LF-3 (Localization Lost/Recovered) ↔ RB-2
+  - Loki finding LF-4 (Navigation cancellation) ↔ RB-3
+  - Loki finding LF-5 (DWA path failure) ↔ RB-4
+  Rosbag adds: exact pose coordinates at cancel time, angle error (-156.8°),
+  y-offset (2.525m), and the ghost costmap observation.
